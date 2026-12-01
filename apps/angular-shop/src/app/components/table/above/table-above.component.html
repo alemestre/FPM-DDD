@@ -16,7 +16,7 @@
             <div>
                 @let filtersOptions = filtersOptions$$();
                 @if (filtersOptions !== undefined) {
-                    <lib-table-filters
+                    <app-table-filters
                         [options$$]="filtersOptions"
                         (applyFilters)="onApplyFilters($event)"
                     />

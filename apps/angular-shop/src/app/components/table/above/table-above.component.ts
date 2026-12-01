@@ -6,7 +6,7 @@ import { MaybeUndefined } from '@fpm/types';
 import { Filters } from "./filters/types"
 
 @Component({
-    selector: "lib-table-above",
+    selector: "app-table-above",
     imports: [
         CommonModule,
         TableFiltersComponent],

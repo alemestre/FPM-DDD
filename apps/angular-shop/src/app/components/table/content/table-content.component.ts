@@ -14,7 +14,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 @Component({
-    selector: 'lib-table-content',
+    selector: 'app-table-content',
     imports: [RouterLink, CommonModule],
     templateUrl: './table-content.component.html',
 })

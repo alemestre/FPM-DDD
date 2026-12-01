@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import * as _ from 'lodash';
 
 @Component({
-    selector: 'lib-table-below',
+    selector: 'app-table-below',
     imports: [CommonModule],
     templateUrl: './table-below.component.html',
 })

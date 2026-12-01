@@ -92,10 +92,26 @@ export type TableColumnLink = {
     readonly onClick: () => void;
 };
 
+/** Lien hors de l'application, par exemple `mailto:` ou `tel:`. */
+export type TableColumnHref = {
+    readonly type: 'href';
+    readonly value: string;
+    readonly href: string;
+};
+
+/** Valeur dans un badge Bootstrap, par exemple `text-bg-success`. */
+export type TableColumnBadge = {
+    readonly type: 'badge';
+    readonly value: string;
+    readonly badgeClass: string;
+};
+
 export type TableColumn = {
     readonly classList?: string[];
     readonly colspan?: number;
 } & (
+    | TableColumnHref
+    | TableColumnBadge
     | TableColumnDatetime
     | TableColumString
     | TableColumnBoolean

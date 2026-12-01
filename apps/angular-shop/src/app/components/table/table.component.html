@@ -1,19 +1,19 @@
 <div class="p-3">
-    <lib-table-above
+    <app-table-above
         (reload)="onReload()"
         [totalCount$$]="totalCount$$()"
         [filtersOptions$$]="filters$$()"
         (applyFilters)="onApplyFilters($event)"
     />
 
-    <lib-table-content
+    <app-table-content
         [table$$]="table$$()"
         [currentPage$$]="currentPage$$()"
         [currentPerPage$$]="currentPerPage$$()"
         (sortChange)="onSortChange($event)"
     />
 
-    <lib-table-below
+    <app-table-below
         [totalCount$$]="totalCount$$()"
         [currentPage$$]="currentPage$$()"
         (pageChange)="onPageChange($event)"

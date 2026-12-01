@@ -120,6 +120,14 @@
                                         }
                                     </div>
                                 }
+                                @case ('href') {
+                                    <a [href]="column.href">{{ column.value }}</a>
+                                }
+                                @case ('badge') {
+                                    <span class="badge" [class]="column.badgeClass">{{
+                                        column.value
+                                    }}</span>
+                                }
                                 @case ('link') {
                                     <button
                                         type="button"

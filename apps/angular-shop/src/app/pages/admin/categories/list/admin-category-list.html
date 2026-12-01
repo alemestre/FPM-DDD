@@ -32,12 +32,12 @@
             Aucune catégorie pour l’instant.
         </div>
         } @else {
-        <lib-table
+        <app-table
             [options$$]="tableOptions()"
             (reload)="entitiesResource.reload()"
-            (pageChange)="onPageChange($event)"
-            (perPageChange)="onPerPageChange($event)"
-            (sortChange)="onSortChange($event)"
+            (pageChange)="clientTable.onPageChange($event)"
+            (perPageChange)="clientTable.onPerPageChange($event)"
+            (sortChange)="clientTable.onSortChange($event)"
         />
         }
     </div>

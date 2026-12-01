@@ -5,7 +5,7 @@ import { Filter, FilterEqual, Filters } from './types';
 import { CommonModule } from '@angular/common';
 
 @Component({
-    selector: 'lib-table-filters',
+    selector: 'app-table-filters',
     imports: [CommonModule, NgbDropdown, NgbDropdownMenu, NgbDropdownToggle],
     templateUrl: './table-filters.component.html',
 })

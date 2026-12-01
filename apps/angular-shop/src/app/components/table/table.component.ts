@@ -8,7 +8,7 @@ import { CommonModule } from '@angular/common';
 
 @Component({
     standalone: true,
-    selector: 'lib-table',
+    selector: 'app-table',
     imports: [CommonModule, TableBelowComponent, TableAboveComponent, TableContentComponent],
     templateUrl: './table.component.html',
 })

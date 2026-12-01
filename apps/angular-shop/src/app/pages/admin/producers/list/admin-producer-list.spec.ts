@@ -57,6 +57,19 @@ describe('AdminProducerList', () => {
         expect(element().querySelector('a[href="mailto:contact@fermedubois.fr"]')).not.toBeNull();
     });
 
+    it('trie par nom au clic sur l’en-tête, dans un sens puis dans l’autre', async () => {
+        const sortByName = async () => {
+            element().querySelector<HTMLButtonElement>('th button')?.click();
+            await settle();
+        };
+
+        await sortByName();
+        expect(cells().map(([name]) => name)).toEqual(['Ferme du Bois', 'Verger des Îles']);
+
+        await sortByName();
+        expect(cells().map(([name]) => name)).toEqual(['Verger des Îles', 'Ferme du Bois']);
+    });
+
     it('donne les liens vers la fiche et la modification', () => {
         expect(
             element().querySelector('a[aria-label="Voir Ferme du Bois"]')?.getAttribute('href'),
