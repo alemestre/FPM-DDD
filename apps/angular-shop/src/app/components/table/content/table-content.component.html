@@ -1,0 +1,146 @@
+<div class="table-responsive">
+    @let table = table$$();
+    <table class="table table-hover align-middle overflow-hidden" [class]="table.classList ?? []">
+        @for (header of headers$$(); track $index) {
+            <thead class="table-primary" [class]="header.classList">
+                <tr>
+                    @for (title of header.titles; track $index) {
+                        <th scope="col" [attr.aria-sort]="ariaSort(title.sortKey)">
+                            @if (title.sortKey; as sortKey) {
+                                @let direction = sortDirection(sortKey);
+                                <button
+                                    type="button"
+                                    class="btn btn-link p-0 fw-semibold text-body-emphasis text-decoration-none d-inline-flex align-items-center gap-1"
+                                    (click)="sortBy(sortKey)"
+                                >
+                                    {{ title.label }}
+                                    @if (direction === null) {
+                                        <i
+                                            class="bi bi-arrow-down-up small text-secondary"
+                                            aria-hidden="true"
+                                        ></i>
+                                    } @else {
+                                        <i
+                                            class="bi small"
+                                            [class.bi-arrow-up]="direction === 'asc'"
+                                            [class.bi-arrow-down]="direction === 'desc'"
+                                            aria-hidden="true"
+                                        ></i>
+                                    }
+                                </button>
+                            } @else {
+                                {{ title.label }}
+                            }
+                        </th>
+                    }
+                </tr>
+            </thead>
+        }
+        <tbody>
+            @for (row of rows$$(); track row.id) {
+                <tr>
+                    @for (column of row.columns; track column) {
+                        <td [class]="column.classList ?? []" [colSpan]="column.colspan ?? 1">
+                            @switch (column.type) {
+                                @case ('string') {
+                                    <div class="overflow-y-auto" style="max-height: 50px">
+                                        @if (column.formater) {
+                                            {{ column.formater(column.value) }}
+                                        } @else {
+                                            {{ column.value }}
+                                        }
+                                    </div>
+                                }
+                                @case ('datetime') {
+                                    @if (column.formater) {
+                                        {{ column.formater(column.value) }}
+                                    } @else {
+                                        {{ column.value | date: 'dd/MM/yyyy HH:mm:ss' : 'UTC' }}
+                                    }
+                                }
+                                @case ('icon') {
+                                    <i [class]="iconClasses(column.icon)" aria-hidden="true"></i>
+                                }
+                                @case ('link-icon') {
+                                    <a
+                                        class="link-secondary"
+                                        [routerLink]="column.href"
+                                        [attr.aria-label]="column.icon.label"
+                                        [attr.title]="column.icon.label"
+                                    >
+                                        <i
+                                            [class]="iconClasses(column.icon)"
+                                            aria-hidden="true"
+                                        ></i>
+                                    </a>
+                                }
+                                @case ('action-icon') {
+                                    <button
+                                        type="button"
+                                        class="btn btn-link link-secondary p-0"
+                                        (click)="confirmAction(column)"
+                                        [attr.aria-label]="column.icon.label"
+                                        [attr.title]="column.icon.label"
+                                    >
+                                        <i
+                                            [class]="iconClasses(column.icon)"
+                                            aria-hidden="true"
+                                        ></i>
+                                    </button>
+                                }
+                                @case ('actions-icon') {
+                                    <div class="d-inline-flex gap-3">
+                                        @for (action of column.actions; track $index) {
+                                            @if (action.type === 'link-icon') {
+                                                <a
+                                                    class="link-secondary"
+                                                    [routerLink]="action.href"
+                                                    [attr.aria-label]="action.icon.label"
+                                                    [attr.title]="action.icon.label"
+                                                >
+                                                    <i
+                                                        [class]="iconClasses(action.icon)"
+                                                        aria-hidden="true"
+                                                    ></i>
+                                                </a>
+                                            } @else {
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-link link-secondary p-0"
+                                                    (click)="confirmAction(action)"
+                                                    [attr.aria-label]="action.icon.label"
+                                                    [attr.title]="action.icon.label"
+                                                >
+                                                    <i
+                                                        [class]="iconClasses(action.icon)"
+                                                        aria-hidden="true"
+                                                    ></i>
+                                                </button>
+                                            }
+                                        }
+                                    </div>
+                                }
+                                @case ('link') {
+                                    <button
+                                        type="button"
+                                        class="btn btn-link p-0 align-baseline"
+                                        (click)="column.onClick()"
+                                    >
+                                        {{ column.value }}
+                                    </button>
+                                }
+                                @case ('boolean') {
+                                    @if (column.value) {
+                                        <i class="bi bi-check-lg text-success" aria-label="Oui"></i>
+                                    } @else {
+                                        <i class="bi bi-x-lg text-danger" aria-label="Non"></i>
+                                    }
+                                }
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,23 @@
+<div class="p-3">
+    <lib-table-above
+        (reload)="onReload()"
+        [totalCount$$]="totalCount$$()"
+        [filtersOptions$$]="filters$$()"
+        (applyFilters)="onApplyFilters($event)"
+    />
+
+    <lib-table-content
+        [table$$]="table$$()"
+        [currentPage$$]="currentPage$$()"
+        [currentPerPage$$]="currentPerPage$$()"
+        (sortChange)="onSortChange($event)"
+    />
+
+    <lib-table-below
+        [totalCount$$]="totalCount$$()"
+        [currentPage$$]="currentPage$$()"
+        (pageChange)="onPageChange($event)"
+        [currentPerPage$$]="currentPerPage$$()"
+        (perPageChange)="onPerPageChange($event)"
+    />
+</div>

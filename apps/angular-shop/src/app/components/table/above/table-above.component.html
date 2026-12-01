@@ -1,0 +1,31 @@
+<div class="row mb-2">
+    <div class="col-12">
+        <div class="d-flex justify-content-between">
+            <div></div>
+            <div>
+                <button
+                    type="button"
+                    class="btn btn-link link-secondary p-0"
+                    (click)="onReload()"
+                    title="Recharger"
+                    aria-label="Recharger"
+                >
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div>
+                @let filtersOptions = filtersOptions$$();
+                @if (filtersOptions !== undefined) {
+                    <lib-table-filters
+                        [options$$]="filtersOptions"
+                        (applyFilters)="onApplyFilters($event)"
+                    />
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-6">
+        {{ totalCountDisplay$$() }}
+    </div>
+    <div class="col-6"></div>
+</div>

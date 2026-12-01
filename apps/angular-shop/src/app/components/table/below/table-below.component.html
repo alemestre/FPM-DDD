@@ -1,0 +1,57 @@
+<div class="row small-sm">
+    <div class="col-6">
+        <div class="d-flex align-items-center">
+            <div class="me-2">
+                <select class="form-select form-select-sm" (change)="updatePerPage($event)">
+                    @for (allowedPerPage of allowedPerPages; track allowedPerPage) {
+                        <option [selected]="allowedPerPage === currentPerPage$$()">
+                            {{ allowedPerPage }}
+                        </option>
+                    }
+                </select>
+            </div>
+            lignes par page
+        </div>
+    </div>
+    <div class="col-6">
+        <nav class="d-flex justify-content-end" aria-label="Pagination">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="isCurrentPageFirst$$()">
+                    <button
+                        type="button"
+                        class="page-link"
+                        [disabled]="isCurrentPageFirst$$()"
+                        (click)="goToPreviousPage()"
+                    >
+                        <span aria-hidden="true">&lsaquo;</span> Précédent
+                    </button>
+                </li>
+
+                @for (page of pages$$(); track page) {
+                    @let active = currentPage$$() === page;
+                    <li class="page-item" [class.active]="active">
+                        <button
+                            type="button"
+                            class="page-link"
+                            [attr.aria-current]="active ? 'page' : null"
+                            (click)="goToPage(page)"
+                        >
+                            {{ page }}
+                        </button>
+                    </li>
+                }
+
+                <li class="page-item" [class.disabled]="isCurrentPageLast$$()">
+                    <button
+                        type="button"
+                        class="page-link"
+                        [disabled]="isCurrentPageLast$$()"
+                        (click)="gotToNextPage()"
+                    >
+                        Suivant <span aria-hidden="true">&rsaquo;</span>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>

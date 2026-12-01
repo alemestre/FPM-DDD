@@ -1,0 +1,49 @@
+<div ngbDropdown autoClose="outside" placement="bottom-end">
+    <button type="button" class="btn btn-dark" ngbDropdownToggle>
+        Filtres ({{ options$$().filtersActive.length }})
+    </button>
+    <div ngbDropdownMenu class="p-4 shadow-lg" [style.width.px]="600">
+        <div class="row g-3">
+            @for (filterDesc of options$$().filtersDesc; track filterDesc.name) {
+                <div class="col-3 d-flex align-items-center">
+                    {{ filterDesc.label }}
+                </div>
+                <div class="col-9 d-flex align-items-center">
+                    @if (!isSetToDefault(filterDesc.name)) {
+                        <button
+                            type="button"
+                            class="btn btn-link link-secondary p-0 me-3"
+                            title="Retirer le filtre"
+                            (click)="onRemoveFilter(filterDesc.name)"
+                        >
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                        </button>
+                    }
+                    @switch (filterDesc.type) {
+                        @case ('select') {
+                            <select
+                                class="form-select"
+                                (change)="onSelectChange(filterDesc.name, $event)"
+                            >
+                                <option></option>
+                                @for (option of filterDesc.options; track option.name) {
+                                    @let selected =
+                                        getSelectedValue(filterDesc.name) === option.name;
+                                    <option value="{{ option.name }}" [selected]="selected">
+                                        {{ option.value }}
+                                    </option>
+                                }
+                            </select>
+                        }
+                    }
+                </div>
+            }
+        </div>
+        <div class="float-end mt-3 d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" (click)="onResetFilters()">
+                Réinitialiser
+            </button>
+            <button type="button" class="btn btn-primary" (click)="onApplyFilters()">Appliquer</button>
+        </div>
+    </div>
+</div>
