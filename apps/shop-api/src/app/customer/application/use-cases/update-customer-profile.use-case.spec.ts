@@ -14,7 +14,8 @@ const existingCustomer = () =>
     "Marie",
     "Durand",
     "+33612345678",
-    PostalAddress.create({ line1: "1 rue des Lilas", postalCode: "29000", city: "Quimper" })
+    PostalAddress.create({ line1: "1 rue des Lilas", postalCode: "29000", city: "Quimper" }),
+    true
   );
 
 describe("UpdateCustomerProfileUseCase", () => {
@@ -22,7 +23,7 @@ describe("UpdateCustomerProfileUseCase", () => {
   let useCase: UpdateCustomerProfileUseCase;
 
   beforeEach(() => {
-    repository = { findById: jest.fn(), save: jest.fn() };
+    repository = { findById: jest.fn(), findAll: jest.fn(), save: jest.fn() };
     useCase = new UpdateCustomerProfileUseCase(repository);
   });
 

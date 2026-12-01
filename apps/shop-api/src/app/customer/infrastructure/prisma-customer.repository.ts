@@ -1,13 +1,13 @@
 import type { Prisma } from "../../../generated/prisma/client";
 import { PostalAddress } from "../../shared/domain/value-objects/postal-address.value-object";
-import { CustomerRepository } from "../domain/customer.repository";
+import { CustomerRepository, type CustomerListFilter } from "../domain/customer.repository";
 import { PrismaService } from "../../../prisma/prisma.service";
 import { Customer } from "../domain/customer.entity";
 import { Injectable } from "@nestjs/common";
 
-/** Names and email live on the user row, contact details on the customer row. */
+/** Names, email and its verification live on the user row, contact details on the customer row. */
 const CUSTOMER_INCLUDE = {
-  user: { select: { email: true, firstName: true, lastName: true } }
+  user: { select: { email: true, emailVerified: true, firstName: true, lastName: true } }
 } as const satisfies Prisma.CustomerInclude;
 
 type CustomerRow = Prisma.CustomerGetPayload<{ include: typeof CUSTOMER_INCLUDE }>;
@@ -23,6 +23,16 @@ export class PrismaCustomerRepository implements CustomerRepository {
     });
 
     return row ? this.toDomain(row) : null;
+  }
+
+  async findAll({ emailVerified }: CustomerListFilter): Promise<Customer[]> {
+    const rows = await this.prisma.customer.findMany({
+      where: emailVerified === undefined ? {} : { user: { emailVerified } },
+      include: CUSTOMER_INCLUDE,
+      orderBy: [{ user: { lastName: "asc" } }, { user: { firstName: "asc" } }]
+    });
+
+    return rows.map((row) => this.toDomain(row));
   }
 
   /** The profile spans two tables: both are written in one transaction. */
@@ -51,6 +61,15 @@ export class PrismaCustomerRepository implements CustomerRepository {
     const { addressLine1, addressLine2, postalCode, city } = row;
     const address = PostalAddress.create({ line1: addressLine1, line2: addressLine2, postalCode, city });
 
-    return Customer.reconstitute(row.id, row.user.email, row.user.firstName, row.user.lastName, row.phone, address);
+    const { user } = row;
+    return Customer.reconstitute(
+      row.id,
+      user.email,
+      user.firstName,
+      user.lastName,
+      row.phone,
+      address,
+      user.emailVerified
+    );
   }
 }

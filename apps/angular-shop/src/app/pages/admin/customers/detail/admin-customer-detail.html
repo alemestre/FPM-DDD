@@ -1,0 +1,54 @@
+<a class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1 mb-3" routerLink="..">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    Retour aux clients
+</a>
+
+@if (entityResource.isLoading()) {
+<div class="d-flex justify-content-center p-5">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement du client…</span>
+    </div>
+</div>
+} @else if (notFound()) {
+<div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-question-circle-fill" aria-hidden="true"></i>
+    Client introuvable.
+</div>
+} @else if (entityResource.error()) {
+<div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    Le client n’a pas pu être chargé.
+    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" (click)="entityResource.reload()">Réessayer</button>
+</div>
+} @else if (entity(); as entity) {
+<div class="card rounded-4 border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="fs-4 fw-semibold mb-4">{{ entity.firstName }} {{ entity.lastName }}</h1>
+
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-secondary fw-medium">Nom</dt>
+            <dd class="col-sm-9">{{ entity.firstName }} {{ entity.lastName }}</dd>
+            <dt class="col-sm-3 text-secondary fw-medium">E-mail</dt>
+            <dd class="col-sm-9"><a [href]="'mailto:' + entity.email">{{ entity.email }}</a></dd>
+            <dt class="col-sm-3 text-secondary fw-medium">Vérification</dt>
+            <dd class="col-sm-9">
+                @if (entity.emailVerified) {
+                <span class="badge text-bg-success">Vérifié</span>
+                } @else {
+                <span class="badge text-bg-warning">En attente</span>
+                }
+            </dd>
+            <dt class="col-sm-3 text-secondary fw-medium">Téléphone</dt>
+            <dd class="col-sm-9"><a [href]="'tel:' + entity.phone">{{ entity.phone }}</a></dd>
+            <dt class="col-sm-3 text-secondary fw-medium">Adresse</dt>
+            <dd class="col-sm-9 mb-0">
+                {{ entity.address.line1 }}<br />
+                @if (entity.address.line2) {
+                {{ entity.address.line2 }}<br />
+                }
+                {{ entity.address.postalCode }} {{ entity.address.city }}
+            </dd>
+        </dl>
+    </div>
+</div>
+}

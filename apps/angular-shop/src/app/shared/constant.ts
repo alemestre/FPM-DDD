@@ -4,6 +4,7 @@ export const CONSTANTS = {
     CATEGORY_BY_SLUG: 'categories/slug',
     PRODUCTS: 'products',
     PRODUCERS: 'producers',
+    CUSTOMERS: 'customers',
     LOGIN: 'login',
     ADMIN_LOGIN: 'admin/login',
     REGISTER: 'register',

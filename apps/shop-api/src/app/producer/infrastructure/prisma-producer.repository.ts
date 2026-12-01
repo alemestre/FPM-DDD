@@ -68,7 +68,9 @@ export class PrismaProducerRepository implements ProducerRepository {
   }
 
   async findAll(): Promise<Producer[]> {
-    const rows = await this.prisma.producer.findMany();
+    const rows = await this.prisma.producer.findMany({
+      orderBy: [{ name: "asc" }]
+    });
     return rows.map((r) => this.toDomain(r));
   }
 

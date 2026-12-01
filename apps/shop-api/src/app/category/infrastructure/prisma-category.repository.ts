@@ -70,7 +70,9 @@ export class PrismaCategoryRepository implements CategoryRepository {
   }
 
   async findAll(): Promise<Category[]> {
-    const rows = await this.prisma.category.findMany();
+    const rows = await this.prisma.category.findMany({
+      orderBy: [{ name: "asc" }]
+    });
     return rows.map((row) => this.toDomain(row));
   }
 

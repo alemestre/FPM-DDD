@@ -3,6 +3,7 @@ import { adminGuard, adminLoginGuard } from '../../guards/admin.guard';
 import { producersComponent } from './producers/producers.component';
 import { AdminPlaceholder } from './placeholder/admin-placeholder';
 import { AdminLayout } from '../../layout/admin/admin-layout';
+import { customersRoute } from './customers/customers.routes';
 import { AuthLayout } from '../../layout/auth/auth-layout';
 import { AdminLogin } from './login/admin-login';
 import { AdminHome } from './home/admin-home';
@@ -18,6 +19,9 @@ export type CrudLoadComponent = {
   read: LoadComponent;
   update: LoadComponent;
 };
+
+/** Pages d'une rubrique en lecture seule : la liste et la fiche. */
+export type ReadOnlyLoadComponent = Pick<CrudLoadComponent, 'list' | 'read'>;
 
 /**
  * Routes CRUD d'une rubrique : liste, ajout, fiche, modification. La suppression est une action
@@ -62,7 +66,8 @@ export const appAdminRoutes: Route[] = [
           crudRoutes('categories', 'Catégories', categoriesComponent),
           crudRoutes('producteurs', 'Producteurs', producersComponent),
           crudRoutes('commandes', 'Commandes'),
-          crudRoutes('utilisateurs', 'Utilisateurs'),
+          { ...customersRoute },
+          crudRoutes('administrateurs', 'Administrateurs'),
           // Page admin inconnue : tableau de bord (le garde a déjà renvoyé les non-admins vers /admin/login).
           { path: '**', redirectTo: '' }
         ]

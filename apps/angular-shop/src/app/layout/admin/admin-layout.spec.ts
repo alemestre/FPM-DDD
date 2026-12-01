@@ -54,7 +54,7 @@ describe('AdminLayout', () => {
   it('affiche les rubriques de la sidebar', () => {
     const labels = [...element().querySelectorAll('nav a.nav-link')].map((link) => link.textContent?.trim());
 
-    expect(labels).toEqual(['Tableau de bord', 'Produits', 'Catégories', 'Producteurs', 'Commandes', 'Utilisateurs']);
+    expect(labels).toEqual(['Tableau de bord', 'Produits', 'Catégories', 'Producteurs', 'Commandes', 'Clients', 'Administrateurs']);
   });
 
   describe('sidebar sur mobile', () => {

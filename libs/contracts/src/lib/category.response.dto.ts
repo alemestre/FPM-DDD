@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 export const CategoryResponseSchema = GenericEntitySchema.extend({
     name: z.string(),
-    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 });
 
 export type CategoryResponseDto = z.infer<typeof CategoryResponseSchema>;

@@ -4,7 +4,7 @@ import type { PostalAddress } from "../../shared/domain/value-objects/postal-add
 
 /**
  * Profile of a customer account: identity, contact details and postal address.
- * The email is read-only here: changing it would require a new verification.
+ * The email and its verification state are read-only here: they belong to the account (auth context).
  */
 export class Customer {
   private constructor(
@@ -13,7 +13,8 @@ export class Customer {
     private _firstName: string,
     private _lastName: string,
     private _phone: PhoneNumber,
-    private _address: PostalAddress
+    private _address: PostalAddress,
+    private readonly _emailVerified: boolean
   ) {}
 
   static reconstitute(
@@ -22,9 +23,10 @@ export class Customer {
     firstName: string,
     lastName: string,
     phone: string,
-    address: PostalAddress
+    address: PostalAddress,
+    emailVerified: boolean
   ): Customer {
-    return new Customer(id, email, firstName, lastName, PhoneNumber.create(phone), address);
+    return new Customer(id, email, firstName, lastName, PhoneNumber.create(phone), address, emailVerified);
   }
 
   private static personName(raw: string, label: string): string {
@@ -53,6 +55,11 @@ export class Customer {
 
   get email(): string {
     return this._email;
+  }
+
+  /** `false` while the customer has not followed the link sent at registration. */
+  get emailVerified(): boolean {
+    return this._emailVerified;
   }
 
   get firstName(): string {

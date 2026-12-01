@@ -1,9 +1,9 @@
-import type { CategoryResponseDto } from '@fpm/contracts';
+import { CategoryService } from '../../../services/category.service';
 import { Component, computed, inject, model } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
-import { CategoryService } from '../../../services/category.service';
+import type { CategoryResponseDto } from '@fpm/contracts';
+import { TitleCasePipe } from '@angular/common';
 
 @Component({
     selector: 'app-category-nav',

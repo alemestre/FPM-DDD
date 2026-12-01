@@ -26,7 +26,9 @@ export class LogInUseCase {
     @Inject(PasswordHasher) private readonly passwordHasher: PasswordHasher
   ) {}
 
-  /** @param requiredRole When given, only an account with this role may log in (admin login). */
+  /** @param email
+   @param password
+   @param requiredRole When given, only an account with this role may log in (admin login). */
   async execute({ email, password }: LoginInput, requiredRole?: UserRole): Promise<LoginOutput> {
     const credentials = await this.repository.findCredentialsByEmail(Email.create(email).toString());
 

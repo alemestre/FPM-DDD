@@ -14,7 +14,7 @@ const customerRow = (overrides: Record<string, unknown> = {}) => ({
   addressLine2: "Bât. B",
   postalCode: "29000",
   city: "Quimper",
-  user: { email: "marie@example.fr", firstName: "Marie", lastName: "Durand" },
+  user: { email: "marie@example.fr", emailVerified: true, firstName: "Marie", lastName: "Durand" },
   ...overrides
 });
 
@@ -23,6 +23,7 @@ const createPrismaMock = () => ({
   user: { update: jest.fn((args: unknown) => ({ model: "user", args })) },
   customer: {
     findUnique: jest.fn(),
+    findMany: jest.fn(),
     update: jest.fn((args: unknown) => ({ model: "customer", args }))
   }
 });
@@ -44,10 +45,11 @@ describe("PrismaCustomerRepository", () => {
 
       expect(prisma.customer.findUnique).toHaveBeenCalledWith({
         where: { id: CUSTOMER_ID },
-        include: { user: { select: { email: true, firstName: true, lastName: true } } }
+        include: { user: { select: { email: true, emailVerified: true, firstName: true, lastName: true } } }
       });
       expect(customer).toBeInstanceOf(Customer);
       expect(customer?.email).toBe("marie@example.fr");
+      expect(customer?.emailVerified).toBe(true);
       expect(customer?.firstName).toBe("Marie");
       expect(customer?.phone).toBe("+33612345678");
       expect(customer?.address?.line2).toBe("Bât. B");
@@ -61,6 +63,35 @@ describe("PrismaCustomerRepository", () => {
     });
   });
 
+  describe("findAll", () => {
+    const INCLUDE = { user: { select: { email: true, emailVerified: true, firstName: true, lastName: true } } };
+    const ORDER_BY = [{ user: { lastName: "asc" } }, { user: { firstName: "asc" } }];
+
+    it.each([true, false])("filtre sur emailVerified = %s, trié par nom puis prénom", async (emailVerified) => {
+      prisma.customer.findMany.mockResolvedValue([customerRow()]);
+
+      const customers = await repository.findAll({ emailVerified });
+
+      expect(prisma.customer.findMany).toHaveBeenCalledWith({
+        where: { user: { emailVerified } },
+        include: INCLUDE,
+        orderBy: ORDER_BY
+      });
+      expect(customers).toHaveLength(1);
+      expect(customers[0]).toBeInstanceOf(Customer);
+      expect(customers[0].email).toBe("marie@example.fr");
+      expect(customers[0].address.city).toBe("Quimper");
+      expect(customers[0].emailVerified).toBe(true);
+    });
+
+    it("liste tous les clients sans filtre", async () => {
+      prisma.customer.findMany.mockResolvedValue([]);
+
+      await expect(repository.findAll({})).resolves.toEqual([]);
+      expect(prisma.customer.findMany).toHaveBeenCalledWith({ where: {}, include: INCLUDE, orderBy: ORDER_BY });
+    });
+  });
+
   describe("save", () => {
     it("met à jour le compte et le profil dans une même transaction", async () => {
       const customer = Customer.reconstitute(
@@ -69,7 +100,8 @@ describe("PrismaCustomerRepository", () => {
         "Anne",
         "Martin",
         "+33698765432",
-        PostalAddress.create({ line1: "2 quai Est", postalCode: "29200", city: "Brest" })
+        PostalAddress.create({ line1: "2 quai Est", postalCode: "29200", city: "Brest" }),
+        true
       );
 
       await repository.save(customer);

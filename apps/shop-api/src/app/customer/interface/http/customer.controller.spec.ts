@@ -30,6 +30,10 @@ class InMemoryCustomerRepository extends CustomerRepository {
     return this.customers.get(id) ?? null;
   }
 
+  async findAll(): Promise<Customer[]> {
+    return [...this.customers.values()];
+  }
+
   async save(customer: Customer): Promise<void> {
     this.customers.set(customer.id, customer);
   }
@@ -61,7 +65,8 @@ describe("CustomerController (HTTP)", () => {
         "Marie",
         "Durand",
         "+33612345678",
-        PostalAddress.create({ line1: "1 rue des Lilas", postalCode: "29000", city: "Quimper" })
+        PostalAddress.create({ line1: "1 rue des Lilas", postalCode: "29000", city: "Quimper" }),
+        true
       )
     );
 

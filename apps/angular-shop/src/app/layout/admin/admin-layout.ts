@@ -29,7 +29,8 @@ export class AdminLayout {
     { label: 'Catégories', icon: 'bi-tags', link: '/admin/categories' },
     { label: 'Producteurs', icon: 'bi-shop', link: '/admin/producteurs' },
     { label: 'Commandes', icon: 'bi-receipt', link: '/admin/commandes' },
-    { label: 'Utilisateurs', icon: 'bi-people', link: '/admin/utilisateurs' }
+    { label: 'Clients', icon: 'bi-people', link: '/admin/clients' },
+    { label: 'Administrateurs', icon: 'bi-person-badge', link: '/admin/administrateurs' }
   ];
 
   /** Sidebar ouverte sur mobile (sous lg) ; à partir de lg elle est toujours visible. */

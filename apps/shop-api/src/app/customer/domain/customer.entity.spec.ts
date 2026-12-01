@@ -7,7 +7,7 @@ const CUSTOMER_ID = "3f0c9a52-8a6e-4c1b-9d57-2b1e7f4a6c10";
 const address = () => PostalAddress.create({ line1: "1 rue des Lilas", postalCode: "29000", city: "Quimper" });
 
 const customer = () =>
-  Customer.reconstitute(CUSTOMER_ID, "marie.durand@example.fr", "Marie", "Durand", "+33612345678", address());
+  Customer.reconstitute(CUSTOMER_ID, "marie.durand@example.fr", "Marie", "Durand", "+33612345678", address(), true);
 
 describe("Customer", () => {
   it("renomme le client avec des noms nettoyés", () => {
