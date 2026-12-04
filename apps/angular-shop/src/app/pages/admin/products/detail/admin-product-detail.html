@@ -1,0 +1,144 @@
+<a
+    class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1 mb-3"
+    routerLink=".."
+>
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    Retour aux produits
+</a>
+
+@if (entityResource.isLoading() && !entity()) {
+<div class="d-flex justify-content-center p-5">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement du produit…</span>
+    </div>
+</div>
+} @else if (notFound()) {
+<div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-question-circle-fill" aria-hidden="true"></i>
+    Produit introuvable.
+</div>
+} @else if (entityResource.error()) {
+<div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    Le produit n’a pas pu être chargé.
+    <button
+        type="button"
+        class="btn btn-sm btn-outline-danger ms-auto"
+        (click)="entityResource.reload()"
+    >
+        Réessayer
+    </button>
+</div>
+} @else if (entity(); as entity) {
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <div class="card rounded-4 border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+                    <h1 class="fs-4 fw-semibold mb-0">{{ entity.name }}</h1>
+                    <a
+                        class="btn btn-outline-primary d-flex align-items-center gap-2"
+                        routerLink="modifier"
+                    >
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                        Modifier
+                    </a>
+                </div>
+
+                <div class="d-flex flex-column flex-md-row gap-4">
+                    <img
+                        [src]="entity.image"
+                        [alt]="entity.name"
+                        class="rounded-3 object-fit-cover flex-shrink-0"
+                        width="160"
+                        height="160"
+                    />
+
+                    <dl class="row mb-0 flex-grow-1">
+                        <dt class="col-sm-4 text-secondary fw-medium">Producteur</dt>
+                        <dd class="col-sm-8">{{ entity.producer.name }}</dd>
+                        <dt class="col-sm-4 text-secondary fw-medium">Catégorie</dt>
+                        <dd class="col-sm-8">{{ categoryName() ?? '—' }}</dd>
+                        <dt class="col-sm-4 text-secondary fw-medium">Prix HT</dt>
+                        <dd class="col-sm-8">{{ formatPrice(entity.price) }}</dd>
+                        <dt class="col-sm-4 text-secondary fw-medium">TVA</dt>
+                        <dd class="col-sm-8">{{ entity.vatRate }} %</dd>
+                        <dt class="col-sm-4 text-secondary fw-medium">Vente</dt>
+                        <dd class="col-sm-8">{{ unitLabels[entity.unit] }}</dd>
+                        <dt class="col-sm-4 text-secondary fw-medium">Contenu</dt>
+                        <dd class="col-sm-8">{{ formatContent(entity.content) ?? '—' }}</dd>
+                        <dt class="col-sm-4 text-secondary fw-medium">Prix de référence</dt>
+                        <dd class="col-sm-8">
+                            @if (entity.referencePrice; as referencePrice) { {{
+                            formatPrice(referencePrice.amount) }}/{{ referencePrice.unit }} } @else
+                            { — }
+                        </dd>
+                        <dt class="col-sm-4 text-secondary fw-medium">Disponibilité</dt>
+                        <dd class="col-sm-8 mb-0">
+                            @if (entity.isAvailable) {
+                            <span class="badge text-bg-success">Disponible</span>
+                            } @else {
+                            <span class="badge text-bg-secondary">Indisponible</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="card rounded-4 border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="fs-5 fw-semibold mb-3">Stock</h2>
+                <dl class="row mb-3">
+                    <dt class="col-7 text-secondary fw-medium">En stock</dt>
+                    <dd class="col-5 fs-5 fw-semibold" data-testid="stock">
+                        {{ entity.stock }} @if (entity.stock <= entity.minStock) {
+                        <span class="badge text-bg-warning fs-6 fw-normal ms-1">Bas</span>
+                        }
+                    </dd>
+                    <dt class="col-7 text-secondary fw-medium">Stock minimum</dt>
+                    <dd class="col-5 mb-0" data-testid="min-stock">{{ entity.minStock }}</dd>
+                </dl>
+
+                <label class="form-label fw-medium text-secondary" for="product-stock-quantity"
+                    >Quantité</label
+                >
+                <input
+                    #quantityInput
+                    [class.is-invalid]="!isQuantityValid()"
+                    [value]="quantity()"
+                    (input)="onQuantityChange(quantityInput.value)"
+                    class="form-control mb-3"
+                    id="product-stock-quantity"
+                    type="number"
+                    min="1"
+                    step="1"
+                />
+                <div class="d-flex flex-wrap gap-2">
+                    <button
+                        type="button"
+                        class="btn btn-outline-success d-flex align-items-center gap-2"
+                        [disabled]="!isQuantityValid() || isMoving()"
+                        (click)="moveStock('restock')"
+                    >
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        Réapprovisionner
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-outline-danger d-flex align-items-center gap-2"
+                        [disabled]="!isQuantityValid() || isMoving()"
+                        (click)="moveStock('withdraw')"
+                    >
+                        <i class="bi bi-dash-lg" aria-hidden="true"></i>
+                        Retirer
+                    </button>
+                </div>
+                <div class="form-text">Le stock ne peut pas passer sous le stock minimum.</div>
+            </div>
+        </div>
+    </div>
+</div>
+}

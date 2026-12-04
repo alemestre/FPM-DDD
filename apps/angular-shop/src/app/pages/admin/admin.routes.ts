@@ -1,6 +1,7 @@
 import { categoriesComponent } from './categories/categories.component';
 import { adminGuard, adminLoginGuard } from '../../guards/admin.guard';
 import { producersComponent } from './producers/producers.component';
+import { productsComponent } from './products/products.component';
 import { AdminPlaceholder } from './placeholder/admin-placeholder';
 import { AdminLayout } from '../../layout/admin/admin-layout';
 import { customersRoute } from './customers/customers.routes';
@@ -62,7 +63,7 @@ export const appAdminRoutes: Route[] = [
         canActivate: [adminGuard],
         children: [
           { path: '', component: AdminHome, data: { breadcrumb: 'Tableau de bord' } },
-          crudRoutes('produits', 'Produits'),
+          crudRoutes('produits', 'Produits', productsComponent),
           crudRoutes('categories', 'Catégories', categoriesComponent),
           crudRoutes('producteurs', 'Producteurs', producersComponent),
           crudRoutes('commandes', 'Commandes'),

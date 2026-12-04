@@ -1,0 +1,363 @@
+<!-- `..` : la liste depuis « nouveau », la fiche depuis « :id/modifier » -->
+<a
+    class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1 mb-3"
+    routerLink=".."
+>
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    {{ isEdit() ? 'Retour à la fiche' : 'Retour aux produits' }}
+</a>
+
+@if (isEdit() && entityResource.isLoading()) {
+<div class="d-flex justify-content-center p-5">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement du produit…</span>
+    </div>
+</div>
+} @else if (notFound()) {
+<div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-question-circle-fill" aria-hidden="true"></i>
+    Produit introuvable.
+</div>
+} @else if (entityResource.error()) {
+<div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    Le produit n’a pas pu être chargé.
+    <button
+        type="button"
+        class="btn btn-sm btn-outline-danger ms-auto"
+        (click)="entityResource.reload()"
+    >
+        Réessayer
+    </button>
+</div>
+} @else {
+<div class="card rounded-4 border-0 shadow-sm col-12 col-xl-8">
+    <div class="card-body p-4">
+        <h1 class="fs-4 fw-semibold mb-4">
+            {{ isEdit() ? 'Modifier le produit' : 'Nouveau produit' }}
+        </h1>
+
+        @if (submitError(); as error) {
+        <div class="alert alert-danger d-flex align-items-center gap-2 py-2 small" role="alert">
+            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+            {{ error }}
+        </div>
+        }
+
+        <form [formRoot]="form">
+            <h2 class="fs-6 fw-semibold text-secondary text-uppercase small mb-3">Produit</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-12">
+                    <label class="form-label fw-medium text-secondary" for="product-name"
+                        >Nom</label
+                    >
+                    <input
+                        [class.is-invalid]="form.name().touched() && form.name().invalid()"
+                        [formField]="form.name"
+                        class="form-control"
+                        id="product-name"
+                        type="text"
+                        autocomplete="off"
+                    />
+                    @if (form.name().touched() && form.name().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.name().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    }
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-medium text-secondary" for="product-image"
+                        >Image</label
+                    >
+                    <input
+                        [class.is-invalid]="form.image().touched() && form.image().invalid()"
+                        [formField]="form.image"
+                        class="form-control"
+                        id="product-image"
+                        type="url"
+                        autocomplete="off"
+                    />
+                    @if (form.image().touched() && form.image().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.image().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    } @else {
+                    <div class="form-text">
+                        Adresse de l’image, par exemple https://exemple.fr/pommes.jpg.
+                    </div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-medium text-secondary" for="product-producer"
+                        >Producteur</label
+                    >
+                    <select
+                        [class.is-invalid]="form.producerId().touched() && form.producerId().invalid()"
+                        [formField]="form.producerId"
+                        class="form-select"
+                        id="product-producer"
+                    >
+                        <option value="" disabled>Choisir un producteur</option>
+                        @for (producer of producers(); track producer.id) {
+                        <option [value]="producer.id">{{ producer.name }}</option>
+                        }
+                    </select>
+                    @if (form.producerId().touched() && form.producerId().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.producerId().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-medium text-secondary" for="product-category"
+                        >Catégorie</label
+                    >
+                    <select
+                        [class.is-invalid]="form.categoryId().touched() && form.categoryId().invalid()"
+                        [formField]="form.categoryId"
+                        class="form-select"
+                        id="product-category"
+                    >
+                        <option value="" disabled>Choisir une catégorie</option>
+                        @for (category of categories(); track category.id) {
+                        <option [value]="category.id">{{ category.name }}</option>
+                        }
+                    </select>
+                    @if (form.categoryId().touched() && form.categoryId().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.categoryId().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <h2 class="fs-6 fw-semibold text-secondary text-uppercase small mb-3">Prix</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-medium text-secondary" for="product-price"
+                        >Prix HT (€)</label
+                    >
+                    <input
+                        [class.is-invalid]="form.price().touched() && form.price().invalid()"
+                        [formField]="form.price"
+                        class="form-control"
+                        id="product-price"
+                        type="number"
+                        step="0.01"
+                    />
+                    @if (form.price().touched() && form.price().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.price().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    } @else {
+                    <div class="form-text">Par unité de vente : le kilo, la pièce, le lot…</div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-medium text-secondary" for="product-vat-rate"
+                        >TVA (%)</label
+                    >
+                    <input
+                        [class.is-invalid]="form.vatRate().touched() && form.vatRate().invalid()"
+                        [formField]="form.vatRate"
+                        class="form-control"
+                        id="product-vat-rate"
+                        type="number"
+                        step="0.1"
+                    />
+                    @if (form.vatRate().touched() && form.vatRate().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.vatRate().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <h2 class="fs-6 fw-semibold text-secondary text-uppercase small mb-3">Vente</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-medium text-secondary" for="product-unit"
+                        >Unité de vente</label
+                    >
+                    <select
+                        [class.is-invalid]="form.unit().touched() && form.unit().invalid()"
+                        [formField]="form.unit"
+                        class="form-select"
+                        id="product-unit"
+                    >
+                        @for (option of unitOptions; track option[0]) {
+                        <option [value]="option[0]">{{ option[1] }}</option>
+                        }
+                    </select>
+                    @if (form.unit().touched() && form.unit().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.unit().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    }
+                </div>
+                @if (!form.itemCount().hidden()) {
+                <div class="col-md-6">
+                    <label class="form-label fw-medium text-secondary" for="product-item-count"
+                        >Nombre d’articles</label
+                    >
+                    <input
+                        [class.is-invalid]="form.itemCount().touched() && form.itemCount().invalid()"
+                        [formField]="form.itemCount"
+                        class="form-control"
+                        id="product-item-count"
+                        type="number"
+                        step="1"
+                    />
+                    @if (form.itemCount().touched() && form.itemCount().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.itemCount().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    }
+                </div>
+                } @if (!form.itemSizeAmount().hidden()) {
+                <div class="col-md-6">
+                    <label
+                        class="form-label fw-medium text-secondary"
+                        for="product-item-size-amount"
+                        >Mesure d’un article</label
+                    >
+                    <input
+                        [class.is-invalid]="form.itemSizeAmount().touched() && form.itemSizeAmount().invalid()"
+                        [formField]="form.itemSizeAmount"
+                        class="form-control"
+                        id="product-item-size-amount"
+                        type="number"
+                        step="any"
+                    />
+                    @if (form.itemSizeAmount().touched() && form.itemSizeAmount().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.itemSizeAmount().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    } @else {
+                    <div class="form-text">
+                        Facultative, sauf pour une bouteille ou un lot d’un seul article.
+                    </div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-medium text-secondary" for="product-item-size-unit"
+                        >Unité de mesure</label
+                    >
+                    <select
+                        [class.is-invalid]="form.itemSizeUnit().touched() && form.itemSizeUnit().invalid()"
+                        [formField]="form.itemSizeUnit"
+                        class="form-select"
+                        id="product-item-size-unit"
+                    >
+                        @for (unit of measureUnits(); track unit) {
+                        <option [value]="unit">{{ unit }}</option>
+                        }
+                    </select>
+                    @if (form.itemSizeUnit().touched() && form.itemSizeUnit().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.itemSizeUnit().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <h2 class="fs-6 fw-semibold text-secondary text-uppercase small mb-3">Stock</h2>
+            <div class="row g-3 mb-4">
+                @if (!form.stock().hidden()) {
+                <div class="col-md-6">
+                    <label class="form-label fw-medium text-secondary" for="product-stock"
+                        >Stock initial</label
+                    >
+                    <input
+                        [class.is-invalid]="form.stock().touched() && form.stock().invalid()"
+                        [formField]="form.stock"
+                        class="form-control"
+                        id="product-stock"
+                        type="number"
+                        step="1"
+                    />
+                    @if (form.stock().touched() && form.stock().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.stock().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+                <div class="col-md-6">
+                    <label class="form-label fw-medium text-secondary" for="product-min-stock"
+                        >Stock minimum</label
+                    >
+                    <input
+                        [class.is-invalid]="form.minStock().touched() && form.minStock().invalid()"
+                        [formField]="form.minStock"
+                        class="form-control"
+                        id="product-min-stock"
+                        type="number"
+                        step="1"
+                    />
+                    @if (form.minStock().touched() && form.minStock().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.minStock().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    } @else {
+                    <div class="form-text">Le stock ne peut pas descendre en dessous.</div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input
+                    [formField]="form.isAvailable"
+                    class="form-check-input"
+                    id="product-is-available"
+                    type="checkbox"
+                    role="switch"
+                />
+                <label class="form-check-label" for="product-is-available"
+                    >Disponible à la vente</label
+                >
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-secondary" routerLink="..">Annuler</a>
+                <button
+                    type="submit"
+                    class="btn btn-primary d-flex align-items-center gap-2"
+                    [disabled]="form().submitting()"
+                >
+                    @if (form().submitting()) {
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    } @else {
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    } Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}

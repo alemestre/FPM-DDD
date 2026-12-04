@@ -10,6 +10,7 @@ import { appAdminRoutes } from './admin.routes';
 
 const CATEGORY_ID = 'b3bb189e-8bf9-4888-9912-ace4e6543002';
 const PRODUCER_ID = 'c4f2a8d1-3b6e-4f7a-9d2c-1e5b8a7f6c30';
+const PRODUCT_ID = 'e3bb189e-8bf9-4888-9912-ace4e6543002';
 const CUSTOMER_ID = '3f0c9a52-8a6e-4c1b-9d57-2b1e7f4a6c10';
 const ADMIN: User = { id: 'a-1', email: 'admin@example.fr', firstName: 'Alice', lastName: 'Martin', role: 'ADMIN' };
 
@@ -93,9 +94,9 @@ describe("routes de l'espace admin", () => {
 
   it('affiche le titre de la page CRUD', async () => {
     const harness = await harnessAs(ADMIN);
-    await harness.navigateByUrl('/admin/produits/nouveau');
+    await harness.navigateByUrl('/admin/commandes/nouveau');
 
-    expect(harness.fixture.nativeElement.querySelector('h1')?.textContent).toContain('Produits — Nouveau');
+    expect(harness.fixture.nativeElement.querySelector('h1')?.textContent).toContain('Commandes — Nouveau');
   });
 
   it('envoie un visiteur de /admin/commandes vers /admin/login', async () => {
@@ -124,6 +125,19 @@ describe("routes de l'espace admin", () => {
     [`/admin/producteurs/${PRODUCER_ID}`, 'app-admin-producer-detail'],
     [`/admin/producteurs/${PRODUCER_ID}/modifier`, 'app-admin-producer-form']
   ])('ouvre %s sur la page producteurs', async (url, selector) => {
+    const harness = await harnessAs(ADMIN);
+    await harness.navigateByUrl(url);
+
+    expect(currentUrl()).toBe(url);
+    expect(harness.fixture.nativeElement.querySelector(selector)).not.toBeNull();
+  });
+
+  it.each([
+    ['/admin/produits', 'app-admin-product-list'],
+    ['/admin/produits/nouveau', 'app-admin-product-form'],
+    [`/admin/produits/${PRODUCT_ID}`, 'app-admin-product-detail'],
+    [`/admin/produits/${PRODUCT_ID}/modifier`, 'app-admin-product-form']
+  ])('ouvre %s sur la page produits', async (url, selector) => {
     const harness = await harnessAs(ADMIN);
     await harness.navigateByUrl(url);
 

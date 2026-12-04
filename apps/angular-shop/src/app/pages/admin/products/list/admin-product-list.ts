@@ -1,0 +1,90 @@
+import type { ProductRequestDto, ProductWithProducerResponseDto as Product } from '@fpm/contracts';
+import { EntitiesList, EntitySortKey } from '../../../../shared/CRUD/entities-list';
+import { TableColumns, TableHeaders } from '../../../../components/table/types';
+import { TableComponent } from '../../../../components/table/table.component';
+import { TableFiltersDesc } from '../../../../components/table/types.filter';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AdminProductService } from '../../../../services/entities/admin-product.service';
+import { CategoryService } from '../../../../services/entities/category.service';
+import { formatPrice, PRODUCT_SPECS } from '../constants';
+import { RouterLink } from '@angular/router';
+
+/**
+ * /admin/produits : liste des produits, filtrable sur la disponibilité et la catégorie,
+ * avec accès à la fiche et à la modification. Pas de suppression : un produit se rend indisponible.
+ */
+@Component({
+    selector: 'app-admin-product-list',
+    imports: [RouterLink, TableComponent],
+    templateUrl: './admin-product-list.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
+    protected readonly entityService = inject(AdminProductService);
+    protected override entitySpecs = PRODUCT_SPECS;
+    /** Options du filtre par catégorie. */
+    private readonly categoriesResource = inject(CategoryService).entitiesResource();
+
+    //================================================================================================ table //
+    protected _tableHeaders(): TableHeaders<EntitySortKey<Product>> {
+        return [
+            {
+                titles: [
+                    { label: 'Nom', sortable: true, column: 'name' },
+                    { label: 'Producteur' },
+                    { label: 'Prix HT', sortable: true, column: 'price' },
+                    { label: 'Stock', sortable: true, column: 'stock' },
+                    { label: 'Disponibilité' },
+                    { label: 'Actions' },
+                ],
+            },
+        ];
+    }
+
+    protected _xColumns(product: Product): TableColumns {
+        const isLow = product.stock <= product.minStock;
+        return [
+            { type: 'string', value: product.name, classList: ['fw-medium'] },
+            { type: 'string', value: product.producer.name, classList: ['text-secondary'] },
+            { type: 'string', value: formatPrice(product.price), classList: ['text-nowrap'] },
+            {
+                type: 'badge',
+                value: String(product.stock),
+                badgeClass: isLow ? 'text-bg-warning' : 'text-bg-light',
+            },
+            {
+                type: 'badge',
+                value: product.isAvailable ? 'Disponible' : 'Indisponible',
+                badgeClass: product.isAvailable ? 'text-bg-success' : 'text-bg-secondary',
+            },
+        ];
+    }
+
+    //=============================================================================================== filter //
+    /** Envoyés à l'API tels quels : `name` de l'option est la valeur (`?isAvailable=true`, `?categoryId=…`). */
+    protected override _xFilters(): TableFiltersDesc {
+        const categories = this.categoriesResource.hasValue()
+            ? this.categoriesResource.value()
+            : [];
+        return [
+            {
+                name: 'isAvailable',
+                label: 'Disponibilité',
+                type: 'select',
+                options: [
+                    { name: 'true', value: 'Disponible' },
+                    { name: 'false', value: 'Indisponible' },
+                ],
+            },
+            {
+                name: 'categoryId',
+                label: 'Catégorie',
+                type: 'select',
+                options: categories.map((category) => ({
+                    name: category.id,
+                    value: category.name,
+                })),
+            },
+        ];
+    }
+}
