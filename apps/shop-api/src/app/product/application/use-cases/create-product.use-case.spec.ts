@@ -13,6 +13,7 @@ jest.mock('uuid', () => ({
 
 const PRODUCER_ID = 'a3bb189e-8bf9-4888-9912-ace4e6543002';
 const CATEGORY_A = 'b3bb189e-8bf9-4888-9912-ace4e6543002';
+const PRODUCER = { id: PRODUCER_ID, name: 'Ferme des Lilas' };
 
 const createGenericRepositoryMock = <T>() => ({
   save: jest.fn(async (entity: T) => entity),
@@ -45,10 +46,16 @@ describe('CreateProductUseCase', () => {
   beforeEach(() => {
     repository = createProductRepositoryMock();
     useCase = new CreateProductUseCase(repository);
+    // Relecture après sauvegarde : le produit sauvegardé, avec son producteur.
+    repository.findByIdWithProducerOrFail.mockImplementation(async (id: string) => {
+      const saved = repository.save.mock.calls.at(-1)?.[0];
+      if (saved?.id !== id) throw new Error(`produit ${id} non sauvegardé`);
+      return { product: saved, producer: PRODUCER };
+    });
   });
 
   it('crée le produit puis le sauvegarde', async () => {
-    const product = await useCase.execute(input);
+    const { product } = await useCase.execute(input);
 
     expect(repository.save).toHaveBeenCalledWith(product);
     expect(product.id).toBe('12345678-1234-4123-8123-123456789abc');
@@ -61,21 +68,28 @@ describe('CreateProductUseCase', () => {
     expect(product.isAvailable).toBe(true);
   });
 
+  it('renvoie le produit sauvegardé avec son producteur, relu après la sauvegarde', async () => {
+    const { product, producer } = await useCase.execute(input);
+
+    expect(repository.findByIdWithProducerOrFail).toHaveBeenCalledWith(product.id);
+    expect(producer).toEqual(PRODUCER);
+  });
+
   it('crée un produit indisponible quand isAvailable vaut false', async () => {
-    const product = await useCase.execute({ ...input, isAvailable: false });
+    const { product } = await useCase.execute({ ...input, isAvailable: false });
 
     expect(product.isAvailable).toBe(false);
     expect(repository.save).toHaveBeenCalledWith(product);
   });
 
   it("crée le produit en KG quand l'unité n'est pas fournie", async () => {
-    const product = await useCase.execute({ ...input, unit: undefined });
+    const { product } = await useCase.execute({ ...input, unit: undefined });
 
     expect(product.unit).toBe('KG');
   });
 
   it('crée le produit avec son contenu', async () => {
-    const product = await useCase.execute({
+    const { product } = await useCase.execute({
       ...input,
       unit: 'LOT',
       content: { itemCount: 4, itemSize: { amount: 125, unit: 'g' } },
@@ -87,13 +101,13 @@ describe('CreateProductUseCase', () => {
   });
 
   it("crée le produit sans contenu quand il n'est pas fourni", async () => {
-    const product = await useCase.execute(input);
+    const { product } = await useCase.execute(input);
 
     expect(product.content).toBeNull();
   });
 
   it('crée une bouteille avec son contenu', async () => {
-    const product = await useCase.execute({
+    const { product } = await useCase.execute({
       ...input,
       unit: 'BOUTEILLE',
       content: { itemCount: 1, itemSize: { amount: 0.75, unit: 'l' } },
@@ -105,7 +119,7 @@ describe('CreateProductUseCase', () => {
   });
 
   it('crée une douzaine avec ses 12 articles sans contenu fourni', async () => {
-    const product = await useCase.execute({ ...input, unit: 'DOUZAINE' });
+    const { product } = await useCase.execute({ ...input, unit: 'DOUZAINE' });
 
     expect(product.content?.itemCount).toBe(12);
   });

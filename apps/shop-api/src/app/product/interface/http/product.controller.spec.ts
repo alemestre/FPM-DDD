@@ -1,9 +1,11 @@
 import { DomainValidationErrorFilter } from '../../../shared/interface/http/domain-validation-error.filter';
-import { ProductReferenceNotFoundError } from '../../domain/errors/product-reference-not-found.error';
-import { type INestApplication, NotFoundException } from '@nestjs/common';
-import { ProductRepository, type ProductFilters, type ProductWithProducer } from '../../domain/product.repository';
+import { ListProductsUseCase } from '../../application/use-cases/list-products.use-case';
+import { GetProductUseCase } from '../../application/use-cases/get-product.use-case';
+import { InMemoryProductRepository, PRODUCER, PRODUCER_ID } from '../../testing/in-memory-product.repository';
+import { ProductRepository } from '../../domain/product.repository';
 import { Product } from '../../domain/product.entity';
-import { ProductModule } from '../../product.module';
+import { ProductController } from './product.controller';
+import type { INestApplication } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { Test } from '@nestjs/testing';
@@ -17,69 +19,10 @@ jest.mock('uuid', () => ({
   ),
 }));
 
-jest.mock('../../infrastructure/prisma-product.repository', () => ({ PrismaProductRepository: class {} }));
-
-const NEW_ID = '12345678-1234-4123-8123-123456789abc';
 const PRODUCT_ID = 'e3bb189e-8bf9-4888-9912-ace4e6543002';
-const PRODUCER_ID = 'a3bb189e-8bf9-4888-9912-ace4e6543002';
-const MISSING_PRODUCER_ID = 'f3bb189e-8bf9-4888-9912-ace4e6543002';
 const CATEGORY_A = 'b3bb189e-8bf9-4888-9912-ace4e6543002';
 const CATEGORY_B = 'c3bb189e-8bf9-4888-9912-ace4e6543002';
 const OTHER_PRODUCT_ID = 'd3bb189e-8bf9-4888-9912-ace4e6543002';
-const PRODUCER = { id: PRODUCER_ID, name: 'Ferme des Lilas' };
-
-/**
- * In-memory ProductRepository honouring the port contract, including
- * ProductReferenceNotFoundError for unknown producers.
- */
-class InMemoryProductRepository extends ProductRepository {
-  readonly products = new Map<string, Product>();
-
-  async save(product: Product): Promise<Product> {
-    if (product.producerId === MISSING_PRODUCER_ID) throw new ProductReferenceNotFoundError();
-    this.products.set(product.id, product);
-    return product;
-  }
-
-  async findById(id: string): Promise<Product | null> {
-    return this.products.get(id) ?? null;
-  }
-
-  async findByIdOrFail(id: string): Promise<Product> {
-    const product = this.products.get(id);
-    if (!product) throw new NotFoundException();
-    return product;
-  }
-
-  async findAll(): Promise<Product[]> {
-    return [...this.products.values()];
-  }
-
-  async findManyWithProducer({ categoryId, isAvailable, productIds }: ProductFilters = {}): Promise<ProductWithProducer[]> {
-    return [...this.products.values()]
-      .filter((product) => productIds === undefined || productIds.includes(product.id))
-      .filter((product) => categoryId === undefined || product.categoryId === categoryId)
-      .filter((product) => isAvailable === undefined || product.isAvailable === isAvailable)
-      .map((product) => this.withProducer(product));
-  }
-
-  async findByIdWithProducerOrFail(id: string): Promise<ProductWithProducer> {
-    return this.withProducer(await this.findByIdOrFail(id));
-  }
-
-  private withProducer(product: Product): ProductWithProducer {
-    if (product.producerId !== PRODUCER.id) throw new Error(`unknown producer ${product.producerId}`);
-    return { product, producer: PRODUCER };
-  }
-
-  async update(): Promise<Product> {
-    throw new Error('not used by the product use cases');
-  }
-
-  async delete(id: string): Promise<void> {
-    this.products.delete(id);
-  }
-}
 
 describe('ProductController (HTTP)', () => {
   let app: INestApplication;
@@ -104,15 +47,15 @@ describe('ProductController (HTTP)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [ProductModule],
+      controllers: [ProductController],
       providers: [
+        ListProductsUseCase,
+        GetProductUseCase,
+        { provide: ProductRepository, useClass: InMemoryProductRepository },
         { provide: APP_PIPE, useClass: ZodValidationPipe },
         { provide: APP_FILTER, useClass: DomainValidationErrorFilter },
       ],
-    })
-      .overrideProvider(ProductRepository)
-      .useClass(InMemoryProductRepository)
-      .compile();
+    }).compile();
 
     app = moduleRef.createNestApplication();
     await app.listen(0);
@@ -125,22 +68,6 @@ describe('ProductController (HTTP)', () => {
   afterAll(async () => {
     await app.close();
   });
-
-  const expectedProduct = {
-    id: PRODUCT_ID,
-    name: 'Pommes Golden',
-    price: 3.5,
-    vatRate: 5.5,
-    stock: 20,
-    minStock: 5,
-    producerId: PRODUCER_ID,
-    categoryId: CATEGORY_A,
-    image: IMAGE,
-    unit: 'KG',
-    content: null,
-    referencePrice: { amount: 3.5, unit: 'kg' },
-    isAvailable: true,
-  };
 
   // Les lectures renvoient le producteur à la place de son id.
   const expectedReadProduct = {
@@ -158,112 +85,6 @@ describe('ProductController (HTTP)', () => {
     referencePrice: { amount: 3.5, unit: 'kg' },
     isAvailable: true,
   };
-
-  describe('POST /products', () => {
-    const payload = { name: 'Pommes Golden', price: 3.5, vatRate: 5.5, stock: 20, minStock: 5, producerId: PRODUCER_ID, categoryId: CATEGORY_A, image: IMAGE, unit: 'KG' };
-
-    it('crée le produit et renvoie sa représentation publique (201)', async () => {
-      const { status, body } = await request('POST', '', payload);
-
-      expect(status).toBe(201);
-      expect(body).toEqual({ ...expectedProduct, id: NEW_ID });
-      expect(repository.products.has(NEW_ID)).toBe(true);
-    });
-
-    it("crée le produit en KG quand l'unité est omise", async () => {
-      // `undefined` is dropped by JSON serialization, so the body has no unit.
-      const { status, body } = await request('POST', '', { ...payload, unit: undefined });
-
-      expect(status).toBe(201);
-      expect(body).toEqual({ ...expectedProduct, id: NEW_ID, unit: 'KG' });
-    });
-
-    it('crée une bouteille avec son contenu et son prix au litre', async () => {
-      const content = { itemCount: 1, itemSize: { amount: 0.75, unit: 'l' } };
-      const { status, body } = await request('POST', '', { ...payload, price: 9, unit: 'BOUTEILLE', content });
-
-      expect(status).toBe(201);
-      expect(body).toEqual({
-        ...expectedProduct,
-        id: NEW_ID,
-        price: 9,
-        unit: 'BOUTEILLE',
-        content,
-        referencePrice: { amount: 12, unit: 'l' },
-      });
-    });
-
-    it('crée un lot de 4 pots, et une douzaine dont la mesure est omise', async () => {
-      const lot = await request('POST', '', {
-        ...payload,
-        price: 3,
-        unit: 'LOT',
-        content: { itemCount: 4, itemSize: { amount: 125, unit: 'g' } },
-      });
-      expect(lot.status).toBe(201);
-      expect(lot.body).toMatchObject({ unit: 'LOT', referencePrice: { amount: 6, unit: 'kg' } });
-
-      const dozen = await request('POST', '', { ...payload, unit: 'DOUZAINE', content: { itemCount: 12 } });
-      expect(dozen.status).toBe(201);
-      expect(dozen.body).toMatchObject({ unit: 'DOUZAINE', content: { itemCount: 12, itemSize: null }, referencePrice: null });
-    });
-
-    it.each(['LOT', 'BOUTEILLE'])('renvoie 400 pour un produit vendu en %s sans contenu', async (unit) => {
-      const { status } = await request('POST', '', { ...payload, unit });
-
-      expect(status).toBe(400);
-      expect(repository.products.size).toBe(0);
-    });
-
-    it('renvoie 400 pour un contenu sur un produit vendu au kilo', async () => {
-      const { status } = await request('POST', '', { ...payload, content: { itemCount: 1, itemSize: { amount: 500, unit: 'g' } } });
-
-      expect(status).toBe(400);
-      expect(repository.products.size).toBe(0);
-    });
-
-    it("renvoie 400 pour l'ancien format de quantité", async () => {
-      const { status } = await request('POST', '', { ...payload, unit: 'LOT', contentQuantity: 500, quantityUnit: 'g' });
-
-      expect(status).toBe(400);
-      expect(repository.products.size).toBe(0);
-    });
-
-    it("renvoie 400 si l'unité de mesure est inconnue", async () => {
-      const { status } = await request('POST', '', { ...payload, unit: 'LOT', content: { itemCount: 1, itemSize: { amount: 1, unit: 'cl' } } });
-
-      expect(status).toBe(400);
-      expect(repository.products.size).toBe(0);
-    });
-
-    it('renvoie 400 si l\'unité est inconnue', async () => {
-      const { status } = await request('POST', '', { ...payload, unit: 'GRAMME' });
-
-      expect(status).toBe(400);
-      expect(repository.products.size).toBe(0);
-    });
-
-    it('renvoie 400 si le corps est invalide', async () => {
-      const { status } = await request('POST', '', { ...payload, price: 'cher' });
-
-      expect(status).toBe(400);
-      expect(repository.products.size).toBe(0);
-    });
-
-    it('renvoie 400 si le stock est inférieur au stock minimum', async () => {
-      const { status, body } = await request('POST', '', { ...payload, stock: 4 });
-
-      expect(status).toBe(400);
-      expect(body.message).toBe('Le stock (4) ne peut pas être inférieur au stock minimum (5)');
-    });
-
-    it("renvoie 400 si le producteur n'existe pas", async () => {
-      const { status, body } = await request('POST', '', { ...payload, producerId: MISSING_PRODUCER_ID });
-
-      expect(status).toBe(400);
-      expect(body.message).toBe("Le producteur ou la catégorie du produit n'existe pas");
-    });
-  });
 
   describe('GET', () => {
     it('liste les produits', async () => {
@@ -395,91 +216,22 @@ describe('ProductController (HTTP)', () => {
     });
   });
 
-  describe('PATCH /products/:id', () => {
-    it('met à jour les champs fournis', async () => {
+  describe("pas d'écriture publique : elle passe par /admin/products", () => {
+    // Toujours 3 colonnes : avec moins, Jest passerait `done` en dernier argument et attendrait son appel.
+    const routes: [string, string, unknown][] = [
+      ['POST', '', { name: 'Poires' }],
+      ['PATCH', `/${PRODUCT_ID}`, { price: 4 }],
+      ['POST', `/${PRODUCT_ID}/restock`, { quantity: 5 }],
+      ['POST', `/${PRODUCT_ID}/withdraw`, { quantity: 5 }],
+      ['DELETE', `/${PRODUCT_ID}`, undefined],
+    ];
+
+    it.each(routes)('%s /products%s renvoie 404', async (method, path, body) => {
       seedProduct();
 
-      const { status, body } = await request('PATCH', `/${PRODUCT_ID}`, { price: 4, minStock: 10 });
-
-      expect(status).toBe(200);
-      expect(body).toEqual({ ...expectedProduct, price: 4, minStock: 10, referencePrice: { amount: 4, unit: 'kg' } });
-    });
-
-    it("renvoie 400 si l'image n'est pas une URL", async () => {
-      seedProduct();
-
-      expect((await request('PATCH', `/${PRODUCT_ID}`, { image: 'gala.jpg' })).status).toBe(400);
-    });
-
-    it('passe un produit à la pièce avec un poids indicatif, puis retire le contenu', async () => {
-      seedProduct();
-      const content = { itemCount: 1, itemSize: { amount: 800, unit: 'g' } };
-
-      const set = await request('PATCH', `/${PRODUCT_ID}`, { unit: 'PIECE', content });
-      expect(set.body).toEqual({ ...expectedProduct, unit: 'PIECE', content, referencePrice: { amount: 4.38, unit: 'kg' } });
-
-      const cleared = await request('PATCH', `/${PRODUCT_ID}`, { content: null });
-      expect(cleared.status).toBe(200);
-      expect(cleared.body).toEqual({ ...expectedProduct, unit: 'PIECE', referencePrice: null });
-    });
-
-    it('passe un produit en BOUTEILLE avec son contenu (200), refuse sans contenu (400)', async () => {
-      seedProduct();
-
-      const refused = await request('PATCH', `/${PRODUCT_ID}`, { unit: 'BOUTEILLE' });
-      expect(refused.status).toBe(400);
-
-      const content = { itemCount: 1, itemSize: { amount: 750, unit: 'ml' } };
-      const { status, body } = await request('PATCH', `/${PRODUCT_ID}`, { unit: 'BOUTEILLE', content });
-      expect(status).toBe(200);
-      expect(body).toEqual({ ...expectedProduct, unit: 'BOUTEILLE', content, referencePrice: { amount: 4.67, unit: 'l' } });
-    });
-
-    it('refuse une modification directe du stock (400)', async () => {
-      seedProduct();
-
-      const { status } = await request('PATCH', `/${PRODUCT_ID}`, { stock: 0 });
-
-      expect(status).toBe(400);
+      expect((await request(method, path, body)).status).toBe(404);
+      expect(repository.products.get(PRODUCT_ID)?.price).toBe(3.5);
       expect(repository.products.get(PRODUCT_ID)?.stock).toBe(20);
     });
-  });
-
-  describe('mouvements de stock', () => {
-    it('POST /:id/restock augmente le stock (200)', async () => {
-      seedProduct();
-
-      const { status, body } = await request('POST', `/${PRODUCT_ID}/restock`, { quantity: 5 });
-
-      expect(status).toBe(200);
-      expect(body.stock).toBe(25);
-    });
-
-    it('POST /:id/withdraw diminue le stock (200)', async () => {
-      seedProduct();
-
-      const { status, body } = await request('POST', `/${PRODUCT_ID}/withdraw`, { quantity: 15 });
-
-      expect(status).toBe(200);
-      expect(body.stock).toBe(5);
-    });
-
-    it('POST /:id/withdraw renvoie 400 si le stock passerait sous le minimum', async () => {
-      seedProduct();
-
-      const { status } = await request('POST', `/${PRODUCT_ID}/withdraw`, { quantity: 16 });
-
-      expect(status).toBe(400);
-      expect(repository.products.get(PRODUCT_ID)?.stock).toBe(20);
-    });
-  });
-
-  it('DELETE /products/:id supprime le produit (204)', async () => {
-    seedProduct();
-
-    const { status } = await request('DELETE', `/${PRODUCT_ID}`);
-
-    expect(status).toBe(204);
-    expect(repository.products.has(PRODUCT_ID)).toBe(false);
   });
 });

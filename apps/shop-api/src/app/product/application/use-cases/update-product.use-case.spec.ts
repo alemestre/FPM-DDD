@@ -18,6 +18,7 @@ jest.mock('uuid', () => ({
 const PRODUCT_ID = 'e3bb189e-8bf9-4888-9912-ace4e6543002';
 const PRODUCER_ID = 'a3bb189e-8bf9-4888-9912-ace4e6543002';
 const CATEGORY_A = 'b3bb189e-8bf9-4888-9912-ace4e6543002';
+const PRODUCER = { id: PRODUCER_ID, name: 'Ferme des Lilas' };
 const CATEGORY_B = 'c3bb189e-8bf9-4888-9912-ace4e6543002';
 
 const existingProduct = (): Product =>
@@ -54,10 +55,16 @@ describe('UpdateProductUseCase', () => {
     repository = createProductRepositoryMock();
     repository.findByIdOrFail.mockResolvedValue(existingProduct());
     useCase = new UpdateProductUseCase(repository);
+    // Relecture après sauvegarde : le produit sauvegardé, avec son producteur.
+    repository.findByIdWithProducerOrFail.mockImplementation(async (id: string) => {
+      const saved = repository.save.mock.calls.at(-1)?.[0];
+      if (saved?.id !== id) throw new Error(`produit ${id} non sauvegardé`);
+      return { product: saved, producer: PRODUCER };
+    });
   });
 
   it("applique les modifications via l'entité puis sauvegarde l'agrégat", async () => {
-    const updated = await useCase.execute(PRODUCT_ID, { name: 'Pommes Gala', price: 4, minStock: 10 });
+    const { product: updated } = await useCase.execute(PRODUCT_ID, { name: 'Pommes Gala', price: 4, minStock: 10 });
 
     expect(repository.findByIdOrFail).toHaveBeenCalledWith(PRODUCT_ID);
     expect(repository.save).toHaveBeenCalledWith(updated);
@@ -72,18 +79,26 @@ describe('UpdateProductUseCase', () => {
     expect(updated.isAvailable).toBe(true);
   });
 
+  it('renvoie le produit sauvegardé avec son producteur, relu après la sauvegarde', async () => {
+    const { product, producer } = await useCase.execute(PRODUCT_ID, { price: 4 });
+
+    expect(repository.findByIdWithProducerOrFail).toHaveBeenCalledWith(PRODUCT_ID);
+    expect(product.price).toBe(4);
+    expect(producer).toEqual(PRODUCER);
+  });
+
   it('rend le produit indisponible puis de nouveau disponible', async () => {
-    const unavailable = await useCase.execute(PRODUCT_ID, { isAvailable: false });
+    const { product: unavailable } = await useCase.execute(PRODUCT_ID, { isAvailable: false });
     expect(unavailable.isAvailable).toBe(false);
     expect(repository.save).toHaveBeenCalledWith(unavailable);
 
     repository.findByIdOrFail.mockResolvedValue(unavailable);
-    const available = await useCase.execute(PRODUCT_ID, { isAvailable: true });
+    const { product: available } = await useCase.execute(PRODUCT_ID, { isAvailable: true });
     expect(available.isAvailable).toBe(true);
   });
 
   it("change l'unité puis sauvegarde", async () => {
-    const updated = await useCase.execute(PRODUCT_ID, { unit: 'PIECE' });
+    const { product: updated } = await useCase.execute(PRODUCT_ID, { unit: 'PIECE' });
 
     expect(repository.save).toHaveBeenCalledWith(updated);
     expect(updated.unit).toBe('PIECE');
@@ -91,11 +106,11 @@ describe('UpdateProductUseCase', () => {
 
   it('définit puis retire le contenu', async () => {
     repository.findByIdOrFail.mockResolvedValue(piece());
-    const withContent = await useCase.execute(PRODUCT_ID, { content: { itemCount: 1, itemSize: { amount: 800, unit: 'g' } } });
+    const { product: withContent } = await useCase.execute(PRODUCT_ID, { content: { itemCount: 1, itemSize: { amount: 800, unit: 'g' } } });
     expect(withContent.content?.itemSize?.amount).toBe(800);
 
     repository.findByIdOrFail.mockResolvedValue(withContent);
-    const withoutContent = await useCase.execute(PRODUCT_ID, { content: null });
+    const { product: withoutContent } = await useCase.execute(PRODUCT_ID, { content: null });
 
     expect(withoutContent.content).toBeNull();
     expect(repository.save).toHaveBeenLastCalledWith(withoutContent);
@@ -104,7 +119,7 @@ describe('UpdateProductUseCase', () => {
   it("change l'unité en gardant le contenu quand il n'est pas fourni", async () => {
     repository.findByIdOrFail.mockResolvedValue(piece({ itemCount: 1, itemSize: { amount: 1, unit: 'l' } }));
 
-    const updated = await useCase.execute(PRODUCT_ID, { unit: 'BOUTEILLE' });
+    const { product: updated } = await useCase.execute(PRODUCT_ID, { unit: 'BOUTEILLE' });
 
     expect(updated.unit).toBe('BOUTEILLE');
     expect(updated.content?.itemSize?.amount).toBe(1);
@@ -114,14 +129,14 @@ describe('UpdateProductUseCase', () => {
   it("ne touche pas au contenu quand il n'est pas fourni", async () => {
     repository.findByIdOrFail.mockResolvedValue(piece({ itemCount: 1, itemSize: { amount: 500, unit: 'g' } }));
 
-    const updated = await useCase.execute(PRODUCT_ID, { price: 4 });
+    const { product: updated } = await useCase.execute(PRODUCT_ID, { price: 4 });
 
     expect(updated.content?.itemSize?.amount).toBe(500);
     expect(updated.content?.itemSize?.unit).toBe('g');
   });
 
   it('passe un produit en BOUTEILLE avec son contenu dans la même mise à jour', async () => {
-    const updated = await useCase.execute(PRODUCT_ID, {
+    const { product: updated } = await useCase.execute(PRODUCT_ID, {
       unit: 'BOUTEILLE',
       content: { itemCount: 1, itemSize: { amount: 75, unit: 'ml' } },
     });
@@ -134,7 +149,7 @@ describe('UpdateProductUseCase', () => {
   it("change le contenu d'un lot sans repréciser son unité", async () => {
     repository.findByIdOrFail.mockResolvedValue(lot());
 
-    const updated = await useCase.execute(PRODUCT_ID, { content: { itemCount: 6, itemSize: { amount: 125, unit: 'g' } } });
+    const { product: updated } = await useCase.execute(PRODUCT_ID, { content: { itemCount: 6, itemSize: { amount: 125, unit: 'g' } } });
 
     expect(updated.unit).toBe('LOT');
     expect(updated.content?.itemCount).toBe(6);
@@ -178,7 +193,7 @@ describe('UpdateProductUseCase', () => {
   });
 
   it('change le producteur et la catégorie puis sauvegarde', async () => {
-    const updated = await useCase.execute(PRODUCT_ID, {
+    const { product: updated } = await useCase.execute(PRODUCT_ID, {
       producerId: OTHER_PRODUCER_ID,
       categoryId: CATEGORY_B,
     });
@@ -189,7 +204,7 @@ describe('UpdateProductUseCase', () => {
   });
 
   it("change l'image puis sauvegarde", async () => {
-    const updated = await useCase.execute(PRODUCT_ID, { image: 'https://example.com/images/gala.jpg' });
+    const { product: updated } = await useCase.execute(PRODUCT_ID, { image: 'https://example.com/images/gala.jpg' });
 
     expect(repository.save).toHaveBeenCalledWith(updated);
     expect(updated.image).toBe('https://example.com/images/gala.jpg');

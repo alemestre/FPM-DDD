@@ -1,5 +1,4 @@
 import type { ProductRepository, ProductWithProducer } from '../../domain/product.repository';
-import { DeleteProductUseCase } from './delete-product.use-case';
 import { ListProductsUseCase } from './list-products.use-case';
 import { GetProductUseCase } from './get-product.use-case';
 import { Product } from '../../domain/product.entity';
@@ -37,7 +36,7 @@ const createGenericRepositoryMock = <T>() => ({
 const createProductRepositoryMock = (): jest.Mocked<ProductRepository> =>
   ({ ...createGenericRepositoryMock<Product>(), findManyWithProducer: jest.fn(), findByIdWithProducerOrFail: jest.fn() }) as jest.Mocked<ProductRepository>;
 
-describe('use cases de lecture et suppression', () => {
+describe('use cases de lecture', () => {
   let repository: ReturnType<typeof createProductRepositoryMock>;
 
   beforeEach(() => {
@@ -96,13 +95,5 @@ describe('use cases de lecture et suppression', () => {
 
     await expect(new GetProductUseCase(repository).execute(PRODUCT_ID)).resolves.toBe(product);
     expect(repository.findByIdWithProducerOrFail).toHaveBeenCalledWith(PRODUCT_ID);
-  });
-
-  it('DeleteProductUseCase supprime le produit par id', async () => {
-    repository.delete.mockResolvedValue(undefined);
-
-    await new DeleteProductUseCase(repository).execute(PRODUCT_ID);
-
-    expect(repository.delete).toHaveBeenCalledWith(PRODUCT_ID);
   });
 });

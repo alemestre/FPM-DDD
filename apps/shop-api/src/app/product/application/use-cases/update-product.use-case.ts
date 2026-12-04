@@ -1,6 +1,5 @@
-import { ProductRepository } from "../../domain/product.repository";
+import { ProductRepository, type ProductWithProducer } from "../../domain/product.repository";
 import type { UpdateProductInput } from "../update-product.input";
-import type { Product } from "../../domain/product.entity";
 import { Inject } from "@nestjs/common";
 
 export class UpdateProductUseCase {
@@ -11,8 +10,9 @@ export class UpdateProductUseCase {
    * goes through the domain invariants, then persists the whole aggregate.
    *
    * @throws {ProductReferenceNotFoundError} If the new producer or the new category does not exist.
+   * @returns The saved product with its producer, as the read endpoints return it.
    */
-  async execute(id: string, input: UpdateProductInput): Promise<Product> {
+  async execute(id: string, input: UpdateProductInput): Promise<ProductWithProducer> {
     const { name, price, vatRate, minStock, producerId, categoryId, image, unit, content, isAvailable } = input;
     const product = await this.repository.findByIdOrFail(id);
 
@@ -32,6 +32,7 @@ export class UpdateProductUseCase {
       product.changeUnit(unit);
     }
 
-    return this.repository.save(product);
+    const saved = await this.repository.save(product);
+    return this.repository.findByIdWithProducerOrFail(saved.id);
   }
 }
