@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { DeactivateProducerUseCase } from "../../application/use-cases/deactivate-producer.use-case";
 import { ActivateProducerUseCase } from "../../application/use-cases/activate-producer.use-case";
 import { CreateProducerUseCase } from "../../application/use-cases/create-producer.use-case";
@@ -10,6 +10,7 @@ import { toProducerResponse } from "./producer.response.mapper";
 import { CreateProducerDto } from "./dto/create-producer.dto";
 import { UpdateProducerDto } from "./dto/update-producer.dto";
 import { OnlyAdmin } from '../../../auth/interface/http/only-admin.decorator';
+import { ListProducersQueryDto } from "./dto/list-producers.query.dto";
 
 /**
  * Producers are never deleted, so their products keep a valid producer:
@@ -33,8 +34,8 @@ export class AdminProducerController {
   }
 
   @Get()
-  async findAll(): Promise<ProducerResponseDto[]> {
-    const producers = await this.listProducers.execute();
+  async findAll(@Query() query: ListProducersQueryDto): Promise<ProducerResponseDto[]> {
+    const producers = await this.listProducers.execute(query);
     return producers.map(toProducerResponse);
   }
 

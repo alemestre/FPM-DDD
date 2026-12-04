@@ -7,6 +7,7 @@ export * from './lib/api-response.dto';
 export * from './lib/current-user.response.dto';
 export * from './lib/customer-profile.response.dto';
 export * from './lib/customer-list.query.dto';
+export * from './lib/producer-list.query.dto';
 export * from './lib/admin-customer.response.dto';
 export * from './lib/order.response.dto';
 export * from './lib/cart.response.dto';

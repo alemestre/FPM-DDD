@@ -22,7 +22,7 @@ describe("ListCustomersUseCase", () => {
     useCase = new ListCustomersUseCase(repository);
   });
 
-  it.each([{ emailVerified: true }, { emailVerified: false }, {}])(
+  it.each([{ emailVerified: true }, { emailVerified: false }, { isActive: false }, { emailVerified: true, isActive: true }, {}])(
     "transmet le filtre %j au repository",
     async (filter) => {
       await expect(useCase.execute(filter)).resolves.toEqual([CUSTOMER]);

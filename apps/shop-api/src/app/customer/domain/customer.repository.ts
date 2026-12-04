@@ -2,6 +2,7 @@ import type { Customer } from "./customer.entity";
 
 export interface CustomerListFilter {
   emailVerified?: boolean;
+  isActive?: boolean;
 }
 
 /**
@@ -18,8 +19,9 @@ export abstract class CustomerRepository {
   abstract findById(id: string): Promise<Customer | null>;
 
   /**
-   * @param filter - `emailVerified` keeps only verified (`true`) or pending (`false`) accounts;
-   * without it, every customer is returned.
+   * @param filter - `emailVerified` keeps only verified (`true`) or pending (`false`) accounts,
+   * `isActive` only active (`true`) or deactivated (`false`) accounts; an absent filter does not
+   * restrict the list.
    * @returns The customers sorted by last name, then first name.
    */
   abstract findAll(filter: CustomerListFilter): Promise<Customer[]>;

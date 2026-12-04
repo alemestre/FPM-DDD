@@ -1,5 +1,5 @@
 import type { Producer as ProducerRow } from "../../../generated/prisma/client";
-import { ProducerRepository } from "../domain/producer.repository";
+import { ProducerListFilter, ProducerRepository } from '../domain/producer.repository';
 import { PrismaService } from "../../../prisma/prisma.service";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { Producer } from "../domain/producer.entity";
@@ -67,9 +67,11 @@ export class PrismaProducerRepository implements ProducerRepository {
     return this.toDomain(row);
   }
 
-  async findAll(): Promise<Producer[]> {
+  async findAll({ isActive }: ProducerListFilter = {}): Promise<Producer[]> {
+    const where = isActive === undefined ? {} : { isActive }
     const rows = await this.prisma.producer.findMany({
-      orderBy: [{ name: "asc" }]
+      orderBy: [{ name: "asc" }],
+      where
     });
     return rows.map((r) => this.toDomain(r));
   }

@@ -25,9 +25,13 @@ export class PrismaCustomerRepository implements CustomerRepository {
     return row ? this.toDomain(row) : null;
   }
 
-  async findAll({ emailVerified }: CustomerListFilter): Promise<Customer[]> {
+  async findAll({ emailVerified, isActive }: CustomerListFilter): Promise<Customer[]> {
+    const user = {
+      ...(emailVerified === undefined ? {} : { emailVerified }),
+      ...(isActive === undefined ? {} : { isActive })
+    };
     const rows = await this.prisma.customer.findMany({
-      where: emailVerified === undefined ? {} : { user: { emailVerified } },
+      where: Object.keys(user).length === 0 ? {} : { user },
       include: CUSTOMER_INCLUDE,
       orderBy: [{ user: { lastName: "asc" } }, { user: { firstName: "asc" } }]
     });

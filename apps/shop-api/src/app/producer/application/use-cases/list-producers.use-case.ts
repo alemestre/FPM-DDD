@@ -1,4 +1,4 @@
-import { ProducerRepository } from "../../domain/producer.repository";
+import { ProducerListFilter, ProducerRepository } from '../../domain/producer.repository';
 import type { Producer } from "../../domain/producer.entity";
 import { Inject } from "@nestjs/common";
 
@@ -8,7 +8,7 @@ export class ListProducersUseCase {
   /**
    * Returns every producer, active or not.
    */
-  execute(): Promise<Producer[]> {
-    return this.repository.findAll();
+  execute(filter: ProducerListFilter = {}): Promise<Producer[]> {
+    return this.repository.findAll(filter);
   }
 }

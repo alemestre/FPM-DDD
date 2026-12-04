@@ -84,6 +84,30 @@ describe("PrismaCustomerRepository", () => {
       expect(customers[0].emailVerified).toBe(true);
     });
 
+    it.each([true, false])("filtre sur isActive = %s", async (isActive) => {
+      prisma.customer.findMany.mockResolvedValue([]);
+
+      await repository.findAll({ isActive });
+
+      expect(prisma.customer.findMany).toHaveBeenCalledWith({
+        where: { user: { isActive } },
+        include: INCLUDE,
+        orderBy: ORDER_BY
+      });
+    });
+
+    it("combine emailVerified et isActive", async () => {
+      prisma.customer.findMany.mockResolvedValue([]);
+
+      await repository.findAll({ emailVerified: true, isActive: false });
+
+      expect(prisma.customer.findMany).toHaveBeenCalledWith({
+        where: { user: { emailVerified: true, isActive: false } },
+        include: INCLUDE,
+        orderBy: ORDER_BY
+      });
+    });
+
     it("liste tous les clients sans filtre", async () => {
       prisma.customer.findMany.mockResolvedValue([]);
 
