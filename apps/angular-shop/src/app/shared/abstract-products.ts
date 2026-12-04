@@ -1,6 +1,6 @@
-import type { ApiResponseDto, ProductWithProducerResponseDto as Product } from '@fpm/contracts';
+import type { ProductWithProducerResponseDto as Product } from '@fpm/contracts';
 import { NotificationService } from '../services/notification.service';
-import { ProductService } from '../services/product.service';
+import { ProductService } from '../services/entities/product.service';
 import type { HttpResourceRef } from '@angular/common/http';
 import { CartService } from '../services/cart.service';
 import { computed, effect, inject } from '@angular/core';
@@ -11,12 +11,10 @@ export abstract class Products {
     protected readonly cartService = inject(CartService);
 
     /** Fournie par la sous-classe avec l'une des méthodes `*Resource` de ProductsService. */
-    protected abstract readonly productsResource: HttpResourceRef<
-        ApiResponseDto<Product[]> | undefined
-    >;
+    protected abstract readonly productsResource: HttpResourceRef<Product[] | undefined>;
 
     readonly products = computed<Product[]>(() =>
-        this.productsResource.hasValue() ? this.productsResource.value().data : [],
+        this.productsResource.hasValue() ? this.productsResource.value() : [],
     );
 
     readonly productsCount = computed(() => this.products().length);

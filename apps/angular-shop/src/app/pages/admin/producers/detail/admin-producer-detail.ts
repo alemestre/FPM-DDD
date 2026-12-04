@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ProducerService } from '../../../../services/producer.service';
+import { AdminProducerService } from '../../../../services/entities/admin-producer.service';
 import { EntityDetail } from '../../../../shared/CRUD/entity-detail';
 import { ProducerResponseDto as Producer } from '@fpm/contracts';
 import { RouterLink } from '@angular/router';
@@ -13,7 +13,7 @@ import { PRODUCER_SPECS } from '../constants';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminProducerDetail extends EntityDetail<Producer>{
-  protected readonly entityService = inject(ProducerService);
-  protected readonly entityResource = this.entityService.adminEntityResource(this.id);
+  protected readonly entityService = inject(AdminProducerService);
+  protected readonly entityResource = this.entityService.entityResourceById(this.id);
   protected override entitySpecs = PRODUCER_SPECS
 }

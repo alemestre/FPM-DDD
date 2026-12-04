@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { CartService } from './cart.service';
 import { NotificationService } from './notification.service';
-import { ProductService } from './product.service';
+import { ProductService } from './entities/product.service';
 
 /**
  * Remet dans le panier le contenu d'une commande passée, avec les quantités confirmées par la

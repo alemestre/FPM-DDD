@@ -38,17 +38,14 @@ export class TableContentComponent {
     protected readonly headers$$ = computed(() =>
         (this.table$$().headers ?? []).map((header) => ({
             classList: header.classList ?? [],
-            titles: header.titles.map((title) =>
-                typeof title === 'string'
-                    ? { label: title, sortKey: null }
-                    : { label: title.label, sortKey: title.sortable ? title.key : null },
+            titles: header.titles.map((title) => ({ label: title.label, sortKey: title.sortable ? title.column : null }),
             ),
         })),
     );
 
     protected sortDirection(key: string): SortDirection | null {
         const sort = this.table$$().currentSort;
-        return sort?.key === key ? sort.direction : null;
+        return sort?.column === key ? sort.direction : null;
     }
 
     protected ariaSort(key: string | null): 'ascending' | 'descending' | 'none' | null {
@@ -61,7 +58,7 @@ export class TableContentComponent {
     /** Premier clic : tri croissant ; clic suivant sur la même colonne : inverse le sens. */
     protected sortBy(key: string): void {
         const direction = this.sortDirection(key) === 'asc' ? 'desc' : 'asc';
-        this.sortChange.emit({ key, direction });
+        this.sortChange.emit({ column: key, direction });
     }
 
     protected iconClasses({ name, classList = [] }: Icon): string[] {

@@ -1,7 +1,6 @@
 export const CONSTANTS = {
   API_END_POINTS: {
     CATEGORIES: 'categories',
-    CATEGORY_BY_SLUG: 'categories/slug',
     PRODUCTS: 'products',
     PRODUCERS: 'producers',
     CUSTOMERS: 'customers',

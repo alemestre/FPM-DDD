@@ -1,4 +1,4 @@
-import { CategoryService } from '../../../services/category.service';
+import { CategoryService } from '../../../services/entities/category.service';
 import { Component, computed, inject, model } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
@@ -17,11 +17,11 @@ export class CategoryNav {
     /** Ouverture du menu sur mobile, partagée avec le layout. */
     readonly menuOpen = model(false);
 
-    private readonly categoriesResource = this.categoriesService.allCategoriesResource();
+    private readonly categoriesResource = this.categoriesService.entitiesResource();
 
     /** Vide pendant le chargement ou en cas d'erreur : le lien « À propos » reste affiché. */
     protected readonly categories = computed<CategoryResponseDto[]>(() =>
-        this.categoriesResource.hasValue() ? this.categoriesResource.value().data : [],
+        this.categoriesResource.hasValue() ? this.categoriesResource.value() : [],
     );
 
     protected closeMenu(): void {

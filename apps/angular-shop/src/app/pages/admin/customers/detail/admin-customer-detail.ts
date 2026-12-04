@@ -1,6 +1,6 @@
 import type { AdminCustomerResponseDto as Customer } from '@fpm/contracts';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { CustomerService } from '../../../../services/customer.service';
+import { AdminCustomerService } from '../../../../services/entities/admin-customer.service';
 import { EntityDetail } from '../../../../shared/CRUD/entity-detail';
 import { CUSTOMER_SPECS } from '../constants';
 import { RouterLink } from '@angular/router';
@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminCustomerDetail extends EntityDetail<Customer> {
-  protected readonly entityService = inject(CustomerService);
+  protected readonly entityService = inject(AdminCustomerService);
   protected readonly entitySpecs = CUSTOMER_SPECS;
-  protected readonly entityResource = this.entityService.adminEntityResource(this.id);
+  protected readonly entityResource = this.entityService.entityResourceById(this.id);
 }

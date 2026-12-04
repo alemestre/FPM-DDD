@@ -27,8 +27,8 @@ describe('CategoryNav', () => {
         http.expectOne(`${environment.apiUrl}/categories`).flush({
             success: true,
             data: [
-                { id: 'cat-1', name: 'viandes', slug: 'viandes' },
-                { id: 'cat-2', name: 'fruits & légumes', slug: 'fruits-legumes' },
+                { id: 'c0000000-0000-4000-8000-000000000001', name: 'viandes', slug: 'viandes' },
+                { id: 'c0000000-0000-4000-8000-000000000002', name: 'fruits & légumes', slug: 'fruits-legumes' },
             ],
         });
         await fixture.whenStable();

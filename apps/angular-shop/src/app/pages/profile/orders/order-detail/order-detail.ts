@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { OrderResponseDto, type OrderStatusDto } from '@fpm/contracts';
-import { isCurrentOrder, OrdersService } from '../../../../services/orders.service';
+import { isCurrentOrder, OrdersService } from '../../../../services/entities/orders.service';
 import { OrderAgainService } from '../../../../services/order-again.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe } from '@angular/common';

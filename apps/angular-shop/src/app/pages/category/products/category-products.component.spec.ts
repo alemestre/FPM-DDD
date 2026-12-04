@@ -7,12 +7,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 
 const FRUITS: CategoryResponseDto = {
-    id: 'cat-1',
+    id: 'c0000000-0000-4000-8000-000000000001',
     name: 'Fruits & Légumes',
     slug: 'fruits-legumes',
 };
-const VIANDES: CategoryResponseDto = { id: 'cat-2', name: 'Viandes', slug: 'viandes' };
-const VIDE: CategoryResponseDto = { id: 'cat-3', name: 'Vide', slug: 'vide' };
+const VIANDES: CategoryResponseDto = { id: 'c0000000-0000-4000-8000-000000000002', name: 'Viandes', slug: 'viandes' };
+const VIDE: CategoryResponseDto = { id: 'c0000000-0000-4000-8000-000000000003', name: 'Vide', slug: 'vide' };
 
 const product = (id: string, categoryId: string): ProductWithProducerResponseDto => ({
     id,
@@ -21,7 +21,7 @@ const product = (id: string, categoryId: string): ProductWithProducerResponseDto
     vatRate: 5.5,
     stock: 10,
     minStock: 1,
-    producer: { id: 'producer-1', name: 'Ferme des Lilas' },
+    producer: { id: 'd0000000-0000-4000-8000-000000000001', name: 'Ferme des Lilas' },
     categoryId,
     unit: 'KG',
     content: null,
@@ -32,8 +32,8 @@ const product = (id: string, categoryId: string): ProductWithProducerResponseDto
 
 describe('Products', () => {
     const productsByCategory: Record<string, ProductWithProducerResponseDto[]> = {
-        'cat-1': [product('p-1', 'cat-1'), product('p-2', 'cat-1')],
-        'cat-2': [product('p-3', 'cat-2')],
+        'c0000000-0000-4000-8000-000000000001': [product('a0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001'), product('a0000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000001')],
+        'c0000000-0000-4000-8000-000000000002': [product('a0000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000002')],
     };
     const notificationService = { showError: vi.fn() };
     let http: HttpTestingController;
@@ -73,30 +73,30 @@ describe('Products', () => {
         const component = fixture.componentInstance;
         expect(component.isLoading()).toBe(true);
 
-        flushProducts('cat-1');
+        flushProducts('c0000000-0000-4000-8000-000000000001');
         await fixture.whenStable();
 
-        expect(component.products().map((p) => p.id)).toEqual(['p-1', 'p-2']);
+        expect(component.products().map((p) => p.id)).toEqual(['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002']);
         expect(component.hasProducts()).toBe(true);
         expect(component.isLoading()).toBe(false);
     });
 
     it('recharge les produits quand la catégorie change', async () => {
         const fixture = createComponent(FRUITS);
-        flushProducts('cat-1');
+        flushProducts('c0000000-0000-4000-8000-000000000001');
         await fixture.whenStable();
 
         fixture.componentRef.setInput('category', VIANDES);
         fixture.detectChanges();
-        flushProducts('cat-2');
+        flushProducts('c0000000-0000-4000-8000-000000000002');
         await fixture.whenStable();
 
-        expect(fixture.componentInstance.products().map((p) => p.id)).toEqual(['p-3']);
+        expect(fixture.componentInstance.products().map((p) => p.id)).toEqual(['a0000000-0000-4000-8000-000000000003']);
     });
 
     it("n'a aucun produit si la catégorie est vide", async () => {
         const fixture = createComponent(VIDE);
-        flushProducts('cat-3');
+        flushProducts('c0000000-0000-4000-8000-000000000003');
         await fixture.whenStable();
 
         expect(fixture.componentInstance.products()).toEqual([]);

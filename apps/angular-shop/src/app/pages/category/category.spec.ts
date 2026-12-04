@@ -9,11 +9,15 @@ import { BehaviorSubject } from 'rxjs';
 import { Category } from './category';
 
 const FRUITS: CategoryResponseDto = {
-    id: 'cat-1',
+    id: 'c0000000-0000-4000-8000-000000000001',
     name: 'Fruits & Légumes',
     slug: 'fruits-legumes',
 };
-const VIANDES: CategoryResponseDto = { id: 'cat-2', name: 'Viandes', slug: 'viandes' };
+const VIANDES: CategoryResponseDto = {
+    id: 'c0000000-0000-4000-8000-000000000002',
+    name: 'Viandes',
+    slug: 'viandes',
+};
 
 describe('Category', () => {
     let paramMap: BehaviorSubject<ParamMap>;
@@ -22,8 +26,11 @@ describe('Category', () => {
     const notificationService = { showError: vi.fn() };
 
     const categoryUrl = (slug: string) => `${environment.apiUrl}/categories/slug/${slug}`;
-    const isProductsOf = (categoryId: string) => (req: { url: string; params: { get(name: string): string | null } }) =>
-        req.url === `${environment.apiUrl}/products` && req.params.get('categoryId') === categoryId;
+    const isProductsOf =
+        (categoryId: string) =>
+        (req: { url: string; params: { get(name: string): string | null } }) =>
+            req.url === `${environment.apiUrl}/products` &&
+            req.params.get('categoryId') === categoryId;
 
     /** Répond comme l'API : la catégorie si le slug existe, 404 sinon. */
     const flushCategory = (slug: string) => {
@@ -69,28 +76,31 @@ describe('Category', () => {
 
     it("résout le slug de l'URL en catégorie et la passe à Products", async () => {
         const fixture = await createComponent('fruits-legumes');
-        expect(fixture.componentInstance.isLoading()).toBe(true);
+        expect(fixture.componentInstance.isLoading$$()).toBe(true);
 
         flushCategory('fruits-legumes');
         await settle(fixture);
 
-        expect(fixture.componentInstance.category()).toEqual(FRUITS);
-        http.expectOne(isProductsOf('cat-1'));
+        expect(fixture.componentInstance.category$$()).toEqual(FRUITS);
+        http.expectOne(isProductsOf('c0000000-0000-4000-8000-000000000001'));
     });
 
     it('recharge la catégorie quand le slug change', async () => {
         const fixture = await createComponent('fruits-legumes');
         flushCategory('fruits-legumes');
         await settle(fixture);
-        http.expectOne(isProductsOf('cat-1')).flush({ success: true, data: [] });
+        http.expectOne(isProductsOf('c0000000-0000-4000-8000-000000000001')).flush({
+            success: true,
+            data: [],
+        });
 
         paramMap.next(convertToParamMap({ slug: 'viandes' }));
         await settle(fixture);
         flushCategory('viandes');
         await settle(fixture);
 
-        expect(fixture.componentInstance.category()).toEqual(VIANDES);
-        http.expectOne(isProductsOf('cat-2'));
+        expect(fixture.componentInstance.category$$()).toEqual(VIANDES);
+        http.expectOne(isProductsOf('c0000000-0000-4000-8000-000000000002'));
     });
 
     it("n'affiche aucune catégorie si le slug est inconnu", async () => {
@@ -99,8 +109,8 @@ describe('Category', () => {
         flushCategory('inconnue');
         await settle(fixture);
 
-        expect(fixture.componentInstance.category()).toBeNull();
-        expect(fixture.componentInstance.error()).toBe('Une erreur est survenue.');
+        expect(fixture.componentInstance.category$$()).toBeNull();
+        expect(fixture.componentInstance.error$$()).toBe('Une erreur est survenue.');
         expect(notificationService.showError).toHaveBeenCalledWith('Une erreur est survenue.');
         http.expectNone((req) => req.url === `${environment.apiUrl}/products`);
     });
@@ -110,6 +120,6 @@ describe('Category', () => {
         await settle(fixture);
 
         http.expectNone(() => true);
-        expect(fixture.componentInstance.category()).toBeNull();
+        expect(fixture.componentInstance.category$$()).toBeNull();
     });
 });

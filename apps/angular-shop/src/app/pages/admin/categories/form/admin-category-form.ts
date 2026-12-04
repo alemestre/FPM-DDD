@@ -7,7 +7,7 @@ import {
 } from '@angular/forms/signals';
 import type { CategoryResponseDto as Category, CategoryRequestDto } from '@fpm/contracts';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { CategoryService } from '../../../../services/category.service';
+import { AdminCategoryService } from '../../../../services/entities/admin-category.service';
 import { EntityForm } from '../../../../shared/CRUD/entity-form';
 import { NAME_MIN_LENGTH } from '../../../../shared/constant';
 import { CATEGORY_SPECS } from '../constants';
@@ -24,12 +24,17 @@ import { RouterLink } from '@angular/router';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminCategoryForm extends EntityForm<Category, CategoryRequestDto> {
-    protected readonly entityService = inject(CategoryService);
+    protected readonly entityService = inject(AdminCategoryService);
     protected readonly entitySpecs = CATEGORY_SPECS;
-    protected readonly entityResource = this.entityService.adminEntityResource(this.id);
+    protected readonly entityResource = this.entityService.entityResourceById(this.id);
 
     protected toModel(category: Category | undefined): CategoryRequestDto {
         return { name: category?.name ?? '' };
+    }
+
+    /** Le formulaire édite directement le corps. */
+    protected toBody(model: CategoryRequestDto): CategoryRequestDto {
+        return model;
     }
 
     protected applySchema(path: SchemaPathTree<CategoryRequestDto>): void {

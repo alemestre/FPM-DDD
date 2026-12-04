@@ -1,16 +1,12 @@
 import type { ProducerRequestDto, ProducerResponseDto as Producer } from '@fpm/contracts';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { ProducerService } from '../../../../services/producer.service';
-import { EntityList } from '../../../../shared/CRUD/entity-list';
+import { EntitiesList, EntitySortKey } from '../../../../shared/CRUD/entities-list';
+import { TableColumns, TableHeaders } from '../../../../components/table/types';
+import { TableComponent } from '../../../../components/table/table.component';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AdminProducerService } from '../../../../services/entities/admin-producer.service';
 import { PRODUCER_SPECS } from '../constants';
 import { RouterLink } from '@angular/router';
-import { TableComponent } from '../../../../components/table/table.component';
-import { ClientTable } from '../../../../components/table/client-table';
-import { TableHeaders, TableRow } from '../../../../components/table/types';
-
-const HEADERS: TableHeaders = [
-    { titles: [{ label: 'Nom', sortable: true, key: 'name' }, 'Email', 'Statut', 'Actions'] },
-];
+import { TableFiltersDesc } from '../../../../components/table/types.filter';
 
 /** /admin/producteurs : liste des producteurs, avec accès à la fiche et à la modification. */
 @Component({
@@ -19,50 +15,43 @@ const HEADERS: TableHeaders = [
     templateUrl: './admin-producer-list.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdminProducerList extends EntityList<Producer, ProducerRequestDto> {
-    protected readonly entityService = inject(ProducerService);
-    protected entitiesResource = this.entityService.adminEntitiesResource();
+export class AdminProducerList extends EntitiesList<Producer, ProducerRequestDto> {
+    protected readonly entityService = inject(AdminProducerService);
     protected override entitySpecs = PRODUCER_SPECS;
 
-    /** L'API renvoie tous les producteurs : pagination et tri par nom côté client, dans l'ordre de l'API au départ. */
-    protected readonly clientTable = new ClientTable(this.entities, (producer) => producer.name);
-    protected readonly tableOptions = computed(() =>
-        this.clientTable.options(HEADERS, (producer) => this.toRow(producer)),
-    );
+    //================================================================================================ table //
+    protected _tableHeaders(): TableHeaders<EntitySortKey<Producer>> {
+        return [{
+          titles: [
+            { label: 'Nom', sortable: true, column: 'name' },
+            { label: 'Email' },
+            { label: 'Statut' },
+            { label: 'Actions' },
+        ],
+      }];
+    }
 
-    private toRow(producer: Producer): TableRow {
-        return {
-            id: producer.id,
-            columns: [
-                { type: 'string', value: producer.name, classList: ['fw-medium'] },
-                {
-                    type: 'href',
-                    value: producer.email,
-                    href: `mailto:${producer.email}`,
-                    classList: ['text-secondary'],
-                },
-                {
-                    type: 'badge',
-                    value: producer.isActive ? 'Actif' : 'Inactif',
-                    badgeClass: producer.isActive ? 'text-bg-success' : 'text-bg-secondary',
-                },
-                {
-                    type: 'actions-icon',
-                    classList: ['text-nowrap'],
-                    actions: [
-                        {
-                            type: 'link-icon',
-                            href: producer.id,
-                            icon: { name: 'bi-eye', label: `Voir ${producer.name}` },
-                        },
-                        {
-                            type: 'link-icon',
-                            href: `${producer.id}/modifier`,
-                            icon: { name: 'bi-pencil', label: `Modifier ${producer.name}` },
-                        },
-                    ],
-                },
-            ],
-        };
+     protected _xColumns(producer: Producer): TableColumns {
+        return [
+            { type: 'string', value: producer.name, classList: ['fw-medium'] },
+            {
+                type: 'href',
+                value: producer.email,
+                href: `mailto:${producer.email}`,
+                classList: ['text-secondary'],
+            },
+            {
+                type: 'badge',
+                value: producer.isActive ? 'Actif' : 'Inactif',
+                badgeClass: producer.isActive ? 'text-bg-success' : 'text-bg-secondary',
+            }
+        ];
+    }
+
+    protected override _xFilters(): TableFiltersDesc {
+        const statusOptions = [{ name: "true", value: "Active" }, { name: "false", value: "Inactive" }]
+        return [
+            { name: "isActive", label: "Status", type: "select", options: statusOptions },
+        ]
     }
 }

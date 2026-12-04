@@ -47,72 +47,93 @@ describe('AdminCustomerList', () => {
       [...row.querySelectorAll('td')].slice(0, 6).map((cell) => cell.textContent?.trim())
     );
 
-  it("ne demande que les clients à l'e-mail vérifié, avec le cookie de session", async () => {
+  it('demande tous les clients au départ, avec le cookie de session', async () => {
     const request = http.expectOne((req) => req.url === ADMIN_CUSTOMERS_URL);
 
-    expect(request.request.params.get('emailVerified')).toBe('true');
+    expect(request.request.params.keys()).toEqual([]);
     expect(request.request.withCredentials).toBe(true);
     request.flush({ success: true, data: [] });
     await settle();
   });
 
-  describe('filtre sur la vérification de l’e-mail', () => {
-    const select = () => element().querySelector<HTMLSelectElement>('select[aria-label="Filtrer les clients"]');
-    const choose = async (value: string) => {
-      const target = select();
-      if (!target) throw new Error('select absent');
-      target.value = value;
-      target.dispatchEvent(new Event('change'));
-      // Pas de settle ici : l'application reste instable tant que la requête rechargée attend sa réponse.
+  describe('filtres de la table', () => {
+    const filterSelect = (label: string) => {
+      const labelCell = [...element().querySelectorAll('app-table-filters .col-3')].find(
+        (cell) => cell.textContent?.trim() === label
+      );
+      const select = labelCell?.nextElementSibling?.querySelector('select');
+      if (!select) throw new Error(`filtre ${label} absent`);
+      return select;
+    };
+    const filterButton = (text: string) => {
+      const button = [...element().querySelectorAll<HTMLButtonElement>('app-table-filters button')].find(
+        (candidate) => candidate.textContent?.trim() === text
+      );
+      if (!button) throw new Error(`bouton ${text} absent`);
+      return button;
+    };
+    const choose = (label: string, value: string) => {
+      const select = filterSelect(label);
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    // Pas de settle après le clic : l'application reste instable tant que la requête rechargée attend sa réponse.
+    const click = (text: string) => {
+      filterButton(text).click();
       TestBed.tick();
     };
 
     beforeEach(() => load([MARIE_DURAND]));
 
-    it('propose les trois choix, « E-mail vérifié » par défaut', () => {
-      const options = [...(select()?.options ?? [])];
+    it('propose la vérification de l’e-mail et le statut, sans filtre actif au départ', () => {
+      const options = (label: string) =>
+        [...filterSelect(label).options].map((option) => option.textContent?.trim());
 
-      expect(options.map((option) => option.textContent?.trim())).toEqual([
-        'E-mail vérifié',
-        'E-mail non vérifié',
-        'Tous les clients'
-      ]);
-      expect(select()?.selectedOptions[0]?.textContent?.trim()).toBe('E-mail vérifié');
+      expect(options('E-mail')).toEqual(['', 'Vérifié', 'En attente']);
+      expect(options('Status')).toEqual(['', 'Active', 'Inactive']);
+      expect(filterButton('Filtres (0)')).toBeTruthy();
     });
 
     it('recharge les clients non vérifiés avec emailVerified=false', async () => {
-      await choose('pending');
+      choose('E-mail', 'false');
+      click('Appliquer');
 
       const request = http.expectOne((req) => req.url === ADMIN_CUSTOMERS_URL);
       expect(request.request.params.get('emailVerified')).toBe('false');
+      expect(request.request.params.has('isActive')).toBe(false);
       request.flush({ success: true, data: [PAUL_LE_GALL] });
       await settle();
 
       expect(cells().map(([firstName, lastName]) => `${firstName} ${lastName}`)).toEqual(['Paul Le Gall']);
     });
 
-    it('recharge tous les clients sans paramètre', async () => {
-      await choose('all');
+    it('combine les deux filtres : emailVerified=true et isActive=false', async () => {
+      choose('E-mail', 'true');
+      choose('Status', 'false');
+      click('Appliquer');
 
       const request = http.expectOne((req) => req.url === ADMIN_CUSTOMERS_URL);
-      expect(request.request.params.has('emailVerified')).toBe(false);
+      expect(request.request.params.get('emailVerified')).toBe('true');
+      expect(request.request.params.get('isActive')).toBe('false');
+      request.flush({ success: true, data: [MARIE_DURAND] });
+      await settle();
+    });
+
+    it('revient à tous les clients, sans paramètre, après Réinitialiser', async () => {
+      choose('Status', 'true');
+      click('Appliquer');
+      http.expectOne((req) => req.url === ADMIN_CUSTOMERS_URL).flush({ success: true, data: [MARIE_DURAND] });
+      await settle();
+
+      click('Réinitialiser');
+
+      const request = http.expectOne((req) => req.url === ADMIN_CUSTOMERS_URL);
+      expect(request.request.params.keys()).toEqual([]);
       request.flush({ success: true, data: [MARIE_DURAND, PAUL_LE_GALL] });
       await settle();
 
       expect(cells()).toHaveLength(2);
-    });
-
-    it('revient aux clients vérifiés', async () => {
-      await choose('all');
-      http.expectOne((req) => req.url === ADMIN_CUSTOMERS_URL).flush({ success: true, data: [] });
-      await settle();
-
-      await choose('verified');
-
-      const request = http.expectOne((req) => req.url === ADMIN_CUSTOMERS_URL);
-      expect(request.request.params.get('emailVerified')).toBe('true');
-      request.flush({ success: true, data: [MARIE_DURAND] });
-      await settle();
     });
   });
 

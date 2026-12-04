@@ -1,0 +1,17 @@
+<div class="card rounded-4 border-0 shadow-sm">
+  <div class="card-body p-0">
+    @let tableOptions = tableOptions$$();
+    <div class="bg-white p-4 p-md-5 rounded border shadow-sm">
+      @if (tableOptions === undefined) {
+        <app-spinner-center/>
+      } @else {
+        <app-table class="h-sm-85"
+                   (reload)="onReload()"
+                   [options$$]="tableOptions"
+                   (sortChange)="onSortChange($event)"
+                   (pageChange)="onPageChange($event)"
+                   (applyFilters)="onApplyFilters($event)"
+                   (perPageChange)="onPerPageChange($event)"/>
+      }
+    </div>
+  </div>

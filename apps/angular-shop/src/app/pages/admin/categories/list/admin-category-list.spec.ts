@@ -55,21 +55,22 @@ describe('AdminCategoryList', () => {
         await settle();
     };
 
-    it('trie par nom croissant par défaut, et seul Nom est triable', () => {
+    it("garde l'ordre de l'API tant qu'aucun tri n'est choisi, et seul Nom est triable", () => {
         expect(rows()).toEqual(['Fruits', 'Légumes']);
-        expect(header('Nom')?.getAttribute('aria-sort')).toBe('ascending');
+        expect(header('Nom')?.getAttribute('aria-sort')).toBe('none');
         expect(header('Slug')?.querySelector('button')).toBeNull();
         expect(header('Slug')?.hasAttribute('aria-sort')).toBe(false);
         expect(header('Actions')?.querySelector('button')).toBeNull();
     });
 
-    it('inverse le sens au second clic sur la même colonne', async () => {
+    it('trie par ordre croissant au premier clic, puis inverse le sens au clic suivant', async () => {
+        await sortBy('Nom');
+        expect(rows()).toEqual(['Fruits', 'Légumes']);
+        expect(header('Nom')?.getAttribute('aria-sort')).toBe('ascending');
+
         await sortBy('Nom');
         expect(rows()).toEqual(['Légumes', 'Fruits']);
         expect(header('Nom')?.getAttribute('aria-sort')).toBe('descending');
-
-        await sortBy('Nom');
-        expect(rows()).toEqual(['Fruits', 'Légumes']);
     });
 
     it("n'offre pas de suppression : la catégorie garde la trace des produits et des commandes", () => {

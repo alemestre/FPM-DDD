@@ -3,7 +3,7 @@ import { email, FormField, FormRoot, minLength, pattern, required, type SchemaPa
 import { RouterLink } from '@angular/router';
 import type { ProducerRequestDto, ProducerResponseDto as Producer } from '@fpm/contracts';
 import { EntityForm } from '../../../../shared/CRUD/entity-form';
-import { ProducerService } from '../../../../services/producer.service';
+import { AdminProducerService } from '../../../../services/entities/admin-producer.service';
 import { PRODUCER_SPECS } from '../constants';
 import { NAME_MIN_LENGTH } from '../../../../shared/constant';
 
@@ -39,6 +39,11 @@ export class AdminProducerForm extends EntityForm<Producer, ProducerRequestDto> 
     };
   }
 
+    /** Le formulaire édite directement le corps. */
+    protected toBody(model: ProducerRequestDto): ProducerRequestDto {
+        return model;
+    }
+
   // Mêmes règles que les value objects de l'API, pour prévenir avant l'envoi. L'API reste juge :
   // ses messages (clé de TVA fausse…) s'affichent via submitError.
   protected applySchema(path: SchemaPathTree<ProducerRequestDto>): void {
@@ -62,7 +67,7 @@ export class AdminProducerForm extends EntityForm<Producer, ProducerRequestDto> 
     required(path.city, { message: 'La ville est obligatoire.' });
   }
 
-  protected override entityService = inject(ProducerService)
+  protected override entityService = inject(AdminProducerService)
   protected override entitySpecs = PRODUCER_SPECS
-  protected entityResource = this.entityService.adminEntityResource(this.id)
+  protected entityResource = this.entityService.entityResourceById(this.id)
 }

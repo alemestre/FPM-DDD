@@ -45,7 +45,12 @@ Follow the guidelines defined in `.claude/rules/`:
   their `*ResponseDto` and `*RequestDto` types only. Request body schemas (`*.request.dto.ts`) are
   used by the shop-api DTOs (`createZodDto(CategoryRequestSchema)`) and typed in Angular, but check
   shape only: business rules stay in the domain. Mappers stay in shop-api because they import domain entities.
-  In angular-shop, use `import type` so Zod stays out of the browser bundle.
+  The response envelope `ApiResponseDto` / `ApiResponseSchema` (`{ success: true, data }`) lives here too.
+  In angular-shop, the entity services validate API responses at runtime: each service extending
+  `EntityService` (`shared/abstract-entity.service.ts`) declares `entitySchema = CategoryResponseSchema`,
+  and the resources and requests parse the body with `validateApiDto` (`shared/dto/validator.ts`); an invalid
+  response puts the resource in error. These schema imports are the only runtime use of Zod in
+  angular-shop (about 90 kB gzip, hence the 2 MB initial budget): everywhere else, use `import type`.
 - libs/tools : framework-free helpers (`@fpm/tools`) shared by both apps, e.g. `PARIS_DATE_FORMAT` and
   `toParisCalendarDay` (calendar day in the shop time zone, at 00:00 UTC).
 

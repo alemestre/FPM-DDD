@@ -1,5 +1,5 @@
 import { NotificationService } from '../../services/notification.service';
-import type { AdminEntityService } from '../abstract-entity.service';
+import type { AdminEntityService } from '../abstract-admin-entity.service';
 import type { GenericEntity } from '@fpm/contracts';
 import { Directive, inject } from '@angular/core';
 import { upperFirst } from 'lodash';
@@ -9,7 +9,7 @@ export interface EntitySpecs<Entity> {
     /** Nom commun en minuscules : « catégorie », « producteur »… */
     name: string;
     /** Propriété qui nomme une entité dans les messages (« Fruits »). */
-    key: keyof Entity;
+    key: (keyof Entity)[] | keyof Entity;
     gender: 'F' | 'M';
     /** Chemin de la liste sous /admin, par exemple `categories`. */
     basePath: string;
@@ -24,6 +24,10 @@ export abstract class Crud<Entity extends GenericEntity, Body = Partial<Entity>>
     protected get entityName() {
         return this.entitySpecs.name;
     }
+
+  protected get entityGender() {
+    return this.entitySpecs.gender;
+  }
 
     /** « e » au féminin : « créée », « supprimée ». */
     protected get genderSuffix() {
@@ -40,7 +44,11 @@ export abstract class Crud<Entity extends GenericEntity, Body = Partial<Entity>>
 
     /** Nom d'une entité dans les messages : « Fruits ». */
     protected labelOf(entity: Entity) {
-        return String(entity[this.entitySpecs.key]);
+      const { key } = this.entitySpecs;
+      if (Array.isArray(key)) {
+        return key.map((k) => String(entity[k])).join(' ');
+      }
+      return String(entity[key]);
     }
 
     protected confirmDeleteOptions(entity: Entity) {

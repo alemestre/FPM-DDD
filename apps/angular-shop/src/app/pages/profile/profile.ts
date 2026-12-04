@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CustomerInformation } from './information/customer-information';
-import { isCurrentOrder, OrdersService } from '../../services/orders.service';
+import { isCurrentOrder, OrdersService } from '../../services/entities/orders.service';
 import { NotificationService } from '../../services/notification.service';
 import { CustomerOrders } from './orders/customer-orders';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

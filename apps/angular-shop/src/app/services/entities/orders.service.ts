@@ -1,8 +1,8 @@
 import type { ApiResponseDto, OrderResponseDto, OrderStatusDto } from '@fpm/contracts';
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable, Signal } from '@angular/core';
-import { CONSTANTS } from '../shared/constant';
+import { CONSTANTS } from '../../shared/constant';
 import { map, Observable } from 'rxjs';
 
 /** Commandes pas encore retirées ni annulées. */

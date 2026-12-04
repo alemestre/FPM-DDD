@@ -1,61 +1,115 @@
-import type { ApiResponseDto, GenericEntity } from '@fpm/contracts';
-import { environment } from '../../environments/environment';
-import { HttpClient, httpResource } from '@angular/common/http';
-import { inject, type Signal } from '@angular/core';
-import { map, type Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { inject, signal, type Signal } from '@angular/core';
+import { RequestBackendService } from '../services/request-backend-url.service';
+import { MaybeArray, MaybeUndefined } from '@fpm/types';
+import { Query, ResourceNodes, ResourceQuery } from './utils/types';
+import { resolveValue } from './utils/tools';
+import { RequestValidator, validateApiDto } from './dto/validator';
+import type { GenericEntity } from '@fpm/contracts';
+import { z } from 'zod';
 
 /**
- * Appels CRUD d'une rubrique de l'espace admin, sur `/admin/<path>`, avec le cookie de session.
- * `Body` est le corps envoyé en création et en modification : il diffère souvent de l'entité
- * (par exemple, sans l’`id` ni le `slug` calculé par l’API pour une catégorie).
+ * Ressources et requêtes d'une rubrique, sur `<préfixe>/<backendNodes>`. Chaque réponse est validée
+ * par `entitySchema` : une réponse invalide met la ressource en erreur.
  *
  * Les méthodes `*Resource` renvoient une ressource (chargement, erreur, valeur en signaux) :
  * elles s'appellent dans un contexte d'injection, par exemple à l'initialisation d'un champ de composant.
  */
-export abstract class AdminEntityService<T extends GenericEntity, Body = Partial<T>> {
-    protected readonly _apiUrl = environment.apiUrl;
-    protected readonly _adminUrl = `${this._apiUrl}/admin`;
-    protected abstract readonly path: string;
+export abstract class EntityService<Entity extends GenericEntity> {
+    protected readonly _requestBackendService = inject(RequestBackendService);
     protected readonly httpClient = inject(HttpClient);
+    protected abstract readonly backendNodes: string[];
+    /** Schéma de réponse de `@fpm/contracts`, par exemple `CategoryResponseSchema`. */
+    protected abstract readonly entitySchema: z.ZodType<Entity>;
 
-    getAdminEntityEndpoint() {
-        return `${this._adminUrl}/${this.path}`;
+    protected get _backendPrefixNodes(): string[] {
+        return [];
     }
 
-    adminEntitiesResource() {
-        return httpResource<ApiResponseDto<T[]>>(() => ({
-            url: this.getAdminEntityEndpoint(),
-            withCredentials: true,
-        }));
+    protected get _backendNodes() {
+        return [...this._backendPrefixNodes, ...this.backendNodes];
     }
 
-    /** Aucune requête tant que `id` vaut `null`. Recharge quand il change. */
-    adminEntityResource(id: Signal<string | null>) {
-        return httpResource<ApiResponseDto<T>>(() => {
-            const value = id();
-            return value ? { url: this.entityUrl(value), withCredentials: true } : undefined;
+    // Getters : `entitySchema` est un champ de la sous-classe, absent pendant l'initialisation de cette classe.
+    /** `{ success, data: Entity }` → `Entity`. */
+    protected get _validateEntity(): RequestValidator<Entity> {
+        return validateApiDto(this.entitySchema);
+    }
+
+    /** `{ success, data: Entity[] }` → `Entity[]`. */
+    protected get _validateEntities(): RequestValidator<Entity[]> {
+        return validateApiDto(z.array(this.entitySchema));
+    }
+
+    public buildRequestBackendUrl(nodes: MaybeArray<string> = [], query?: Query) {
+        return this._requestBackendService.buildRequestUrl(
+            [...this._backendNodes, ...[nodes].flat()],
+            query
+        );
+    }
+
+    // ====================================================================================================== resources
+    /** Liste ; les clés de `query$$` deviennent les paramètres de la requête, rechargée quand elle change. */
+    entitiesResource(query$$: ResourceQuery = signal(undefined)) {
+        return this._createEntitiesResource({ query$$ });
+    }
+
+    /** Aucune requête tant que `id$$` vaut `null`. Recharge quand il change. */
+    entityResourceById(id$$: Signal<string | null>) {
+        return this._createEntityResource(() => id$$() || undefined);
+    }
+
+    /**
+     * Une entité validée par `entitySchema`. `nodes` est relatif à la rubrique, comme pour `get$` :
+     * `['slug', slug]` demande `<préfixe>/<backendNodes>/slug/<slug>`. Sans `nodes` : la rubrique elle-même.
+     */
+    protected _createEntityResource(nodes: ResourceNodes = []) {
+        const validator = this._validateEntity;
+        return this._requestBackendService.getResource$$(validator, () => {
+            const value = this._resolveResourceNodes(nodes);
+            return value ? { nodes: value } : undefined;
         });
     }
 
-    /** 400 si le corps est invalide, 409 en cas de conflit (nom déjà pris…). */
-    createEntity(body: Body): Observable<T> {
-        return this.httpClient
-            .post<ApiResponseDto<T>>(this.getAdminEntityEndpoint(), body, { withCredentials: true })
-            .pipe(map((response) => response.data));
+    /**
+     * Liste validée par `entitySchema`, sur des `nodes` relatifs à la rubrique (par défaut : la rubrique elle-même).
+     * Les clés de `query$$` deviennent les paramètres de la requête.
+     */
+    protected _createEntitiesResource({
+        nodes = [],
+        query$$ = signal(undefined),
+    }: { nodes?: ResourceNodes; query$$?: ResourceQuery } = {}) {
+        const validator = this._validateEntities;
+        return this._requestBackendService.getResource$$(validator, () => {
+            const value = this._resolveResourceNodes(nodes);
+            return value ? { nodes: value, query: query$$() } : undefined;
+        });
     }
 
-    updateEntity(id: string, body: Body): Observable<T> {
-        return this.httpClient
-            .patch<ApiResponseDto<T>>(this.entityUrl(id), body, { withCredentials: true })
-            .pipe(map((response) => response.data));
+    /** Chemin complet de la ressource ; `undefined` : aucune requête. À lire dans le contexte réactif de la ressource. */
+    private _resolveResourceNodes(nodes: ResourceNodes): MaybeUndefined<string[]> {
+        const value = resolveValue(nodes);
+        return value === undefined ? undefined : [...this._backendNodes, ...[value].flat()];
     }
 
-    /** 204 ; 409 si l'entité est encore utilisée ailleurs. */
-    deleteEntity(id: string): Observable<void> {
-        return this.httpClient.delete<void>(this.entityUrl(id), { withCredentials: true });
+    // ======================================================================================================== request
+    get$<R>(validator: RequestValidator<R>, nodes: MaybeArray<string> = [], query?: Query) {
+        return this._requestBackendService.get$<R>(
+            validator,
+            [...this._backendNodes, ...[nodes].flat()],
+            query,
+        );
     }
 
-    private entityUrl(id: string) {
-        return `${this.getAdminEntityEndpoint()}/${encodeURIComponent(id)}`;
+    getWithHeaders$<R>(
+        validator: RequestValidator<R>,
+        nodes: MaybeArray<string> = [],
+        query?: Query,
+    ) {
+        return this._requestBackendService.getWithHeaders$<R>(
+            validator,
+            [...this._backendNodes, ...[nodes].flat()],
+            query,
+        );
     }
 }

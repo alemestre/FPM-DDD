@@ -3,7 +3,7 @@ import { STATUS_BADGES, StatusBadge } from '../orders';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { isCurrentOrder } from '../../../../services/orders.service';
+import { isCurrentOrder } from '../../../../services/entities/orders.service';
 import { OrderAgainService } from '../../../../services/order-again.service';
 
 @Component({

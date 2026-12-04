@@ -8,14 +8,14 @@ import { Home, SEARCH_DEBOUNCE_MS } from './home';
 const product = (
     overrides: Partial<ProductWithProducerResponseDto> = {},
 ): ProductWithProducerResponseDto => ({
-    id: 'p-1',
+    id: 'a0000000-0000-4000-8000-000000000001',
     name: 'Pommes',
     price: 3.2,
     vatRate: 5.5,
     stock: 10,
     minStock: 1,
-    producer: { id: 'producer-1', name: 'Ferme des Lilas' },
-    categoryId: 'cat-1',
+    producer: { id: 'd0000000-0000-4000-8000-000000000001', name: 'Ferme des Lilas' },
+    categoryId: 'c0000000-0000-4000-8000-000000000001',
     image: 'https://example.com/pommes.jpg',
     unit: 'KG',
     content: null,
@@ -25,9 +25,9 @@ const product = (
 });
 
 const products = [
-    product({ id: 'p-1', name: 'Pommes' }),
-    product({ id: 'p-2', name: 'Légumes de saison' }),
-    product({ id: 'p-3', name: 'Œufs frais' }),
+    product({ id: 'a0000000-0000-4000-8000-000000000001', name: 'Pommes' }),
+    product({ id: 'a0000000-0000-4000-8000-000000000002', name: 'Légumes de saison' }),
+    product({ id: 'a0000000-0000-4000-8000-000000000003', name: 'Œufs frais' }),
 ];
 
 describe('Home', () => {

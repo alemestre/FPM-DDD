@@ -1,12 +1,12 @@
 import { HttpErrorResponse, type HttpResourceRef } from '@angular/common/http';
 import { ConfirmDialogService } from '../confirm-dialog/confirm-dialog';
-import type { ApiResponseDto, GenericEntity } from '@fpm/contracts';
-import { apiErrorMessage } from '../tools/api-error-message';
+import type { GenericEntity } from '@fpm/contracts';
 import { computed, Directive, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom, map } from 'rxjs';
 import { Crud } from './crud';
+import { apiErrorMessage } from '../utils/tools';
 
 /** Page fiche d'une rubrique admin (`:id`) : entité chargée, suppression puis retour à la liste. */
 @Directive()
@@ -21,9 +21,11 @@ export abstract class EntityDetail<
     protected readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id'))), {
         initialValue: null,
     });
-    /** Fournie par la sous-classe, en général `entityService.adminEntityResource(this.id)`. */
-    protected abstract readonly entityResource: HttpResourceRef<ApiResponseDto<Entity> | undefined>;
-    protected readonly entity = computed(() => this.entityResource.value()?.data);
+    /** Fournie par la sous-classe, en général `entityService.entityResource(this.id)`. */
+    protected abstract readonly entityResource: HttpResourceRef<Entity | undefined>;
+    protected readonly entity = computed(() =>
+        this.entityResource.hasValue() ? this.entityResource.value() : undefined,
+    );
     /** 404, ou 400 pour un id qui n'est pas un UUID : l'entité n'existe pas. */
     protected readonly notFound = computed(() => {
         const error = this.entityResource.error();

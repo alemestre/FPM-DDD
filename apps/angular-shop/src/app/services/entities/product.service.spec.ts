@@ -1,10 +1,31 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef, signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 import { ProductService } from './product.service';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+
+/** Produit conforme à `ProductWithProducerResponseSchema` : la réponse est validée. */
+const product = (id: string, categoryId = 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f') => ({
+    id,
+    name: 'Farine de blé',
+    price: 2.5,
+    vatRate: 5.5,
+    stock: 10,
+    minStock: 1,
+    categoryId,
+    image: 'https://example.com/farine.jpg',
+    unit: 'KG',
+    content: null,
+    referencePrice: { amount: 2.5, unit: 'kg' },
+    isAvailable: true,
+    producer: { id: 'd1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f5a', name: 'Moulin des Lilas' },
+});
+const P1 = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
+const P2 = 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e';
+const CAT_1 = 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f';
+const CAT_2 = 'e2f3a4b5-c6d7-4e8f-9a0b-1c2d3e4f5a6b';
 
 describe('ProductsService', () => {
     let service: ProductService;
@@ -23,7 +44,7 @@ describe('ProductsService', () => {
     const settle = () => TestBed.inject(ApplicationRef).whenStable();
 
     it('availableProductsResource filtre /products sur isAvailable', async () => {
-        const products = [{ id: 'p-1' }];
+        const products = [product(P1)];
 
         const resource = TestBed.runInInjectionContext(() => service.availableProductsResource());
         TestBed.tick();
@@ -36,12 +57,23 @@ describe('ProductsService', () => {
         request.flush({ success: true, data: products });
         await settle();
 
-        expect(resource.value()?.data).toEqual(products);
+        expect(resource.value()).toEqual(products);
+    });
+
+    it('availableProductsResource passe en erreur sur une réponse qui ne respecte pas le schéma', async () => {
+        const resource = TestBed.runInInjectionContext(() => service.availableProductsResource());
+        TestBed.tick();
+        http
+            .expectOne((req) => req.url === `${environment.apiUrl}/products`)
+            .flush({ success: true, data: [{ id: P1 }] });
+        await settle();
+
+        expect(resource.status()).toBe('error');
     });
 
     it('activeProductsByCategoryResource ne demande que les produits disponibles', () => {
         TestBed.runInInjectionContext(() =>
-            service.activeProductsByCategoryResource(signal('cat-1')),
+            service.activeProductsByCategoryResource(signal(CAT_1)),
         );
         TestBed.tick();
 
@@ -51,8 +83,8 @@ describe('ProductsService', () => {
     });
 
     it('activeProductsByCategoryResource filtre /products par categoryId et recharge quand il change', async () => {
-        const categoryId = signal('cat-1');
-        const products = [{ id: 'p-1', categoryId: 'cat-1' }];
+        const categoryId = signal(CAT_1);
+        const products = [product(P1, CAT_1)];
         const byCategory =
             (id: string) => (req: { url: string; params: { get(name: string): string | null } }) =>
                 req.url === `${environment.apiUrl}/products` && req.params.get('categoryId') === id;
@@ -61,22 +93,22 @@ describe('ProductsService', () => {
             service.activeProductsByCategoryResource(categoryId),
         );
         TestBed.tick();
-        http.expectOne(byCategory('cat-1')).flush({ success: true, data: products });
+        http.expectOne(byCategory(CAT_1)).flush({ success: true, data: products });
         await settle();
-        expect(resource.value()?.data).toEqual(products);
+        expect(resource.value()).toEqual(products);
 
-        categoryId.set('cat-2');
+        categoryId.set(CAT_2);
         TestBed.tick();
-        http.expectOne(byCategory('cat-2'));
+        http.expectOne(byCategory(CAT_2));
     });
 
     it('productsByIds demande /products avec un productIds par id et renvoie les produits', async () => {
-        const products = [{ id: 'p-1' }, { id: 'p-2' }];
+        const products = [product(P1), product(P2)];
 
-        const result = firstValueFrom(service.productsByIds(['p-1', 'p-2']));
+        const result = firstValueFrom(service.productsByIds([P1, P2]));
         const request = http.expectOne((req) => req.url === `${environment.apiUrl}/products`);
         expect(request.request.method).toBe('GET');
-        expect(request.request.params.getAll('productIds')).toEqual(['p-1', 'p-2']);
+        expect(request.request.params.getAll('productIds')).toEqual([P1, P2]);
         expect(request.request.params.has('isAvailable')).toBe(false);
         request.flush({ success: true, data: products });
 
@@ -84,7 +116,7 @@ describe('ProductsService', () => {
     });
 
     it("productsByIds n'appelle l'API qu'à l'abonnement", () => {
-        const products$ = service.productsByIds(['p-1']);
+        const products$ = service.productsByIds([P1]);
 
         http.expectNone(`${environment.apiUrl}/products`);
         products$.subscribe();

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { isCurrentOrder } from '../../../services/orders.service';
+import { isCurrentOrder } from '../../../services/entities/orders.service';
 import type { OrderResponseDto } from '@fpm/contracts';
 import { OrderCard } from './order-card/order-card';
 import { RouterLink } from '@angular/router';

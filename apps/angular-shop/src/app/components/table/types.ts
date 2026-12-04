@@ -10,23 +10,22 @@ export const InitialPerPage: PerPage = 10;
 export type SortDirection = 'asc' | 'desc';
 
 /** Tri demandé par un clic sur un titre `sortable` ; c'est la page qui trie les lignes. */
-export type TableSort = {
-    readonly key: string;
+export type TableSort<SortKey extends string = string> = {
+    readonly column: SortKey;
     readonly direction: SortDirection;
 };
 
-/** Titre de colonne. `sortable: true` affiche les flèches de tri, et `key` identifie la colonne dans `TableSort`. */
-export type TableTitle =
-    | string
+/** Titre de colonne. `sortable: true` affiche les flèches de tri, et `column` identifie la colonne dans `TableSort`. */
+export type TableTitle<SortKey extends string = string> =
     | { readonly label: string; readonly sortable?: false }
-    | { readonly label: string; readonly sortable: true; readonly key: string };
+    | { readonly label: string; readonly sortable: true; readonly column: SortKey };
 
-export type TableHeader = {
-    readonly titles: TableTitle[];
+export type TableHeader<SortKey extends string = string> = {
+    readonly titles: TableTitle<SortKey>[];
     readonly classList?: string[];
 };
 
-export type TableHeaders = TableHeader[];
+export type TableHeaders<SortKey extends string = string> = TableHeader<SortKey>[];
 
 export type TableColumnDatetime = {
     readonly type: 'datetime';
@@ -75,9 +74,11 @@ export type TableColumnActionIcon = TableColumnAction & {
     readonly icon: Icon;
 };
 
+export type TableColumnActions = (TableColumnActionIcon | TableColumnLinkIcon)[]
+
 export type TableColumnActionsIcon = {
     readonly type: 'actions-icon';
-    readonly actions: (TableColumnActionIcon | TableColumnLinkIcon)[];
+    readonly actions: TableColumnActions;
 };
 
 export type TableColumnLinkIcon = {
