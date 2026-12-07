@@ -77,12 +77,12 @@ export abstract class EntityService<Entity extends GenericEntity> {
      */
     protected _createEntitiesResource({
         nodes = [],
-        query = signal(undefined),
+        query,
     }: { nodes?: ResourceNodes; query?: ResourceQuery } = {}) {
         const validator = this._validateEntities;
         return this._requestBackendService.getResource(validator, () => {
             const value = this._resolveResourceNodes(nodes);
-            return value ? { nodes: value, query: query() } : undefined;
+            return value ? { nodes: value, query: query?.() } : undefined;
         });
     }
 

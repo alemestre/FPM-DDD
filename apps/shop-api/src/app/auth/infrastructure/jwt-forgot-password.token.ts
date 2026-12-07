@@ -14,9 +14,11 @@ export const RESET_PASSWORD_TTL_SECONDS = 60 * 60;
 /**
  * Stateless password reset token.
  *
- * It carries a fingerprint of the current password hash (`pwd` claim): once the
+ * It carries a fingerprint of the current password hash and email (`pwd` claim): once the
  * password changes (with this link or another way), the fingerprint no longer
  * matches and every link issued before is refused. So a link works only once.
+ * An email change refuses them too: a link sent to the previous address (an administrator
+ * invitation sent to a mistyped address, for example) can no longer set the password.
  */
 @Injectable()
 export class JwtForgotPasswordToken extends JwtPurposeToken implements ForgotPasswordToken {
@@ -25,7 +27,7 @@ export class JwtForgotPasswordToken extends JwtPurposeToken implements ForgotPas
   protected readonly invalidTokenError = InvalidResetPasswordTokenError;
 
   issue({ user, passwordHash }: UserCredentials): Promise<string> {
-    return this.sign(user.id, { pwd: this.passwordFingerprintOf(passwordHash) });
+    return this.sign(user.id, { pwd: this.fingerprintOf(user.email, passwordHash) });
   }
 
   async verify(
@@ -40,7 +42,7 @@ export class JwtForgotPasswordToken extends JwtPurposeToken implements ForgotPas
 
     const credentials = await findCredentials(userId);
 
-    if (!credentials || this.passwordFingerprintOf(credentials.passwordHash) !== claims.pwd) {
+    if (!credentials || this.fingerprintOf(credentials.user.email, credentials.passwordHash) !== claims.pwd) {
       throw new InvalidResetPasswordTokenError();
     }
 
@@ -48,10 +50,10 @@ export class JwtForgotPasswordToken extends JwtPurposeToken implements ForgotPas
   }
 
   /**
-   * Short digest of the password hash. The JWT payload is readable by anyone, so
+   * Short digest of the email and password hash. The JWT payload is readable by anyone, so
    * it carries this digest rather than the hash itself.
    */
-  private passwordFingerprintOf(passwordHash: string) {
-    return createHash("sha256").update(passwordHash).digest("base64url").slice(0, 22);
+  private fingerprintOf(email: string, passwordHash: string) {
+    return createHash("sha256").update(`${email}\n${passwordHash}`).digest("base64url").slice(0, 22);
   }
 }

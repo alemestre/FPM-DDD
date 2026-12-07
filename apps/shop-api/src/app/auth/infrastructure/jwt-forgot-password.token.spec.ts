@@ -9,14 +9,16 @@ const SECRET = 'test-secret';
 const USER_ID = 'b1c2d3e4-5f60-4a7b-8c9d-0e1f2a3b4c5d';
 const PASSWORD_HASH = '$argon2id$v=19$m=65536,t=3,p=4$ancien';
 
-/** Recalculé ici, sans passer par l'adapter : sha256 du hash, en base64url, tronqué à 22 caractères. */
-const fingerprintOf = (passwordHash: string) =>
-  createHash('sha256').update(passwordHash).digest('base64url').slice(0, 22);
+const EMAIL = 'marie.durand@example.fr';
+
+/** Recalculé ici, sans passer par l'adapter : sha256 de l'e-mail et du hash, en base64url, tronqué à 22 caractères. */
+const fingerprintOf = (passwordHash: string, email = EMAIL) =>
+  createHash('sha256').update(`${email}\n${passwordHash}`).digest('base64url').slice(0, 22);
 
 describe('JwtForgotPasswordToken', () => {
   const jwtService = new JwtService({ secret: SECRET, signOptions: { expiresIn: 24 * 3600 } });
   const tokens = new JwtForgotPasswordToken(jwtService);
-  const user = User.reconstitute(USER_ID, 'marie.durand@example.fr', 'Marie', 'Durand', 'CUSTOMER', true, true);
+  const user = User.reconstitute(USER_ID, EMAIL, 'Marie', 'Durand', 'CUSTOMER', true, true);
   const credentials: UserCredentials = { user, passwordHash: PASSWORD_HASH };
 
   /** Simule le repository : renvoie les credentials actuels, quel que soit l'id demandé. */
@@ -48,6 +50,15 @@ describe('JwtForgotPasswordToken', () => {
     const afterReset = currentCredentials({ user, passwordHash: '$argon2id$v=19$m=65536,t=3,p=4$nouveau' });
 
     await expect(tokens.verify(token, afterReset)).rejects.toThrow(InvalidResetPasswordTokenError);
+  });
+
+  it("est refusé dès que l'e-mail a changé : le lien envoyé à l'ancienne adresse ne sert plus", async () => {
+    const token = await tokens.issue(credentials);
+    const movedUser = User.reconstitute(USER_ID, 'marie@example.fr', 'Marie', 'Durand', 'CUSTOMER', true, true);
+
+    await expect(
+      tokens.verify(token, currentCredentials({ user: movedUser, passwordHash: PASSWORD_HASH })),
+    ).rejects.toBeInstanceOf(InvalidResetPasswordTokenError);
   });
 
   it("refuse un jeton dont l'utilisateur n'existe plus", async () => {

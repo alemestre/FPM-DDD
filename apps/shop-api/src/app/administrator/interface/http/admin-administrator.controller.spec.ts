@@ -13,6 +13,7 @@ import { ALEX_ID, InMemoryAdministratorRepository, SAM_ID, alex, sam } from "../
 import { AdministratorInvitation } from "../../application/ports/administrator-invitation";
 import { ACCESS_TOKEN_COOKIE } from "../../../auth/interface/http/auth.constants";
 import { AdministratorRepository } from "../../domain/administrator.repository";
+import { Administrator } from "../../domain/administrator.entity";
 import { AdminGuard } from "../../../auth/interface/http/guards/admin.guard";
 import { OwnAccountErrorFilter } from "./error/own-account-error.filter";
 import { AdminAdministratorController } from "./admin-administrator.controller";
@@ -219,6 +220,23 @@ describe("AdminAdministratorController (HTTP)", () => {
       expect(status).toBe(409);
       expect(body.message).toBe("Vous ne pouvez pas supprimer ou désactiver votre propre compte");
       expect(repository.administrators.get(ALEX_ID)?.isActive).toBe(true);
+    });
+
+    it("renvoie l'invitation quand l'e-mail d'un administrateur invité change", async () => {
+      const lou = Administrator.reconstitute(UNKNOWN_ID, {
+        email: "lou.kerjen@example.fr",
+        firstName: "Lou",
+        lastName: "Kerjean",
+        isActive: true,
+        emailVerified: false
+      });
+      repository.administrators.set(UNKNOWN_ID, lou);
+
+      const { status, body } = await request("PATCH", `/${UNKNOWN_ID}`, { email: "lou.kerjean@example.fr" });
+
+      expect(status).toBe(200);
+      expect(body).toMatchObject({ email: "lou.kerjean@example.fr", emailVerified: false });
+      expect(invitation.invite).toHaveBeenCalledWith(expect.objectContaining({ id: UNKNOWN_ID }));
     });
 
     it("renvoie 400 pour un champ inconnu", async () => {
