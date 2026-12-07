@@ -7,7 +7,7 @@ import {
 } from '@angular/forms/signals';
 import type { CategoryResponseDto as Category, CategoryRequestDto } from '@fpm/contracts';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { AdminCategoryService } from '../../../../services/entities/admin-category.service';
+import { AdminCategoryService } from '../../../../services/entities/admin/admin-category.service';
 import { EntityForm } from '../../../../shared/CRUD/entity-form';
 import { NAME_MIN_LENGTH } from '../../../../shared/constant';
 import { CATEGORY_SPECS } from '../constants';

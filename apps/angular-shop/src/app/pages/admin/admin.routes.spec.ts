@@ -1,12 +1,12 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { AuthService } from '../../services/auth.service';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
-import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
 import type { User } from '../../models/entities/user';
-import { AuthService } from '../../services/auth.service';
-import { appAdminRoutes } from './admin.routes';
+import { TestBed } from '@angular/core/testing';
+import { adminRoutes } from './admin.routes';
+import { signal } from '@angular/core';
 
 const CATEGORY_ID = 'b3bb189e-8bf9-4888-9912-ace4e6543002';
 const PRODUCER_ID = 'c4f2a8d1-3b6e-4f7a-9d2c-1e5b8a7f6c30';
@@ -24,7 +24,7 @@ describe("routes de l'espace admin", () => {
     isAdmin.set(user?.role === 'ADMIN');
     TestBed.configureTestingModule({
       providers: [
-        provideRouter(appAdminRoutes),
+        provideRouter(adminRoutes),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AuthService, useValue: { currentUser, isAdmin, isConnected: signal(user !== null) } }

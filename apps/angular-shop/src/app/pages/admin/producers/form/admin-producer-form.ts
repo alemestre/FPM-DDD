@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { email, FormField, FormRoot, minLength, pattern, required, type SchemaPathTree } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
 import type { ProducerRequestDto, ProducerResponseDto as Producer } from '@fpm/contracts';
+import { AdminProducerService } from '../../../../services/entities/admin/admin-producer.service';
 import { EntityForm } from '../../../../shared/CRUD/entity-form';
-import { AdminProducerService } from '../../../../services/entities/admin-producer.service';
-import { PRODUCER_SPECS } from '../constants';
 import { NAME_MIN_LENGTH } from '../../../../shared/constant';
+import { PRODUCER_SPECS } from '../constants';
+import { RouterLink } from '@angular/router';
 
 // Formats acceptés par les value objects PhoneNumber, VatNumber et PostalCode de l'API, espaces compris.
 /** 0X XX XX XX XX, ou +33 / 0033 (et DOM) suivi de 9 chiffres ; séparateurs espace, point ou tiret. */

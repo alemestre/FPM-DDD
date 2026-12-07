@@ -50,7 +50,7 @@ const crudRoutes = (path: string, label: string, pages?: CrudLoadComponent): Rou
  * - /admin/definir-mot-de-passe : premier mot de passe d'un administrateur, depuis le lien de son invitation.
  * - /admin et toute autre page /admin/… : réservées à un admin connecté, sinon /admin/login.
  */
-export const appAdminRoutes: Route[] = [
+export const adminRoutes: Route[] = [
   {
     path: 'admin',
     children: [

@@ -18,13 +18,12 @@ import type {
     ProductUnitDto,
     ProductWithProducerResponseDto as Product,
 } from '@fpm/contracts';
-import { isVatRate, VAT_RATES } from '@fpm/tools';
-import { omit } from 'lodash';
-import { EntityForm } from '../../../../shared/CRUD/entity-form';
-import { AdminProductService } from '../../../../services/entities/admin-product.service';
-import { AdminProducerService } from '../../../../services/entities/admin-producer.service';
+import { AdminProductService } from '../../../../services/entities/admin/admin-product.service';
+import { AdminProducerService } from '../../../../services/entities/admin/admin-producer.service';
 import { CategoryService } from '../../../../services/entities/category.service';
+import { EntityForm } from '../../../../shared/CRUD/entity-form';
 import { NAME_MIN_LENGTH } from '../../../../shared/constant';
+import { isVatRate, VAT_RATES } from '@fpm/tools';
 import {
     formatVatRate,
     MEASURE_UNITS,
@@ -32,6 +31,7 @@ import {
     PRODUCT_UNIT_LABELS,
     VOLUME_UNITS,
 } from '../constants';
+import { omit } from 'lodash';
 
 /**
  * Valeurs éditées par le formulaire : le contenu de `ProductRequestDto` (objet `null`able) est

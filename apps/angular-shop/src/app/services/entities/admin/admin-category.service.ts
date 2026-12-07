@@ -3,8 +3,8 @@ import {
     type CategoryResponseDto as Category,
     type CategoryRequestDto,
 } from '@fpm/contracts';
-import { AdminEntityService } from '../../shared/abstract-admin-entity.service';
-import { CONSTANTS } from '../../shared/constant';
+import { AdminEntityService } from '../../../shared/abstract-admin-entity.service';
+import { CONSTANTS } from '../../../shared/constant';
 import { Injectable } from '@angular/core';
 
 /**

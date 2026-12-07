@@ -1,6 +1,6 @@
 import type { AdminCustomerResponseDto as Customer } from '@fpm/contracts';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { AdminCustomerService } from '../../../../services/entities/admin-customer.service';
+import { AdminCustomerService } from '../../../../services/entities/admin/admin-customer.service';
 import { EntityDetail } from '../../../../shared/CRUD/entity-detail';
 import { CUSTOMER_SPECS } from '../constants';
 import { RouterLink } from '@angular/router';

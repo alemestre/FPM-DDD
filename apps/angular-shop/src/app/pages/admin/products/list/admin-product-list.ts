@@ -1,13 +1,14 @@
 import type { ProductRequestDto, ProductWithProducerResponseDto as Product } from '@fpm/contracts';
+import { AdminProductService } from '../../../../services/entities/admin/admin-product.service';
 import { EntitiesList, EntitySortKey } from '../../../../shared/CRUD/entities-list';
+import { CategoryService } from '../../../../services/entities/category.service';
 import { TableColumns, TableHeaders } from '../../../../components/table/types';
 import { TableComponent } from '../../../../components/table/table.component';
 import { TableFiltersDesc } from '../../../../components/table/types.filter';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { AdminProductService } from '../../../../services/entities/admin-product.service';
-import { CategoryService } from '../../../../services/entities/category.service';
 import { formatPrice, PRODUCT_SPECS } from '../constants';
 import { RouterLink } from '@angular/router';
+import { upperFirst } from 'lodash';
 
 /**
  * /admin/produits : liste des produits, filtrable sur la disponibilité et la catégorie,
@@ -66,6 +67,8 @@ export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
         const categories = this.categoriesResource.hasValue()
             ? this.categoriesResource.value()
             : [];
+      const categoriesOptions = categories.map(category => ({ name: category.id, value: upperFirst(category.name) }));
+
         return [
             {
                 name: 'isAvailable',
@@ -73,17 +76,14 @@ export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
                 type: 'select',
                 options: [
                     { name: 'true', value: 'Disponible' },
-                    { name: 'false', value: 'Indisponible' },
-                ],
+                  { name: 'false', value: 'Indisponible' }
+                ]
             },
             {
                 name: 'categoryId',
                 label: 'Catégorie',
                 type: 'select',
-                options: categories.map((category) => ({
-                    name: category.id,
-                    value: category.name,
-                })),
+              options: categoriesOptions
             },
         ];
     }

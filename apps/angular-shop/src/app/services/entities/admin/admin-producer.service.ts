@@ -3,9 +3,9 @@ import {
     type ProducerResponseDto as Producer,
     type ProducerRequestDto,
 } from '@fpm/contracts';
-import { AdminEntityService } from '../../shared/abstract-admin-entity.service';
+import { AdminEntityService } from '../../../shared/abstract-admin-entity.service';
+import { CONSTANTS } from '../../../shared/constant';
 import { Injectable } from '@angular/core';
-import { CONSTANTS } from '../../shared/constant';
 
 /** Producteurs de l'espace admin : ressources et CRUD hérités d'`AdminEntityService`. */
 @Injectable({

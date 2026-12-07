@@ -1,7 +1,7 @@
 import { AdminCustomerResponseSchema, type AdminCustomerResponseDto as Customer } from '@fpm/contracts';
-import { AdminEntityService } from '../../shared/abstract-admin-entity.service';
+import { AdminEntityService } from '../../../shared/abstract-admin-entity.service';
+import { CONSTANTS } from '../../../shared/constant';
 import { Injectable } from '@angular/core';
-import { CONSTANTS } from '../../shared/constant';
 
 /**
  * Clients vus par l'admin, en lecture seule : ils s'inscrivent et gèrent leur profil eux-mêmes.

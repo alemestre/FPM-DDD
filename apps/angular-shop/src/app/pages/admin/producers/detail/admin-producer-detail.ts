@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { AdminProducerService } from '../../../../services/entities/admin-producer.service';
+import { AdminProducerService } from '../../../../services/entities/admin/admin-producer.service';
 import { EntityDetail } from '../../../../shared/CRUD/entity-detail';
 import { ProducerResponseDto as Producer } from '@fpm/contracts';
 import { RouterLink } from '@angular/router';

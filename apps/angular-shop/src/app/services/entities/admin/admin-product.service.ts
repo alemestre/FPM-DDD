@@ -5,9 +5,9 @@ import {
     type ProductResponseDto,
     type ProductWithProducerResponseDto as Product,
 } from '@fpm/contracts';
-import { AdminEntityService } from '../../shared/abstract-admin-entity.service';
-import { validateApiDto } from '../../shared/dto/validator';
-import { CONSTANTS } from '../../shared/constant';
+import { AdminEntityService } from '../../../shared/abstract-admin-entity.service';
+import { validateApiDto } from '../../../shared/dto/validator';
+import { CONSTANTS } from '../../../shared/constant';
 import { map, type Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 

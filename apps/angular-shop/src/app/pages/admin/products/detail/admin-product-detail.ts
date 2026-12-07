@@ -7,7 +7,7 @@ import { apiErrorMessage } from '../../../../shared/utils/tools';
 import {
   AdminProductService,
   type StockMovement,
-} from '../../../../services/entities/admin-product.service';
+} from '../../../../services/entities/admin/admin-product.service';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 

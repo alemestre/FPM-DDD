@@ -1,21 +1,16 @@
 import { CHECKOUT_IDENTIFICATION_URL, checkoutMatch, identificationGuard } from './guards/checkout-access.guard';
-import { ForgotPassword } from './pages/auth/forgot-password/forgot-password';
-import { ResetPassword } from './pages/auth/reset-password/reset-password';
-import { VerifyEmail } from './pages/auth/verify-email/verify-email';
-import { appAdminRoutes } from './pages/admin/admin.routes';
-import { Register } from './pages/auth/register/register';
+import { adminRoutes } from './pages/admin/admin.routes';
 import { MainLayout } from './layout/main/main-layout';
-import { AuthLayout } from './layout/auth/auth-layout';
+import { authRoutes } from './pages/auth/auth.routes';
 import { Category } from './pages/category/category';
 import { Profile } from './pages/profile/profile';
-import { Login } from './pages/auth/login/login';
 import { authGuard } from './guards/auth.guard';
 import { About } from './pages/about/about';
 import { Home } from './pages/home/home';
 import { Route } from '@angular/router';
 
 export const appRoutes: Route[] = [
-  ...appAdminRoutes,
+  ...adminRoutes,
   {
     path: '',
     component: MainLayout,
@@ -87,38 +82,7 @@ export const appRoutes: Route[] = [
       }
     ]
   },
-  {
-    path: "",
-    component: AuthLayout,
-    children: [
-      {
-        path: 'login',
-        component: Login,
-        data: { breadcrumb: 'Connexion' }
-      },
-      {
-        path: 'register',
-        component: Register,
-        data: { breadcrumb: 'Inscription' }
-      },
-      {
-        path: 'mot-de-passe-oublie',
-        component: ForgotPassword,
-        data: { breadcrumb: 'Mot de passe oublié' }
-      },
-       {
-        path: 'reinitialiser-mot-de-passe',
-        component: ResetPassword,
-        data: { breadcrumb: 'Réinitialiser mot de passe' }
-      },
-      {
-        // Lien envoyé par l'API dans l'e-mail de vérification : /verifier-email?token=…
-        path: 'verifier-email',
-        component: VerifyEmail,
-        data: { breadcrumb: 'Vérification de l’e-mail' }
-      }
-    ]
-  },
+  { ...authRoutes },
   {
     path: '**',
     redirectTo: '/home'

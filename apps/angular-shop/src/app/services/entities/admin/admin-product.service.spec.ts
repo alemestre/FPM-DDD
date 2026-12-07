@@ -1,9 +1,9 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef, signal } from '@angular/core';
+import { environment } from '../../../../environments/environment';
+import { AdminProductService } from './admin-product.service';
 import { provideHttpClient } from '@angular/common/http';
 import type { ProductRequestDto } from '@fpm/contracts';
-import { environment } from '../../../environments/environment';
-import { AdminProductService } from './admin-product.service';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 

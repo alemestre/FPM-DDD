@@ -1,12 +1,12 @@
+import { AdminProducerService } from '../../../../services/entities/admin/admin-producer.service';
 import type { ProducerRequestDto, ProducerResponseDto as Producer } from '@fpm/contracts';
 import { EntitiesList, EntitySortKey } from '../../../../shared/CRUD/entities-list';
 import { TableColumns, TableHeaders } from '../../../../components/table/types';
 import { TableComponent } from '../../../../components/table/table.component';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { AdminProducerService } from '../../../../services/entities/admin-producer.service';
+import { TableFiltersDesc } from '../../../../components/table/types.filter';
 import { PRODUCER_SPECS } from '../constants';
 import { RouterLink } from '@angular/router';
-import { TableFiltersDesc } from '../../../../components/table/types.filter';
 
 /** /admin/producteurs : liste des producteurs, avec accès à la fiche et à la modification. */
 @Component({

@@ -1,10 +1,10 @@
-import type { AdminCustomerResponseDto as Customer } from '@fpm/contracts';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AdminCustomerService } from '../../../../services/entities/admin/admin-customer.service';
 import { EntitiesList, EntitySortKey } from '../../../../shared/CRUD/entities-list';
 import { TableColumns, TableHeaders } from '../../../../components/table/types';
 import { TableComponent } from '../../../../components/table/table.component';
 import { TableFiltersDesc } from '../../../../components/table/types.filter';
-import { AdminCustomerService } from '../../../../services/entities/admin-customer.service';
+import type { AdminCustomerResponseDto as Customer } from '@fpm/contracts';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CUSTOMER_SPECS } from '../constants';
 
 /** /admin/clients : liste des clients, filtrable sur la vérification de l'e-mail et l'activation, avec accès à leur fiche. */

@@ -8,7 +8,7 @@ const queryBoolean = () => z.stringbool({ truthy: ['true'], falsy: ['false'] }).
  */
 export const CustomerListQuerySchema = z.object({
     emailVerified: queryBoolean(),
-    isActive: queryBoolean(),
+    isActive: queryBoolean()
 });
 
 export type CustomerListQueryDto = z.infer<typeof CustomerListQuerySchema>;

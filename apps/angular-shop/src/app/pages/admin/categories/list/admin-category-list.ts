@@ -3,7 +3,7 @@ import type { CategoryResponseDto as Category, CategoryRequestDto } from '@fpm/c
 import { EntitiesList, EntitySortKey } from '../../../../shared/CRUD/entities-list';
 import { TableColumns, TableHeaders } from '../../../../components/table/types';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { AdminCategoryService } from '../../../../services/entities/admin-category.service';
+import { AdminCategoryService } from '../../../../services/entities/admin/admin-category.service';
 import { CATEGORY_SPECS } from '../constants';
 import { upperFirst } from 'lodash';
 

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { AdminCategoryService } from '../../../../services/entities/admin-category.service';
+import { AdminCategoryService } from '../../../../services/entities/admin/admin-category.service';
 import type { CategoryResponseDto as Category, CategoryRequestDto } from '@fpm/contracts';
 import { EntityDetail } from '../../../../shared/CRUD/entity-detail';
 import { CATEGORY_SPECS } from '../constants';
