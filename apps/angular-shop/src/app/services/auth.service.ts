@@ -96,18 +96,18 @@ export class AuthService {
     }
 
     // Méthode pour rafraîchir les tokens. Utilisée par l'intercepteur HTTP
-    revokeToken(): Observable<any> {
-        return this.httpClient.post<any>('/api/revoke-token', {}, { withCredentials: true }).pipe(
-            tap((response) => {
+    revokeToken(): Observable<void> {
+        return this.httpClient.post<void>('/api/revoke-token', {}, { withCredentials: true }).pipe(
+            tap(() => {
                 // Les nouveaux tokens sont automatiquement stockés dans des cookies HTTP-only
                 console.log('Tokens refreshed successfully');
             }),
         );
     }
 
-    logout(): Observable<any> {
+    logout(): Observable<void> {
         return this.httpClient
-            .post<any>(
+            .post<void>(
                 `${this._apiUrl}/${CONSTANTS.API_END_POINTS.LOGOUT}`,
                 {},
                 { withCredentials: true },
@@ -118,6 +118,12 @@ export class AuthService {
                     this._currentUser.set(null);
                 }),
             );
+    }
+
+    /** Ferme la session côté client, même si l'API échoue (session déjà expirée). */
+    endSession(): void {
+        const clear = () => this._currentUser.set(null);
+        this.logout().subscribe({ complete: clear, error: clear });
     }
 
     forgotPassword(email: string): Observable<void> {

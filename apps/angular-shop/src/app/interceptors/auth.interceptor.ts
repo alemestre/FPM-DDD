@@ -24,7 +24,7 @@ export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn):
           }),
           catchError((refreshError) => {
             // Si le rafraîchissement échoue, déconnectez l'utilisateur
-            authService.logout();
+            authService.endSession();
             return throwError(() => refreshError);
           })
         );

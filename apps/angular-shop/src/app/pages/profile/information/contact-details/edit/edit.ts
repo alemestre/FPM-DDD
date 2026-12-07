@@ -75,7 +75,7 @@ export class Edit {
             this.editingInfo.set(false);
             this.notificationService.showSuccess("Informations mises à jour");
             return undefined;
-          } catch (error) {
+          } catch {
             this.infoError.set("Une erreur est survenue");
           }
         }

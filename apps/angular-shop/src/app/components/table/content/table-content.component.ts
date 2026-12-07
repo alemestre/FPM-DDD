@@ -1,10 +1,8 @@
 import {
     Icon,
     SortDirection,
-    TableColumn,
     TableColumnAction,
     TableDescOptions,
-    TableRow,
     TableRows,
     TableSort,
 } from '../types';

@@ -4,8 +4,6 @@ import { PerPage, TableOptions, TableSort } from '../table/types';
 import { SpinnerCenterComponent } from '../spinner-center/spinner-center.component';
 import { TableComponent } from '../table/table.component';
 import { MaybeUndefined } from '@fpm/types';
-import { RouterLink } from '@angular/router';
-import { EntitiesList } from '../../shared/CRUD/entities-list';
 
 @Component({
     selector: "app-entities-table",

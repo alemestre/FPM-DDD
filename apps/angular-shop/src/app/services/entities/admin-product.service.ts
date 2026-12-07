@@ -7,9 +7,9 @@ import {
 } from '@fpm/contracts';
 import { AdminEntityService } from '../../shared/abstract-admin-entity.service';
 import { validateApiDto } from '../../shared/dto/validator';
-import { Injectable } from '@angular/core';
-import { map, type Observable } from 'rxjs';
 import { CONSTANTS } from '../../shared/constant';
+import { map, type Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
 
 /** Sens d'un mouvement de stock : `restock` l'augmente, `withdraw` le diminue. */
 export type StockMovement = 'restock' | 'withdraw';
