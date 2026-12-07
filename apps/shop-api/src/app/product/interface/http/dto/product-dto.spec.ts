@@ -66,6 +66,7 @@ describe('Product schemas', () => {
       ['prix nul', { price: 0 }],
       ['prix en texte', { price: '3.5' }],
       ['TVA > 100', { vatRate: 101 }],
+      ['TVA hors liste', { vatRate: 7 }],
       ['stock décimal', { stock: 1.5 }],
       ['stock minimum négatif', { minStock: -1 }],
       ['producerId non UUID', { producerId: 'abc' }],

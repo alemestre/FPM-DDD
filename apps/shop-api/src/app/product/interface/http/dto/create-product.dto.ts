@@ -1,6 +1,7 @@
-import { createZodDto } from "nestjs-zod";
 import { PRODUCT_UNITS } from "../../../domain/value-objects/product-unit.value-object";
 import { MEASURE_UNITS } from "../../../domain/value-objects/measure.value-object";
+import { createZodDto } from "nestjs-zod";
+import { VAT_RATES } from "@fpm/tools";
 import { z } from "zod";
 
 /**
@@ -21,7 +22,7 @@ const ProductContentSchema = z.strictObject({
 export const CreateProductSchema = z.object({
   name: z.string().min(1),
   price: z.number().positive(),
-  vatRate: z.number().min(0).max(100),
+  vatRate: z.literal(VAT_RATES),
   stock: z.number().int().min(0),
   minStock: z.number().int().min(0),
   producerId: z.uuid(),

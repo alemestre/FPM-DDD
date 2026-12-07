@@ -156,6 +156,21 @@ describe('AdminProductForm', () => {
             ]);
         });
 
+        it('ne propose que les taux de TVA applicables', () => {
+            expect(optionsOf('vatRate')).toEqual(['20 %', '10 %', '5,5 %', '2,1 %']);
+        });
+
+        it('envoie le taux de TVA choisi comme un nombre', async () => {
+            await fillPommes();
+            await fill({ vatRate: '20' });
+            await submit();
+
+            const request = http.expectOne(ADMIN_PRODUCTS_URL);
+            expect(request.request.body).toEqual({ ...POMMES_BODY, vatRate: 20 });
+            request.flush({ success: true, data: { ...POMMES, vatRate: 20 } });
+            await settle();
+        });
+
         it('crée le produit puis ouvre sa fiche', async () => {
             await fillPommes();
             await submit();
@@ -343,6 +358,35 @@ describe('AdminProductForm', () => {
 
             await vi.waitFor(() => expect(currentUrl()).toBe(`/admin/produits/${POMMES.id}`));
             expect(notifications.showSuccess).toHaveBeenCalledWith('Produit modifié');
+        });
+    });
+
+    describe('produit dont le taux de TVA n’est plus applicable', () => {
+        beforeEach(async () => {
+            await harness.navigateByUrl(`/admin/produits/${POMMES.id}/modifier`);
+            http.expectOne(`${ADMIN_PRODUCTS_URL}/${POMMES.id}`).flush({
+                success: true,
+                data: { ...POMMES, vatRate: 7 },
+            });
+            flushLists();
+            await settle();
+        });
+
+        it("signale le taux sans appeler l'API", async () => {
+            await submit();
+
+            http.expectNone(`${ADMIN_PRODUCTS_URL}/${POMMES.id}`);
+            expect(errorsOf('vatRate')).toContain('20 %, 10 %, 5,5 % ou 2,1 %');
+        });
+
+        it('enregistre une fois un taux applicable choisi', async () => {
+            await fill({ vatRate: '10' });
+            await submit();
+
+            const request = http.expectOne(`${ADMIN_PRODUCTS_URL}/${POMMES.id}`);
+            expect(request.request.body).toEqual(expect.objectContaining({ vatRate: 10 }));
+            request.flush({ success: true, data: { ...POMMES, vatRate: 10 } });
+            await settle();
         });
     });
 });

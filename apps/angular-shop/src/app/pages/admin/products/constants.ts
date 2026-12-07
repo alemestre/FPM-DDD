@@ -33,6 +33,9 @@ const QUANTITY_FORMAT = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 
 
 export const formatPrice = (amount: number) => PRICE_FORMAT.format(amount);
 
+/** « 5,5 % » */
+export const formatVatRate = (rate: number) => `${QUANTITY_FORMAT.format(rate)} %`;
+
 /** « 4 × 125 g », « 75 cl », « 12 articles » ; `null` sans contenu. */
 export function formatContent(content: ProductContentDto | null): string | null {
     if (content === null) return null;

@@ -3,7 +3,6 @@ import {
     FormField,
     FormRoot,
     hidden,
-    max,
     min,
     minLength,
     pattern,
@@ -19,13 +18,20 @@ import type {
     ProductUnitDto,
     ProductWithProducerResponseDto as Product,
 } from '@fpm/contracts';
+import { isVatRate, VAT_RATES } from '@fpm/tools';
 import { omit } from 'lodash';
 import { EntityForm } from '../../../../shared/CRUD/entity-form';
 import { AdminProductService } from '../../../../services/entities/admin-product.service';
 import { AdminProducerService } from '../../../../services/entities/admin-producer.service';
 import { CategoryService } from '../../../../services/entities/category.service';
 import { NAME_MIN_LENGTH } from '../../../../shared/constant';
-import { MEASURE_UNITS, PRODUCT_SPECS, PRODUCT_UNIT_LABELS, VOLUME_UNITS } from '../constants';
+import {
+    formatVatRate,
+    MEASURE_UNITS,
+    PRODUCT_SPECS,
+    PRODUCT_UNIT_LABELS,
+    VOLUME_UNITS,
+} from '../constants';
 
 /**
  * Valeurs éditées par le formulaire : le contenu de `ProductRequestDto` (objet `null`able) est
@@ -38,7 +44,8 @@ export type ProductFormModel = {
     categoryId: string;
     /** `null` tant que rien n'est saisi. */
     price: number | null;
-    vatRate: number;
+    /** Chaîne, comme toute valeur d'un `<select>` : « 5.5 ». */
+    vatRate: string;
     stock: number;
     minStock: number;
     unit: ProductUnitDto;
@@ -108,6 +115,10 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
     );
 
     protected readonly unitOptions = Object.entries(PRODUCT_UNIT_LABELS);
+    protected readonly vatRateOptions = VAT_RATES.map((rate) => ({
+        value: String(rate),
+        label: formatVatRate(rate),
+    }));
     /** Une bouteille se mesure en volume. */
     protected readonly measureUnits = computed(() =>
         this.form.unit().value() === 'BOUTEILLE' ? VOLUME_UNITS : MEASURE_UNITS,
@@ -120,7 +131,7 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
             producerId: product?.producer.id ?? '',
             categoryId: product?.categoryId ?? '',
             price: product?.price ?? null,
-            vatRate: product?.vatRate ?? 5.5,
+            vatRate: String(product?.vatRate ?? 5.5),
             stock: product?.stock ?? 0,
             minStock: product?.minStock ?? 0,
             unit: product?.unit ?? 'KG',
@@ -139,7 +150,7 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
             categoryId: model.categoryId,
             // `required` empêche l'envoi tant que le prix est vide.
             price: model.price ?? 0,
-            vatRate: model.vatRate,
+            vatRate: Number(model.vatRate),
             stock: model.stock,
             minStock: model.minStock,
             unit: model.unit,
@@ -173,8 +184,12 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
         min(path.price, 0.01, { message: 'Le prix doit être strictement positif.' });
 
         required(path.vatRate, { message: 'Le taux de TVA est obligatoire.' });
-        min(path.vatRate, 0, { message: 'Le taux de TVA doit être compris entre 0 et 100.' });
-        max(path.vatRate, 100, { message: 'Le taux de TVA doit être compris entre 0 et 100.' });
+        // Un produit existant peut porter un taux qui n'est plus dans la liste.
+        validate(path.vatRate, ({ value }) =>
+            isVatRate(Number(value()))
+                ? undefined
+                : { kind: 'vatRate', message: 'Le taux de TVA doit être 20 %, 10 %, 5,5 % ou 2,1 %.' },
+        );
 
         // Le stock ne se saisit qu'à l'ajout.
         hidden(path.stock, () => this.isEdit());

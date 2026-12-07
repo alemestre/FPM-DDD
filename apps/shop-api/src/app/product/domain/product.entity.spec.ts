@@ -274,6 +274,7 @@ describe('Product', () => {
             ['nom', (p: Product) => p.changeName('ab'), (p: Product) => p.name, 'Pommes Golden'],
             ['prix', (p: Product) => p.changePrice(0), (p: Product) => p.price, 3.5],
             ['taux de TVA', (p: Product) => p.changeVatRate(150), (p: Product) => p.vatRate, 5.5],
+            ['taux de TVA hors liste', (p: Product) => p.changeVatRate(7), (p: Product) => p.vatRate, 5.5],
             [
                 'producteur',
                 (p: Product) => p.changeProducer('x'),

@@ -165,16 +165,18 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label fw-medium text-secondary" for="product-vat-rate"
-                        >TVA (%)</label
+                        >TVA</label
                     >
-                    <input
+                    <select
                         [class.is-invalid]="form.vatRate().touched() && form.vatRate().invalid()"
                         [formField]="form.vatRate"
-                        class="form-control"
+                        class="form-select"
                         id="product-vat-rate"
-                        type="number"
-                        step="0.1"
-                    />
+                    >
+                        @for (option of vatRateOptions; track option.value) {
+                        <option [value]="option.value">{{ option.label }}</option>
+                        }
+                    </select>
                     @if (form.vatRate().touched() && form.vatRate().invalid()) {
                     <div class="invalid-feedback d-block">
                         @for (error of form.vatRate().errors(); track error.kind) {

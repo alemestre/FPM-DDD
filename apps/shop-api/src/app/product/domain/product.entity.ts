@@ -1,5 +1,4 @@
 import { PositiveAmount } from "../../shared/domain/value-objects/positive-amount.value-object";
-import { Percentage } from "../../shared/domain/value-objects/percentage.value-object";
 import { Name } from "../../shared/domain/value-objects/name.value-object";
 import { Uuid } from "../../shared/domain/value-objects/uuid.value-object";
 import { Stock } from "./value-objects/stock.value-object";
@@ -11,6 +10,7 @@ import {
 import { ProductContent, type ProductContentProps } from "./value-objects/product-content.value-object";
 import type { ReferenceUnitValue } from "./value-objects/measure.value-object";
 import { ImageUrl } from "./value-objects/image-url.value-object";
+import { VatRate } from "./value-objects/vat-rate.value-object";
 
 /**
  * A product sold by a producer, classified in exactly one category.
@@ -24,7 +24,7 @@ export class Product {
     public readonly id: string,
     private _name: Name,
     private _price: PositiveAmount,
-    private _vatRate: Percentage,
+    private _vatRate: VatRate,
     private _stock: Stock,
     private _producerId: string,
     private _categoryId: string,
@@ -84,7 +84,7 @@ export class Product {
       id,
       Name.create(name),
       PositiveAmount.create(price),
-      Percentage.create(vatRate),
+      VatRate.create(vatRate),
       Stock.create(stock, minStock),
       Product.validateId(producerId),
       Product.validateId(categoryId),
@@ -173,7 +173,7 @@ export class Product {
   }
 
   changeVatRate(vatRate: number): void {
-    this._vatRate = Percentage.create(vatRate);
+    this._vatRate = VatRate.create(vatRate);
   }
 
   /**
