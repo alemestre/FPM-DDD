@@ -1,5 +1,4 @@
 import {
-    FileMailTransport,
     FileTemplateEngine,
     type MailModuleOptions,
     SmtpTransport,
