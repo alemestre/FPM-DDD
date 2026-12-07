@@ -4,6 +4,11 @@ import { ListOrdersUseCase } from './application/use-cases/list-orders.use-case'
 import { GetOrderUseCase } from './application/use-cases/get-order.use-case';
 import { ListAllOrdersUseCase } from './application/use-cases/list-all-orders.use-case';
 import { GetOrderByIdUseCase } from './application/use-cases/get-order-by-id.use-case';
+import { ConfirmOrderUseCase } from './application/use-cases/confirm-order.use-case';
+import { MarkOrderReadyUseCase } from './application/use-cases/mark-order-ready.use-case';
+import { MarkOrderPickedUpUseCase } from './application/use-cases/mark-order-picked-up.use-case';
+import { CancelOrderUseCase } from './application/use-cases/cancel-order.use-case';
+import { AdjustOrderLineUseCase } from './application/use-cases/adjust-order-line.use-case';
 import { AdminOrderController } from './interface/http/admin-order.controller';
 import { PlaceOrderUseCase } from './application/use-cases/place-order.use-case';
 import { OrderRegisteredMail } from './infrastructure/mail/order-registered.mail';
@@ -25,6 +30,11 @@ import { Module } from '@nestjs/common';
         GetOrderUseCase,
         ListAllOrdersUseCase,
         GetOrderByIdUseCase,
+        ConfirmOrderUseCase,
+        MarkOrderReadyUseCase,
+        MarkOrderPickedUpUseCase,
+        CancelOrderUseCase,
+        AdjustOrderLineUseCase,
         OrderRegisteredMail,
         { provide: OrderRepository, useClass: PrismaOrderRepository },
         { provide: OrderConfirmationSender, useClass: NestMailOrderConfirmationSender },

@@ -25,7 +25,7 @@ const createPrismaMock = () => {
         tx,
         $transaction: jest.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)),
         product: { findMany: jest.fn() },
-        order: { findMany: jest.fn(), findUnique: jest.fn() },
+        order: { findMany: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
         customer: { findUnique: jest.fn() },
     };
 };
@@ -167,6 +167,33 @@ describe('PrismaOrderRepository', () => {
         });
     });
 
+    describe('update', () => {
+        it('enregistre le statut et les quantités confirmées des lignes en une seule écriture', async () => {
+            const order = placeOrder();
+            order.adjustLineQuantity(FLOUR_ID, 2);
+            order.confirm();
+
+            await repository.update(order);
+
+            expect(prisma.order.update).toHaveBeenCalledWith({
+                where: { id: order.id },
+                data: {
+                    status: 'PREPARING',
+                    orderItems: {
+                        update: [
+                            {
+                                where: {
+                                    productId_orderId: { productId: FLOUR_ID, orderId: order.id },
+                                },
+                                data: { confirmedQuantity: 2 },
+                            },
+                        ],
+                    },
+                },
+            });
+        });
+    });
+
     describe('findAll', () => {
         it('liste toutes les commandes, invités compris, de la plus récente à la plus ancienne', async () => {
             prisma.order.findMany.mockResolvedValue([]);
@@ -176,7 +203,11 @@ describe('PrismaOrderRepository', () => {
             const [query] = prisma.order.findMany.mock.calls[0];
             expect(query.where).toEqual({});
             expect(query.orderBy).toEqual({ createdAt: 'desc' });
-            expect(query.select).toMatchObject({ number: true, customerId: true, orderItems: expect.any(Object) });
+            expect(query.select).toMatchObject({
+                number: true,
+                customerId: true,
+                orderItems: expect.any(Object),
+            });
         });
 
         it('garde seulement les statuts demandés', async () => {

@@ -102,6 +102,24 @@ export class PrismaOrderRepository extends OrderRepository {
         return order;
     }
 
+    /** One nested write, so the status and the lines are saved together or not at all. */
+    async update(order: Order): Promise<void> {
+        await this.prisma.order.update({
+            where: { id: order.id },
+            data: {
+                status: order.status,
+                orderItems: {
+                    update: order.lines.map((line) => ({
+                        where: {
+                            productId_orderId: { productId: line.productId, orderId: order.id },
+                        },
+                        data: { confirmedQuantity: line.confirmedQuantity },
+                    })),
+                },
+            },
+        });
+    }
+
     async findOrderableProducts(ids: readonly string[]): Promise<OrderableProduct[]> {
         const rows = await this.prisma.product.findMany({
             where: { id: { in: [...ids] } },

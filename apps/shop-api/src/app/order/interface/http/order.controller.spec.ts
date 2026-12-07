@@ -73,8 +73,14 @@ class InMemoryOrderRepository extends OrderRepository {
             .reverse();
     }
 
+    async update(): Promise<void> {
+        // Les routes client ne modifient jamais une commande existante.
+    }
+
     async findAll(statuses?: readonly OrderStatus[]): Promise<Order[]> {
-        return this.orders.filter((order) => !statuses || statuses.includes(order.status)).reverse();
+        return this.orders
+            .filter((order) => !statuses || statuses.includes(order.status))
+            .reverse();
     }
 
     async findById(id: string): Promise<Order | null> {

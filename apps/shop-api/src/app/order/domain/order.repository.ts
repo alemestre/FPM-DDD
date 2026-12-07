@@ -23,8 +23,8 @@ export interface OrderCustomerContact {
 /**
  * Persistence port for the Order aggregate.
  *
- * It does not extend GenericEntityRepository: orders are only placed, read and
- * listed (per customer, or all of them for the admin area) for now, never updated or deleted. It also reads, without changing them, the
+ * It does not extend GenericEntityRepository: orders are placed, read, listed (per customer,
+ * or all of them for the admin area) and moved through their life cycle, never deleted. It also reads, without changing them, the
  * products and the customer an order is placed with, as order-specific types
  * (not the Product or Customer entities of their own contexts).
  */
@@ -36,6 +36,13 @@ export abstract class OrderRepository {
     abstract save(order: Order): Promise<Order>;
 
     /**
+     * Persists what the shop changes on an existing order: its status and the confirmed
+     * quantity of its lines. The number, contact and products never change once placed.
+     */
+    abstract update(order: Order): Promise<void>;
+
+    /**
+     * @param customerId
      * @param statuses Keeps only the orders in one of these statuses; all statuses when omitted.
      * @returns The orders of a customer, newest first; empty if they have none.
      */

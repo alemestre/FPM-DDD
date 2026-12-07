@@ -52,6 +52,7 @@ describe('PlaceOrderUseCase', () => {
             }),
             findByCustomerId: jest.fn(),
             findAll: jest.fn(),
+            update: jest.fn(),
             findById: jest.fn(),
             findOrderableProducts: jest.fn().mockResolvedValue([flour, pasta]),
             findCustomerContact: jest.fn().mockResolvedValue({

@@ -50,6 +50,7 @@ describe('GetOrderUseCase', () => {
             save: jest.fn(),
             findByCustomerId: jest.fn(),
             findAll: jest.fn(),
+            update: jest.fn(),
             findById: jest.fn(),
             findOrderableProducts: jest.fn(),
             findCustomerContact: jest.fn(),
