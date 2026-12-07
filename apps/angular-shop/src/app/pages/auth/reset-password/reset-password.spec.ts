@@ -12,7 +12,7 @@ describe('ResetPassword', () => {
   let fixture: ComponentFixture<ResetPassword>;
   let http: HttpTestingController;
 
-  const setup = async (token: string | null) => {
+  const setup = async (token: string | null, data: Record<string, unknown> = {}) => {
     await TestBed.configureTestingModule({
       imports: [ResetPassword],
       providers: [
@@ -21,7 +21,7 @@ describe('ResetPassword', () => {
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { queryParamMap: convertToParamMap(token === null ? {} : { token }) } }
+          useValue: { snapshot: { data, queryParamMap: convertToParamMap(token === null ? {} : { token }) } }
         }
       ]
     }).compileComponents();
@@ -168,5 +168,48 @@ describe('ResetPassword', () => {
 
     expect(text()).toContain(message);
     expect(text()).not.toContain('Votre mot de passe a été modifié.');
+  });
+
+  describe('définition du mot de passe d’un administrateur invité', () => {
+    const SETUP = { passwordPage: 'setup' };
+
+    it('présente la page comme le choix du mot de passe du compte administrateur', async () => {
+      await setup('setup.jwt.token', SETUP);
+      http.expectOne(VERIFY_URL).flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+
+      expect(element().querySelector('h1')?.textContent).toContain('Choisir votre mot de passe');
+      expect(text()).toContain('Choisissez le mot de passe de votre compte administrateur.');
+      expect(element().querySelector('a[href="/admin/login"]')?.textContent).toContain('Retour à la connexion');
+    });
+
+    it('enregistre le mot de passe puis propose la connexion admin', async () => {
+      await setup('setup.jwt.token', SETUP);
+      http.expectOne(VERIFY_URL).flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+
+      type('#reset-password', 'Nouveau-Secret1');
+      type('#reset-confirmation-password', 'Nouveau-Secret1');
+      submit();
+      fixture.detectChanges();
+
+      const request = http.expectOne(RESET_URL);
+      expect(request.request.body).toEqual({ token: 'setup.jwt.token', password: 'Nouveau-Secret1' });
+      request.flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+
+      expect(text()).toContain('Votre mot de passe est enregistré.');
+      expect(element().querySelector('.alert-success + a[href="/admin/login"]')?.textContent).toContain('Se connecter');
+    });
+
+    it('signale un lien expiré sans parler de réinitialisation', async () => {
+      await setup('expired.jwt.token', SETUP);
+      http.expectOne(VERIFY_URL).flush({ message: 'expiré' }, { status: 400, statusText: 'Bad Request' });
+      await settle();
+
+      expect(text()).toContain("Ce lien est valable 1 heure et ne sert qu'une fois.");
+      expect(text()).not.toContain('réinitialisation');
+      expect(element().querySelector('a[href="/mot-de-passe-oublie"]')).not.toBeNull();
+    });
   });
 });

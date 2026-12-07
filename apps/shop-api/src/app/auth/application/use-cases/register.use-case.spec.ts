@@ -1,5 +1,5 @@
 import { DomainValidationError } from '../../../shared/domain/errors/domain-validation.error';
-import { EmailAlreadyUsedError } from '../../domain/errors/email-already-used.error';
+import { EmailAlreadyUsedError } from '../../../shared/domain/errors/email-already-used.error';
 import type { VerificationEmailSender } from '../ports/verification-email-sender';
 import type { EmailVerificationToken } from '../ports/email-verification-token';
 import type { UserRepository } from '../../domain/user.repository';

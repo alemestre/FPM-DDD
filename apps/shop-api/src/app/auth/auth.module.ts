@@ -38,6 +38,13 @@ import { Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
 import { VerifyForgotPasswordTokenUseCase } from './application/use-cases/verify-forgot-password-token.use-case';
 import { ResetPasswordUseCase } from './application/use-cases/reset-password.use-case';
+import { SendPasswordSetupLinkUseCase } from './application/use-cases/send-password-setup-link.use-case';
+import { PasswordSetupEmailSender } from './application/ports/password-setup-email-sender';
+import { NestMailPasswordSetupEmailSender } from './infrastructure/nest-mail-password-setup-email.sender';
+import { PasswordSetupEmail } from './infrastructure/mail/password-setup.mail';
+import { PasswordConfiguredEmailSender } from './application/ports/password-configured-email-sender';
+import { NestMailPasswordConfiguredEmailSender } from './infrastructure/nest-mail-password-configured-email.sender';
+import { PasswordConfiguredEmail } from './infrastructure/mail/password-configured.mail';
 
 @Module({
   imports: [
@@ -70,6 +77,9 @@ import { ResetPasswordUseCase } from './application/use-cases/reset-password.use
     ForgotPasswordEmail,
     VerifyForgotPasswordTokenUseCase,
     ResetPasswordUseCase,
+    SendPasswordSetupLinkUseCase,
+    PasswordSetupEmail,
+    PasswordConfiguredEmail,
     { provide: UserRepository, useClass: PrismaUserRepository },
     { provide: APP_FILTER, useClass: AuthenticationErrorFilter },
     { provide: PasswordHasher, useClass: Argon2PasswordHasher },
@@ -79,10 +89,13 @@ import { ResetPasswordUseCase } from './application/use-cases/reset-password.use
     { provide: ForgotPasswordToken, useClass: JwtForgotPasswordToken },
     { provide: EmailVerificationToken, useClass: JwtEmailVerificationToken },
     { provide: VerificationEmailSender, useClass: NestMailVerificationEmailSender },
-    { provide: ForgotPasswordEmailSender, useClass: NestForgotPasswordEmailSender }
+    { provide: ForgotPasswordEmailSender, useClass: NestForgotPasswordEmailSender },
+    { provide: PasswordSetupEmailSender, useClass: NestMailPasswordSetupEmailSender },
+    { provide: PasswordConfiguredEmailSender, useClass: NestMailPasswordConfiguredEmailSender }
   ],
   // Lets other contexts protect their routes with the same guards (see OnlyAdmin).
   // AdminGuard is built in the consuming module, which needs GetCurrentUserUseCase.
-  exports: [JwtModule, JwtCookieAuthGuard, AdminGuard, GetCurrentUserUseCase]
+  // SendPasswordSetupLinkUseCase: for the contexts that create accounts without password (administrators).
+  exports: [JwtModule, JwtCookieAuthGuard, AdminGuard, GetCurrentUserUseCase, SendPasswordSetupLinkUseCase]
 })
 export class AuthModule {}

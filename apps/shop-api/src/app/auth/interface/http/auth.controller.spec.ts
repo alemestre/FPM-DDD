@@ -3,8 +3,10 @@ import { DomainValidationErrorFilter } from '../../../shared/interface/http/doma
 import { PasswordHasher } from '../../application/ports/password-hasher';
 import { VerificationEmailSender } from '../../application/ports/verification-email-sender';
 import { ForgotPasswordEmailSender } from '../../application/ports/forgot-password-email-sender';
+import { PasswordSetupEmailSender } from '../../application/ports/password-setup-email-sender';
+import { PasswordConfiguredEmailSender } from '../../application/ports/password-configured-email-sender';
 import type { CustomerRegistration } from '../../domain/customer-registration';
-import { EmailAlreadyUsedError } from '../../domain/errors/email-already-used.error';
+import { EmailAlreadyUsedError } from '../../../shared/domain/errors/email-already-used.error';
 import { EMAIL_VERIFICATION_PURPOSE } from '../../infrastructure/jwt-email-verification.token';
 import { RESET_PASSWORD_PURPOSE } from '../../infrastructure/jwt-forgot-password.token';
 import { ACCESS_TOKEN_TTL_SECONDS } from './auth.constants';
@@ -188,6 +190,10 @@ describe('AuthController (HTTP)', () => {
       .useClass(FakeVerificationEmailSender)
       .overrideProvider(ForgotPasswordEmailSender)
       .useClass(FakeForgotPasswordEmailSender)
+      .overrideProvider(PasswordSetupEmailSender)
+      .useValue({ send: jest.fn() })
+      .overrideProvider(PasswordConfiguredEmailSender)
+      .useValue({ send: jest.fn() })
       .compile();
 
     app = moduleRef.createNestApplication();

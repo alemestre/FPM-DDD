@@ -1,4 +1,4 @@
-import { EmailAlreadyUsedError } from '../../../domain/errors/email-already-used.error';
+import { EmailAlreadyUsedError } from '../../../../shared/domain/errors/email-already-used.error';
 import { EmailAlreadyUsedErrorFilter } from './email-already-used-error.filter';
 import type { ArgumentsHost } from '@nestjs/common';
 

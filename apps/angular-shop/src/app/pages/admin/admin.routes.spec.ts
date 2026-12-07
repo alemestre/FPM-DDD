@@ -68,6 +68,16 @@ describe("routes de l'espace admin", () => {
     expect(currentUrl()).toBe('/admin/login');
   });
 
+  it('ouvre /admin/definir-mot-de-passe sans session, avec la page de définition du mot de passe', async () => {
+    const harness = await harnessAs(null);
+    await harness.navigateByUrl('/admin/definir-mot-de-passe?token=setup.jwt.token');
+
+    expect(currentUrl()).toBe('/admin/definir-mot-de-passe?token=setup.jwt.token');
+    expect(harness.fixture.nativeElement.querySelector('app-reset-password h1')?.textContent).toContain(
+      'Choisir votre mot de passe'
+    );
+  });
+
   it('envoie un visiteur d’une page admin inconnue vers /admin/login, avec le formulaire', async () => {
     const harness = await harnessAs(null);
     await harness.navigateByUrl('/admin/inconnue');

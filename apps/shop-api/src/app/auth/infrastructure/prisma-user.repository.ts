@@ -1,5 +1,5 @@
 import { Prisma, type Role, type User as UserRow } from "../../../generated/prisma/client";
-import { EmailAlreadyUsedError } from "../domain/errors/email-already-used.error";
+import { EmailAlreadyUsedError } from "../../shared/domain/errors/email-already-used.error";
 import type { CustomerRegistration } from "../domain/customer-registration";
 import type { UserCredentials } from "../domain/user.credentials";
 import { UserRepository } from "../domain/user.repository";

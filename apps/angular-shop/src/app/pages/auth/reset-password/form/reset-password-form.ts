@@ -5,6 +5,7 @@ import { AuthService } from '../../../../services/auth.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import type { PasswordPageTexts } from '../password-page';
 
 interface IResetPassword {
   password: string;
@@ -22,6 +23,8 @@ export class ResetPasswordForm {
 
   /** Jeton du lien reçu par e-mail, déjà vérifié par la page parente. */
   readonly token = input.required<string>();
+  /** Textes de la variante (réinitialisation ou définition du mot de passe). */
+  readonly texts = input.required<PasswordPageTexts>();
 
   protected readonly model = signal<IResetPassword>({ password: '', confirmationPassword: '' });
   protected readonly showPassword = signal(false);

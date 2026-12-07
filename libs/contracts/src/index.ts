@@ -19,3 +19,4 @@ export * from './lib/user.response.dto';
 export * from './lib/customer-profile.request.dto';
 export * from './lib/administrator.request.dto';
 export * from './lib/administrator.response.dto';
+export * from './lib/administrator-list.query.dto';

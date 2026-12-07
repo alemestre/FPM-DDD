@@ -3,6 +3,7 @@ import { ApiResponseInterceptor } from './shared/interface/http/api-response.int
 import { ProducerModule } from './producer/producer.module';
 import { AuthModule } from './auth/auth.module';
 import { CustomerModule } from './customer/customer.module';
+import { AdministratorModule } from './administrator/administrator.module';
 import { OrderModule } from './order/order.module';
 import { CartModule } from './cart/cart.module';
 import { CategoryModule } from './category/category.module';
@@ -19,6 +20,7 @@ import { Module } from '@nestjs/common';
     PrismaModule,
     AuthModule,
     CustomerModule,
+    AdministratorModule,
     OrderModule,
     CartModule,
     ProductModule,

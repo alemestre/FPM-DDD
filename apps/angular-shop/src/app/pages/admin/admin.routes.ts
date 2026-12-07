@@ -9,6 +9,7 @@ import { customersRoute } from './customers/customers.routes';
 import { AuthLayout } from '../../layout/auth/auth-layout';
 import { AdminLogin } from './login/admin-login';
 import { AdminHome } from './home/admin-home';
+import { ResetPassword } from '../auth/reset-password/reset-password';
 import { Route } from '@angular/router';
 
 /** Charge une page à la demande : `() => import('./list/…').then((m) => m.MaPage)`. */
@@ -46,6 +47,7 @@ const crudRoutes = (path: string, label: string, pages?: CrudLoadComponent): Rou
 /**
  * Espace admin. Déclaré avant les routes de la boutique, pour que leur `**` ne capte pas /admin/….
  * - /admin/login : formulaire de connexion ; un admin déjà connecté va sur le tableau de bord.
+ * - /admin/definir-mot-de-passe : premier mot de passe d'un administrateur, depuis le lien de son invitation.
  * - /admin et toute autre page /admin/… : réservées à un admin connecté, sinon /admin/login.
  */
 export const appAdminRoutes: Route[] = [
@@ -57,6 +59,12 @@ export const appAdminRoutes: Route[] = [
         component: AuthLayout,
         canActivate: [adminLoginGuard],
         children: [{ path: '', component: AdminLogin }]
+      },
+      {
+        // Lien de l'e-mail d'invitation : premier mot de passe d'un administrateur (pas encore connecté).
+        path: 'definir-mot-de-passe',
+        component: AuthLayout,
+        children: [{ path: '', component: ResetPassword, data: { passwordPage: 'setup' } }]
       },
       {
         path: '',

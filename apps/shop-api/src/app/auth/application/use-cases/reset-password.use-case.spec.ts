@@ -1,7 +1,8 @@
 import { InvalidResetPasswordTokenError } from '../../domain/errors/invalid-reset-password-token.error';
 import { DomainValidationError } from '../../../shared/domain/errors/domain-validation.error';
 import type { ForgotPasswordToken } from '../ports/forgot-password-token';
-import type { UserCredentials } from '../../domain/user.credentials';
+import { NO_PASSWORD_HASH, type UserCredentials } from '../../domain/user.credentials';
+import type { PasswordConfiguredEmailSender } from '../ports/password-configured-email-sender';
 import type { UserRepository } from '../../domain/user.repository';
 import type { PasswordHasher } from '../ports/password-hasher';
 import { ResetPasswordUseCase } from './reset-password.use-case';
@@ -20,6 +21,7 @@ describe('ResetPasswordUseCase', () => {
   let repository: jest.Mocked<UserRepository>;
   let passwordHasher: jest.Mocked<PasswordHasher>;
   let resetToken: jest.Mocked<ForgotPasswordToken>;
+  let passwordConfiguredEmail: jest.Mocked<PasswordConfiguredEmailSender>;
   let useCase: ResetPasswordUseCase;
 
   beforeEach(() => {
@@ -33,7 +35,8 @@ describe('ResetPasswordUseCase', () => {
     };
     passwordHasher = { hash: jest.fn().mockResolvedValue('$argon2id$nouveau'), verify: jest.fn().mockResolvedValue(false) };
     resetToken = { issue: jest.fn(), verify: jest.fn().mockResolvedValue(credentialsOf()) };
-    useCase = new ResetPasswordUseCase(repository, passwordHasher, resetToken);
+    passwordConfiguredEmail = { send: jest.fn() };
+    useCase = new ResetPasswordUseCase(repository, passwordHasher, resetToken, passwordConfiguredEmail);
   });
 
   it('enregistre le hash du nouveau mot de passe pour le compte désigné par le lien', async () => {
@@ -86,5 +89,49 @@ describe('ResetPasswordUseCase', () => {
     );
     expect(passwordHasher.verify).toHaveBeenCalledWith(NEW_PASSWORD, PASSWORD_HASH);
     expect(repository.savePasswordHash).not.toHaveBeenCalled();
+  });
+
+  describe('premier mot de passe d’un administrateur invité', () => {
+    const admin = (passwordHash: string): UserCredentials => ({
+      user: User.reconstitute(USER_ID, 'alex.martin@example.fr', 'Alex', 'Martin', 'ADMIN', true, true),
+      passwordHash,
+    });
+
+    it('enregistre le mot de passe, puis envoie l’e-mail de confirmation', async () => {
+      const credentials = admin(NO_PASSWORD_HASH);
+      resetToken.verify.mockResolvedValue(credentials);
+
+      await useCase.execute({ token: 'setup.jwt', password: NEW_PASSWORD });
+
+      expect(passwordConfiguredEmail.send).toHaveBeenCalledWith(credentials.user);
+      expect(repository.savePasswordHash.mock.invocationCallOrder[0]).toBeLessThan(
+        passwordConfiguredEmail.send.mock.invocationCallOrder[0],
+      );
+    });
+
+    it("n'envoie rien quand un administrateur réinitialise un mot de passe existant", async () => {
+      resetToken.verify.mockResolvedValue(admin(PASSWORD_HASH));
+
+      await useCase.execute({ token: 'reset.jwt', password: NEW_PASSWORD });
+
+      expect(passwordConfiguredEmail.send).not.toHaveBeenCalled();
+    });
+
+    it("n'envoie rien pour un client", async () => {
+      resetToken.verify.mockResolvedValue({ ...credentialsOf(), passwordHash: NO_PASSWORD_HASH });
+
+      await useCase.execute({ token: 'reset.jwt', password: NEW_PASSWORD });
+
+      expect(passwordConfiguredEmail.send).not.toHaveBeenCalled();
+    });
+
+    it("n'envoie rien si le lien est refusé", async () => {
+      resetToken.verify.mockRejectedValue(new InvalidResetPasswordTokenError());
+
+      await expect(useCase.execute({ token: 'setup.jwt', password: NEW_PASSWORD })).rejects.toBeInstanceOf(
+        InvalidResetPasswordTokenError,
+      );
+      expect(passwordConfiguredEmail.send).not.toHaveBeenCalled();
+    });
   });
 });

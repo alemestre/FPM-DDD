@@ -1,6 +1,6 @@
 import { PhoneNumber } from '../../shared/domain/value-objects/phone-number.value-object';
 import { PostalAddress } from '../../shared/domain/value-objects/postal-address.value-object';
-import { EmailAlreadyUsedError } from '../domain/errors/email-already-used.error';
+import { EmailAlreadyUsedError } from '../../shared/domain/errors/email-already-used.error';
 import type { PrismaService } from '../../../prisma/prisma.service';
 import { Prisma } from '../../../generated/prisma/client';
 import { User } from '../domain/user.entity';
