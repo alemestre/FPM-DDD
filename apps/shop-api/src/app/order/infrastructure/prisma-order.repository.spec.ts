@@ -167,6 +167,29 @@ describe('PrismaOrderRepository', () => {
         });
     });
 
+    describe('findAll', () => {
+        it('liste toutes les commandes, invités compris, de la plus récente à la plus ancienne', async () => {
+            prisma.order.findMany.mockResolvedValue([]);
+
+            await repository.findAll();
+
+            const [query] = prisma.order.findMany.mock.calls[0];
+            expect(query.where).toEqual({});
+            expect(query.orderBy).toEqual({ createdAt: 'desc' });
+            expect(query.select).toMatchObject({ number: true, customerId: true, orderItems: expect.any(Object) });
+        });
+
+        it('garde seulement les statuts demandés', async () => {
+            prisma.order.findMany.mockResolvedValue([]);
+
+            await repository.findAll(['PENDING', 'PREPARING']);
+
+            expect(prisma.order.findMany.mock.calls[0][0].where).toEqual({
+                status: { in: ['PENDING', 'PREPARING'] },
+            });
+        });
+    });
+
     describe('findByCustomerId', () => {
         const row = {
             id: '12345678-1234-4123-8123-123456789abc',

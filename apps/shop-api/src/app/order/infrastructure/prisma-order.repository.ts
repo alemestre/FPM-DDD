@@ -142,6 +142,16 @@ export class PrismaOrderRepository extends OrderRepository {
         return rows.map((row) => this.toDomain(row));
     }
 
+    async findAll(statuses?: readonly OrderStatus[]): Promise<Order[]> {
+        const rows = await this.prisma.order.findMany({
+            where: statuses ? { status: { in: [...statuses] } } : {},
+            orderBy: { createdAt: 'desc' },
+            select: ORDER_SELECT,
+        });
+
+        return rows.map((row) => this.toDomain(row));
+    }
+
     async findById(id: string): Promise<Order | null> {
         const row = await this.prisma.order.findUnique({ where: { id }, select: ORDER_SELECT });
 

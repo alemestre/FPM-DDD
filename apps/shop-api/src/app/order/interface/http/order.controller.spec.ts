@@ -73,6 +73,10 @@ class InMemoryOrderRepository extends OrderRepository {
             .reverse();
     }
 
+    async findAll(statuses?: readonly OrderStatus[]): Promise<Order[]> {
+        return this.orders.filter((order) => !statuses || statuses.includes(order.status)).reverse();
+    }
+
     async findById(id: string): Promise<Order | null> {
         return this.orders.find((order) => order.id === id) ?? null;
     }
