@@ -12,6 +12,7 @@ const CATEGORY_ID = 'b3bb189e-8bf9-4888-9912-ace4e6543002';
 const PRODUCER_ID = 'c4f2a8d1-3b6e-4f7a-9d2c-1e5b8a7f6c30';
 const PRODUCT_ID = 'e3bb189e-8bf9-4888-9912-ace4e6543002';
 const CUSTOMER_ID = '3f0c9a52-8a6e-4c1b-9d57-2b1e7f4a6c10';
+const ADMINISTRATOR_ID = '9b2d7c1e-4f3a-4e8b-a6d5-1c0f2e3d4b5a';
 const ADMIN: User = { id: 'a-1', email: 'admin@example.fr', firstName: 'Alice', lastName: 'Martin', role: 'ADMIN' };
 
 describe("routes de l'espace admin", () => {
@@ -79,8 +80,7 @@ describe("routes de l'espace admin", () => {
     '/admin/commandes',
     '/admin/commandes/nouveau',
     '/admin/commandes/12',
-    '/admin/commandes/12/modifier',
-    '/admin/administrateurs'
+    '/admin/commandes/12/modifier'
   ])(
     'ouvre %s pour un admin',
     async (url) => {
@@ -149,6 +149,19 @@ describe("routes de l'espace admin", () => {
     ['/admin/clients', 'app-admin-customer-list'],
     [`/admin/clients/${CUSTOMER_ID}`, 'app-admin-customer-detail']
   ])('ouvre %s sur la page clients', async (url, selector) => {
+    const harness = await harnessAs(ADMIN);
+    await harness.navigateByUrl(url);
+
+    expect(currentUrl()).toBe(url);
+    expect(harness.fixture.nativeElement.querySelector(selector)).not.toBeNull();
+  });
+
+  it.each([
+    ['/admin/administrateurs', 'app-administrator-list'],
+    ['/admin/administrateurs/nouveau', 'app-administrator-form'],
+    [`/admin/administrateurs/${ADMINISTRATOR_ID}`, 'app-administrator-detail'],
+    [`/admin/administrateurs/${ADMINISTRATOR_ID}/modifier`, 'app-administrator-form']
+  ])('ouvre %s sur la page administrateurs', async (url, selector) => {
     const harness = await harnessAs(ADMIN);
     await harness.navigateByUrl(url);
 

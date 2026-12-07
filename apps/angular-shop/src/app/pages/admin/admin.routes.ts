@@ -1,3 +1,4 @@
+import { administratorsComponent } from './administrators/administrators.component';
 import { categoriesComponent } from './categories/categories.component';
 import { adminGuard, adminLoginGuard } from '../../guards/admin.guard';
 import { producersComponent } from './producers/producers.component';
@@ -68,7 +69,7 @@ export const appAdminRoutes: Route[] = [
           crudRoutes('producteurs', 'Producteurs', producersComponent),
           crudRoutes('commandes', 'Commandes'),
           { ...customersRoute },
-          crudRoutes('administrateurs', 'Administrateurs'),
+          crudRoutes('administrateurs', 'Administrateurs', administratorsComponent),
           // Page admin inconnue : tableau de bord (le garde a déjà renvoyé les non-admins vers /admin/login).
           { path: '**', redirectTo: '' }
         ]

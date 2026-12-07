@@ -4,6 +4,7 @@ export const CONSTANTS = {
     PRODUCTS: 'products',
     PRODUCERS: 'producers',
     CUSTOMERS: 'customers',
+    ADMINISTRATORS: 'administrators',
     LOGIN: 'login',
     ADMIN_LOGIN: 'admin/login',
     REGISTER: 'register',
