@@ -5,7 +5,7 @@ import { TableColumns, TableHeaders } from '../../../../components/table/types';
 import { TableComponent } from '../../../../components/table/table.component';
 import { TableFiltersDesc } from '../../../../components/table/types.filter';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ADMINISTRATOR_SPECS } from '../constants';
+import { ADMINISTRATOR_SPECS, administratorStatus } from '../constants';
 import { RouterLink } from '@angular/router';
 
 /** /admin/administrateurs : liste des administrateurs, filtrable sur le statut, avec fiche, modification et suppression. */
@@ -33,6 +33,7 @@ export class AdministratorList extends EntitiesList<Administrator, Administrator
     }
 
     protected _xColumns(administrator: Administrator): TableColumns {
+        const status = administratorStatus(administrator);
         return [
             { type: 'string', value: administrator.firstName, classList: ['fw-medium'] },
             { type: 'string', value: administrator.lastName, classList: ['fw-medium'] },
@@ -44,8 +45,8 @@ export class AdministratorList extends EntitiesList<Administrator, Administrator
             },
             {
                 type: 'badge',
-                value: administrator.isActive ? 'Actif' : 'Inactif',
-                badgeClass: administrator.isActive ? 'text-bg-success' : 'text-bg-secondary',
+                value: status.label,
+                badgeClass: status.badgeClass,
             },
         ];
     }

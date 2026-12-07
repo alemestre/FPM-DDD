@@ -9,7 +9,7 @@ import { Injectable } from "@nestjs/common";
 
 /** Names, email and activation live on the user row; the admin row marks the account as an administrator. */
 const ADMINISTRATOR_INCLUDE = {
-  user: { select: { email: true, firstName: true, lastName: true, isActive: true } }
+  user: { select: { email: true, firstName: true, lastName: true, isActive: true, emailVerified: true } }
 } as const satisfies Prisma.AdminInclude;
 
 type AdministratorRow = Prisma.AdminGetPayload<{ include: typeof ADMINISTRATOR_INCLUDE }>;
@@ -35,8 +35,8 @@ export class PrismaAdministratorRepository implements AdministratorRepository {
   }
 
   /**
-   * The nested create writes the user and its admin profile in one transaction. The email needs no
-   * verification: an admin typed it, and the password can only be chosen from the email sent to it.
+   * The nested create writes the user and its admin profile in one transaction. Without password and with
+   * its email unverified, the account cannot log in until the administrator follows the invitation link.
    */
   async create(administrator: Administrator): Promise<void> {
     await this.translateEmailConflict(() =>
@@ -49,7 +49,7 @@ export class PrismaAdministratorRepository implements AdministratorRepository {
           lastName: administrator.lastName,
           role: "ADMIN",
           isActive: administrator.isActive,
-          emailVerified: true,
+          emailVerified: false,
           adminProfile: { create: {} }
         }
       })

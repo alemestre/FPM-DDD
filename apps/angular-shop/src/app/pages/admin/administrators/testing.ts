@@ -15,7 +15,8 @@ export const ALEX_MARTIN: AdministratorResponseDto = {
   firstName: 'Alex',
   lastName: 'Martin',
   role: 'ADMIN',
-  isActive: true
+  isActive: true,
+  emailVerified: true
 };
 export const SAM_LE_BRIS: AdministratorResponseDto = {
   ...ALEX_MARTIN,
@@ -24,6 +25,15 @@ export const SAM_LE_BRIS: AdministratorResponseDto = {
   firstName: 'Sam',
   lastName: 'Le Bris',
   isActive: false
+};
+/** Invité par un autre admin, n'a pas encore choisi son mot de passe. */
+export const LOU_KERJEAN: AdministratorResponseDto = {
+  ...ALEX_MARTIN,
+  id: '7a1e2b3c-4d5e-4f60-8a9b-0c1d2e3f4a5b',
+  email: 'lou.kerjean@example.fr',
+  firstName: 'Lou',
+  lastName: 'Kerjean',
+  emailVerified: false
 };
 
 // Fichier compilé avec l'app (il n'est pas en .spec.ts) : pas de `vi` ici, les specs passent leurs mocks.

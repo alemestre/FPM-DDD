@@ -10,6 +10,11 @@ export interface AdministratorProps {
   readonly isActive: boolean;
 }
 
+/** Stored state: the props, plus whether the administrator accepted their invitation. */
+export interface AdministratorState extends AdministratorProps {
+  readonly emailVerified: boolean;
+}
+
 /**
  * Account of a shop administrator, managed by the other admins.
  * Its password and session belong to the auth context: a new administrator chooses
@@ -21,7 +26,8 @@ export class Administrator {
     private _email: Email,
     private _firstName: string,
     private _lastName: string,
-    private _isActive: boolean
+    private _isActive: boolean,
+    private readonly _emailVerified: boolean
   ) {}
 
   static create({ email, firstName, lastName, isActive }: AdministratorProps): Administrator {
@@ -30,12 +36,16 @@ export class Administrator {
       Email.create(email),
       Administrator.personName(firstName, "prénom"),
       Administrator.personName(lastName, "nom"),
-      isActive
+      isActive,
+      false
     );
   }
 
-  static reconstitute(id: string, { email, firstName, lastName, isActive }: AdministratorProps): Administrator {
-    return new Administrator(id, Email.create(email), firstName, lastName, isActive);
+  static reconstitute(
+    id: string,
+    { email, firstName, lastName, isActive, emailVerified }: AdministratorState
+  ): Administrator {
+    return new Administrator(id, Email.create(email), firstName, lastName, isActive, emailVerified);
   }
 
   private static personName(raw: string, label: string): string {
@@ -94,5 +104,13 @@ export class Administrator {
   /** A deactivated administrator keeps their account but can no longer log in. */
   get isActive(): boolean {
     return this._isActive;
+  }
+
+  /**
+   * False while the invitation is pending: the email becomes verified when the administrator chooses
+   * their password with the emailed link (auth context). Until then the account cannot log in.
+   */
+  get emailVerified(): boolean {
+    return this._emailVerified;
   }
 }

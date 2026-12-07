@@ -10,6 +10,7 @@ export function toAdministratorResponse(administrator: Administrator): Administr
     firstName: administrator.firstName,
     lastName: administrator.lastName,
     role: UserRole.ADMIN,
-    isActive: administrator.isActive
+    isActive: administrator.isActive,
+    emailVerified: administrator.emailVerified
   };
 }

@@ -93,8 +93,21 @@ describe('ResetPasswordUseCase', () => {
 
   describe('premier mot de passe d’un administrateur invité', () => {
     const admin = (passwordHash: string): UserCredentials => ({
-      user: User.reconstitute(USER_ID, 'alex.martin@example.fr', 'Alex', 'Martin', 'ADMIN', true, true),
+      user: User.reconstitute(USER_ID, 'alex.martin@example.fr', 'Alex', 'Martin', 'ADMIN', true, passwordHash !== NO_PASSWORD_HASH),
       passwordHash,
+    });
+
+    it('vérifie l’e-mail avant d’enregistrer le mot de passe : le lien reçu prouve l’adresse', async () => {
+      const credentials = admin(NO_PASSWORD_HASH);
+      resetToken.verify.mockResolvedValue(credentials);
+
+      await useCase.execute({ token: 'setup.jwt', password: NEW_PASSWORD });
+
+      expect(repository.save).toHaveBeenCalledWith(credentials.user);
+      expect(credentials.user.emailVerified).toBe(true);
+      expect(repository.save.mock.invocationCallOrder[0]).toBeLessThan(
+        repository.savePasswordHash.mock.invocationCallOrder[0],
+      );
     });
 
     it('enregistre le mot de passe, puis envoie l’e-mail de confirmation', async () => {
@@ -114,6 +127,7 @@ describe('ResetPasswordUseCase', () => {
 
       await useCase.execute({ token: 'reset.jwt', password: NEW_PASSWORD });
 
+      expect(repository.save).not.toHaveBeenCalled();
       expect(passwordConfiguredEmail.send).not.toHaveBeenCalled();
     });
 

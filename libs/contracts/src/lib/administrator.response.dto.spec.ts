@@ -8,10 +8,15 @@ describe('AdministratorResponseSchema', () => {
         lastName: 'Martin',
         role: 'ADMIN',
         isActive: true,
+        emailVerified: true,
     };
 
     it('accepts a valid payload', () => {
         expect(AdministratorResponseSchema.safeParse(validAdministrator).success).toBe(true);
+    });
+
+    it('requires emailVerified', () => {
+        expect(AdministratorResponseSchema.safeParse({ ...validAdministrator, emailVerified: undefined }).success).toBe(false);
     });
 
     it('rejects a customer', () => {

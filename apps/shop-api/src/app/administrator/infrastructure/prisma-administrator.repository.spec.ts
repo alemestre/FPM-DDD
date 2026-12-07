@@ -8,18 +8,19 @@ import { Prisma } from "../../../generated/prisma/client";
 jest.mock("../../../prisma/prisma.service", () => ({ PrismaService: class {} }));
 
 const ALEX_ID = "9b2d7c1e-4f3a-4e8b-a6d5-1c0f2e3d4b5a";
-const INCLUDE = { user: { select: { email: true, firstName: true, lastName: true, isActive: true } } };
+const INCLUDE = { user: { select: { email: true, firstName: true, lastName: true, isActive: true, emailVerified: true } } };
 
 const adminRow = () => ({
   id: ALEX_ID,
-  user: { email: "alex.martin@example.fr", firstName: "Alex", lastName: "Martin", isActive: true }
+  user: { email: "alex.martin@example.fr", firstName: "Alex", lastName: "Martin", isActive: true, emailVerified: true }
 });
 const alex = () =>
   Administrator.reconstitute(ALEX_ID, {
     email: "alex.martin@example.fr",
     firstName: "Alex",
     lastName: "Martin",
-    isActive: true
+    isActive: true,
+    emailVerified: true
   });
 const uniqueViolation = () =>
   new Prisma.PrismaClientKnownRequestError("Unique violation", { code: "P2002", clientVersion: "test" });
@@ -49,6 +50,7 @@ describe("PrismaAdministratorRepository", () => {
       expect(administrator?.email).toBe("alex.martin@example.fr");
       expect(administrator?.firstName).toBe("Alex");
       expect(administrator?.isActive).toBe(true);
+      expect(administrator?.emailVerified).toBe(true);
     });
 
     it("renvoie null sans ligne admin (compte inconnu ou client)", async () => {
@@ -84,7 +86,7 @@ describe("PrismaAdministratorRepository", () => {
   });
 
   describe("create", () => {
-    it("crée le compte administrateur, sans mot de passe, avec son e-mail vérifié et sa ligne admin", async () => {
+    it("crée le compte administrateur sans mot de passe, avec son e-mail non vérifié et sa ligne admin", async () => {
       await repository.create(alex());
 
       expect(prisma.user.create).toHaveBeenCalledWith({
@@ -96,7 +98,7 @@ describe("PrismaAdministratorRepository", () => {
           lastName: "Martin",
           role: "ADMIN",
           isActive: true,
-          emailVerified: true,
+          emailVerified: false,
           adminProfile: { create: {} }
         }
       });

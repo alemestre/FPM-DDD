@@ -37,7 +37,8 @@ const ALEX = {
   firstName: "Alex",
   lastName: "Martin",
   role: "ADMIN",
-  isActive: true
+  isActive: true,
+  emailVerified: true
 };
 const SAM = {
   id: SAM_ID,
@@ -45,7 +46,8 @@ const SAM = {
   firstName: "Sam",
   lastName: "Le Bris",
   role: "ADMIN",
-  isActive: false
+  isActive: false,
+  emailVerified: true
 };
 const NEW_ADMIN = { firstName: "Lou", lastName: "Kerjean", email: "lou.kerjean@example.fr", isActive: true };
 
@@ -170,11 +172,16 @@ describe("AdminAdministratorController (HTTP)", () => {
   });
 
   describe("POST /admin/administrators", () => {
-    it("crée l'administrateur, l'invite à choisir son mot de passe, et renvoie 201", async () => {
+    it("crée l'administrateur avec son invitation en attente, l'invite à choisir son mot de passe, et renvoie 201", async () => {
       const { status, body } = await request("POST", "", NEW_ADMIN);
 
       expect(status).toBe(201);
-      expect(body).toEqual({ ...NEW_ADMIN, id: expect.stringMatching(/^[0-9a-f-]{36}$/), role: "ADMIN" });
+      expect(body).toEqual({
+        ...NEW_ADMIN,
+        id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+        role: "ADMIN",
+        emailVerified: false
+      });
       expect(repository.administrators.get(body.id)?.email).toBe("lou.kerjean@example.fr");
       expect(invitation.invite).toHaveBeenCalledWith(expect.objectContaining({ id: body.id }));
     });

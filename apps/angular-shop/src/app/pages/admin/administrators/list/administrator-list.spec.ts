@@ -1,7 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ADMIN_ADMINISTRATORS_URL, ALEX_MARTIN, SAM_LE_BRIS, administratorPageProviders, settle } from '../testing';
+import { ADMIN_ADMINISTRATORS_URL, ALEX_MARTIN, LOU_KERJEAN, SAM_LE_BRIS, administratorPageProviders, settle } from '../testing';
 import type { ConfirmDialogService } from '../../../../shared/confirm-dialog/confirm-dialog';
 import { AdministratorList } from './administrator-list';
 
@@ -49,10 +49,11 @@ describe('AdministratorList', () => {
   });
 
   it('affiche le prénom, le nom, l’e-mail et le statut de chaque administrateur', async () => {
-    await load([ALEX_MARTIN, SAM_LE_BRIS]);
+    await load([ALEX_MARTIN, LOU_KERJEAN, SAM_LE_BRIS]);
 
     expect(cells()).toEqual([
       ['Alex', 'Martin', 'alex.martin@example.fr', 'Actif'],
+      ['Lou', 'Kerjean', 'lou.kerjean@example.fr', 'Invitation en attente'],
       ['Sam', 'Le Bris', 'sam.lebris@example.fr', 'Inactif']
     ]);
   });

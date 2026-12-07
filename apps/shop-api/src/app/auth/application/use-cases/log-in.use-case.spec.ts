@@ -5,6 +5,7 @@ import type { UserRepository } from '../../domain/user.repository';
 import type { PasswordHasher } from '../ports/password-hasher';
 import { LogInUseCase } from './log-in.use-case';
 import { User } from '../../domain/user.entity';
+import { NO_PASSWORD_HASH } from '../../domain/user.credentials';
 
 const USER_ID = 'b1c2d3e4-5f60-4a7b-8c9d-0e1f2a3b4c5d';
 const PASSWORD_HASH = '$argon2id$hash';
@@ -153,5 +154,16 @@ describe('LogInUseCase', () => {
       );
       expect(accessTokenIssuer.issue).not.toHaveBeenCalled();
     });
+  });
+
+  it("refuse un compte sans mot de passe (administrateur invité), même si le hasher l'accepterait", async () => {
+    repository.findCredentialsByEmail.mockResolvedValue({ ...credentialsOf(), passwordHash: NO_PASSWORD_HASH });
+    passwordHasher.verify.mockResolvedValue(true);
+
+    await expect(useCase.execute({ email: 'marie.durand@example.fr', password: 'x' })).rejects.toThrow(
+      new AuthenticationError(INVALID_CREDENTIALS),
+    );
+    expect(passwordHasher.verify).toHaveBeenCalledWith('x', NO_PASSWORD_HASH);
+    expect(accessTokenIssuer.issue).not.toHaveBeenCalled();
   });
 });

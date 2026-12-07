@@ -10,7 +10,8 @@ const alex = () =>
     email: "alex.martin@example.fr",
     firstName: "Alex",
     lastName: "Martin",
-    isActive: true
+    isActive: true,
+    emailVerified: true
   });
 
 describe("Administrator", () => {
@@ -28,6 +29,7 @@ describe("Administrator", () => {
       expect(administrator.firstName).toBe("Alex");
       expect(administrator.lastName).toBe("Martin");
       expect(administrator.isActive).toBe(true);
+      expect(administrator.emailVerified).toBe(false);
     });
 
     it.each([

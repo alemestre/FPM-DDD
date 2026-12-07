@@ -26,7 +26,8 @@ describe("AuthAdministratorInvitation", () => {
         email: "alex.martin@example.fr",
         firstName: "Alex",
         lastName: "Martin",
-        isActive: true
+        isActive: true,
+        emailVerified: true
       })
     );
 

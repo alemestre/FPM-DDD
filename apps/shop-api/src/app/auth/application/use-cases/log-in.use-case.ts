@@ -4,6 +4,7 @@ import { EmailNotVerifiedError } from "../../domain/errors/email-not-verified.er
 import { AccessTokenIssuer } from "../ports/access-token-issuer";
 import { UserRepository } from "../../domain/user.repository";
 import { PasswordHasher } from "../ports/password-hasher";
+import { hasNoPassword } from "../../domain/user.credentials";
 import type { LoginOutput } from "../login.output";
 import type { UserRole } from "../../domain/user.entity";
 import type { LoginInput } from "../login.input";
@@ -16,7 +17,10 @@ const INVALID_CREDENTIALS = "Email ou mot de passe incorrect";
  *
  * Every failure (unknown email, wrong password, deactivated account, or an
  * account without the required role) raises the same error after the same
- * amount of work, so the response does not reveal which accounts exist. Only someone who knows the password learns that the
+ * amount of work, so the response does not reveal which accounts exist.
+ * An account without password yet (invited administrator) is refused whatever the password sent:
+ * this rule does not rely on the hasher rejecting an empty hash.
+ * Only someone who knows the password learns that the
  * email still has to be verified.
  */
 export class LogInUseCase {
@@ -37,6 +41,7 @@ export class LogInUseCase {
 
     if (
       !credentials ||
+      hasNoPassword(credentials) ||
       !passwordMatches ||
       !credentials.user.isActive ||
       (requiredRole !== undefined && credentials.user.role !== requiredRole)

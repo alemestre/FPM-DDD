@@ -10,7 +10,8 @@ export const alex = () =>
     email: "alex.martin@example.fr",
     firstName: "Alex",
     lastName: "Martin",
-    isActive: true
+    isActive: true,
+    emailVerified: true
   });
 
 export const sam = () =>
@@ -18,7 +19,8 @@ export const sam = () =>
     email: "sam.lebris@example.fr",
     firstName: "Sam",
     lastName: "Le Bris",
-    isActive: false
+    isActive: false,
+    emailVerified: true
   });
 
 export class InMemoryAdministratorRepository extends AdministratorRepository {

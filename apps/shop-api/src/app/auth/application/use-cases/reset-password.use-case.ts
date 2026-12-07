@@ -15,8 +15,9 @@ import { Inject } from "@nestjs/common";
  * Saving the new hash makes the link (and every earlier one) invalid, so a link works only once.
  * Tokens already issued stay valid until they expire (no revocation list yet).
  *
- * The same link sets the first password of an invited administrator (account without password yet):
- * that administrator then receives an email confirming it, with a link to the admin login page.
+ * The same link sets the first password of an invited administrator (account without password yet).
+ * Opening the emailed link proves the address: the email becomes verified, which lets the account log in.
+ * The administrator then receives an email confirming it, with a link to the admin login page.
  */
 export class ResetPasswordUseCase {
   constructor(
@@ -45,9 +46,18 @@ export class ResetPasswordUseCase {
       throw new DomainValidationError("Le nouveau mot de passe doit être différent de l'actuel");
     }
 
-    await this.repository.savePasswordHash(user.id, await this.passwordHasher.hash(newPassword.value));
+    const isAdminInvitation = user.role === UserRole.ADMIN && hasNoPassword(credentials);
+    const newHash = await this.passwordHasher.hash(newPassword.value);
 
-    if (user.role === UserRole.ADMIN && hasNoPassword(credentials)) {
+    // Email first: if saving the hash then fails, the account still cannot log in (no password)
+    // and the link stays valid, so the administrator can retry.
+    if (isAdminInvitation) {
+      user.verifyEmail();
+      await this.repository.save(user);
+    }
+    await this.repository.savePasswordHash(user.id, newHash);
+
+    if (isAdminInvitation) {
       await this.passwordConfiguredEmail.send(user);
     }
   }

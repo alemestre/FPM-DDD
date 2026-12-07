@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { ADMIN_ADMINISTRATORS_URL, ALEX_MARTIN, SAM_LE_BRIS, administratorPageProviders, settle } from '../testing';
+import { ADMIN_ADMINISTRATORS_URL, ALEX_MARTIN, LOU_KERJEAN, SAM_LE_BRIS, administratorPageProviders, settle } from '../testing';
 import type { ConfirmDialogService } from '../../../../shared/confirm-dialog/confirm-dialog';
 import type { AdministratorResponseDto } from '@fpm/contracts';
 import { AdministratorDetail } from './administrator-detail';
@@ -71,6 +71,12 @@ describe('AdministratorDetail', () => {
   it('affiche « Inactif » pour un administrateur désactivé', async () => {
     const element = await open({ status: 200, administrator: SAM_LE_BRIS });
     expect(details(element)['Statut']).toBe('Inactif');
+  });
+
+  it('affiche « Invitation en attente » tant que l’administrateur n’a pas choisi son mot de passe', async () => {
+    const element = await open({ status: 200, administrator: LOU_KERJEAN });
+    expect(details(element)['Statut']).toBe('Invitation en attente');
+    expect(element.querySelector('.badge')?.classList).toContain('text-bg-warning');
   });
 
   it('donne le lien vers la modification', async () => {
