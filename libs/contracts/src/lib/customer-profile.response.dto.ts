@@ -1,4 +1,4 @@
-import { GenericEntitySchema } from './generic-entity.dto';
+import { UserResponseSchema } from './user.response.dto';
 import { z } from 'zod';
 
 export const CustomerAddressResponseSchema = z.object({
@@ -8,10 +8,7 @@ export const CustomerAddressResponseSchema = z.object({
     city: z.string(),
 });
 
-export const CustomerProfileResponseSchema = GenericEntitySchema.extend({
-    email: z.string(),
-    firstName: z.string(),
-    lastName: z.string(),
+export const CustomerProfileResponseSchema = UserResponseSchema.extend({
     phone: z.string(),
     address: CustomerAddressResponseSchema,
 });

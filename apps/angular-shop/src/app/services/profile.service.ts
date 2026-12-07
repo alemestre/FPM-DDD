@@ -1,4 +1,8 @@
-import type { ApiResponseDto, CustomerProfileResponseDto as Profile } from '@fpm/contracts';
+import type {
+  ApiResponseDto,
+  CustomerProfileRequestDto,
+  CustomerProfileResponseDto as Profile,
+} from '@fpm/contracts';
 import { environment } from '../../environments/environment';
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -6,7 +10,7 @@ import { CONSTANTS } from '../shared/constant';
 import { map, Observable, tap } from 'rxjs';
 
 /** Champs modifiables du profil : l'API refuse `id` et `email` (400). L'adresse se remplace, elle ne se supprime pas. */
-export type UpdateProfilePayload = Partial<Pick<Profile, 'firstName' | 'lastName' | 'phone' | 'address'>>;
+export type UpdateProfilePayload = Partial<CustomerProfileRequestDto>;
 
 export type UpdatePasswordPayload = {
   readonly currentPassword: string

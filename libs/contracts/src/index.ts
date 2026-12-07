@@ -16,3 +16,6 @@ export * from './lib/producer.request.dto';
 export * from './lib/producer.response.dto';
 export * from './lib/user.request.dto';
 export * from './lib/user.response.dto';
+export * from './lib/customer-profile.request.dto';
+export * from './lib/administrator.request.dto';
+export * from './lib/administrator.response.dto';
