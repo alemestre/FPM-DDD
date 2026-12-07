@@ -11,41 +11,41 @@ import { CommonModule } from '@angular/common';
 })
 export class TableFiltersComponent implements OnInit {
     // ====================================================================================================== inputs //
-    public readonly options$$ = input.required<TableFiltersOptions>();
+    public readonly options = input.required<TableFiltersOptions>();
 
     // ===================================================================================================== outputs //
     protected readonly applyFilters = output<Filters>();
 
     // ================================================================================================== attributes //
-    private readonly _activeMapFilters$$ = signal(new Map<string, Filter>());
+    private readonly _activeMapFilters = signal(new Map<string, Filter>());
 
     ngOnInit() {
         const mapFilters = new Map<string, Filter>();
-        for (const filter of this.options$$().filtersActive)
+        for (const filter of this.options().filtersActive)
           mapFilters.set(filter.name, filter);
-        this._activeMapFilters$$.set(mapFilters);
+        this._activeMapFilters.set(mapFilters);
     }
 
     protected _getFilter(name: string) {
-        return this._activeMapFilters$$().get(name) ?? null;
+        return this._activeMapFilters().get(name) ?? null;
     }
 
     private _addFilter(filter: Filter) {
-        this._activeMapFilters$$.update((mapFilters) => {
+        this._activeMapFilters.update((mapFilters) => {
             mapFilters.set(filter.name, filter);
             return new Map<string, Filter>(mapFilters);
         });
     }
 
     private _removeFilter(name: string) {
-        this._activeMapFilters$$.update((mapFilters) => {
+        this._activeMapFilters.update((mapFilters) => {
             mapFilters.delete(name);
             return new Map<string, Filter>(mapFilters);
         });
     }
 
     private _removeAllFilters() {
-        this._activeMapFilters$$.update(() => new Map<string, Filter>());
+        this._activeMapFilters.update(() => new Map<string, Filter>());
     }
 
     isSetToDefault(name: string) {
@@ -73,7 +73,7 @@ export class TableFiltersComponent implements OnInit {
     }
 
     onApplyFilters() {
-        const filters = [...this._activeMapFilters$$().values()];
+        const filters = [...this._activeMapFilters().values()];
         this.applyFilters.emit(filters);
     }
 

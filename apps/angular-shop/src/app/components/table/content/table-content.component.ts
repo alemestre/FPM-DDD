@@ -23,20 +23,20 @@ export class TableContentComponent {
     private readonly confirmDialogService = inject(ConfirmDialogService);
 
     // ====================================================================================================== inputs //
-    public readonly table$$ = input.required<TableDescOptions>();
-    public readonly currentPerPage$$ = input.required<number>();
-    public readonly currentPage$$ = input.required<number>();
+    public readonly table = input.required<TableDescOptions>();
+    public readonly currentPerPage = input.required<number>();
+    public readonly currentPage = input.required<number>();
 
     // ================================================================================================== attributes //
-    protected readonly rows$$ = computed<TableRows>(() => this.table$$().body.rows);
+    protected readonly rows = computed<TableRows>(() => this.table().body.rows);
 
     // ===================================================================================================== outputs //
     public readonly sortChange = output<TableSort>();
 
     // ======================================================================================================== sort //
     /** Titres ramenés à une forme unique : `sortKey` vaut `null` pour une colonne non triable. */
-    protected readonly headers$$ = computed(() =>
-        (this.table$$().headers ?? []).map((header) => ({
+    protected readonly headers = computed(() =>
+        (this.table().headers ?? []).map((header) => ({
             classList: header.classList ?? [],
             titles: header.titles.map((title) => ({ label: title.label, sortKey: title.sortable ? title.column : null }),
             ),
@@ -44,7 +44,7 @@ export class TableContentComponent {
     );
 
     protected sortDirection(key: string): SortDirection | null {
-        const sort = this.table$$().currentSort;
+        const sort = this.table().currentSort;
         return sort?.column === key ? sort.direction : null;
     }
 

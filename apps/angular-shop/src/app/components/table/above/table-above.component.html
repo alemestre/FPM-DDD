@@ -14,10 +14,10 @@
                 </button>
             </div>
             <div>
-                @let filtersOptions = filtersOptions$$();
-                @if (filtersOptions !== undefined) {
+                @let filters = filtersOptions();
+                @if (filters !== undefined) {
                     <app-table-filters
-                        [options$$]="filtersOptions"
+                        [options]="filters"
                         (applyFilters)="onApplyFilters($event)"
                     />
                 }
@@ -25,7 +25,7 @@
         </div>
     </div>
     <div class="col-6">
-        {{ totalCountDisplay$$() }}
+        {{ totalCountDisplay() }}
     </div>
     <div class="col-6"></div>
 </div>

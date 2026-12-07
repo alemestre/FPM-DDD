@@ -17,7 +17,7 @@ import { EntitiesList } from '../../shared/CRUD/entities-list';
 })
 export class EntitiesTableComponent {
     // ====================================================================================================== inputs //
-    public readonly tableOptions$$ = input.required<MaybeUndefined<TableOptions>>()
+    public readonly tableOptions = input.required<MaybeUndefined<TableOptions>>()
 
     // ===================================================================================================== outputs //
     protected readonly perPageChange = output<PerPage>()

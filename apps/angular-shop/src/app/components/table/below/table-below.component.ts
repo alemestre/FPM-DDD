@@ -10,9 +10,9 @@ import * as _ from 'lodash';
 })
 export class TableBelowComponent {
     // ============================================================================================ inputs / outputs //
-    public readonly currentPerPage$$ = input.required<number>();
-    public readonly currentPage$$ = input.required<number>();
-    public readonly totalCount$$ = input.required<number>();
+    public readonly currentPerPage = input.required<number>();
+    public readonly currentPage = input.required<number>();
+    public readonly totalCount = input.required<number>();
 
     protected readonly perPageChange = output<PerPage>();
     protected readonly pageChange = output<number>();
@@ -20,21 +20,21 @@ export class TableBelowComponent {
     // =================================================================================================== attributes //
     protected readonly allowedPerPages = PerPageValues;
 
-    protected readonly totalPage$$ = computed(() =>
-        _.ceil(this.totalCount$$() / this.currentPerPage$$()),
+    protected readonly totalPage = computed(() =>
+        _.ceil(this.totalCount() / this.currentPerPage()),
     );
 
-    protected readonly minPageTemp$$ = computed(() => Math.max(this.currentPage$$() - 1, 1));
-    protected readonly maxPage$$ = computed(() =>
-        Math.min(this.minPageTemp$$() + 5, this.totalPage$$() + 1),
+    protected readonly minPageTemp = computed(() => Math.max(this.currentPage() - 1, 1));
+    protected readonly maxPage = computed(() =>
+        Math.min(this.minPageTemp() + 5, this.totalPage() + 1),
     );
-    protected readonly minPage$$ = computed(() => Math.max(1, this.maxPage$$() - 5));
-    protected readonly pages$$ = computed(() => _.range(this.minPage$$(), this.maxPage$$()));
+    protected readonly minPage = computed(() => Math.max(1, this.maxPage() - 5));
+    protected readonly pages = computed(() => _.range(this.minPage(), this.maxPage()));
 
-    protected readonly isCurrentPageFirst$$ = computed(() => this.currentPage$$() === 1);
-    protected readonly isCurrentPageLast$$ = computed(
+    protected readonly isCurrentPageFirst = computed(() => this.currentPage() === 1);
+    protected readonly isCurrentPageLast = computed(
         // `>=` : sans résultat, il n'y a aucune page (totalPage = 0) alors que la page courante vaut 1.
-        () => this.currentPage$$() >= this.totalPage$$(),
+        () => this.currentPage() >= this.totalPage(),
     );
 
     goToPage(page: number) {
@@ -42,11 +42,11 @@ export class TableBelowComponent {
     }
 
     goToPreviousPage() {
-        this.goToPage(this.currentPage$$() - 1);
+        this.goToPage(this.currentPage() - 1);
     }
 
     gotToNextPage() {
-        this.goToPage(this.currentPage$$() + 1);
+        this.goToPage(this.currentPage() + 1);
     }
 
     updatePerPage({ currentTarget }: Event) {

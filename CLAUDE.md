@@ -36,6 +36,7 @@ Follow the guidelines defined in `.claude/rules/`:
 - `prisma.md`: Prisma ORM and persistence conventions.
 - `zod-validation.md`: validation and schema conventions.
 - `typescript-nodejs.md`: TypeScript and Node.js coding conventions.
+- `angular.md`: Angular naming conventions (`$` for observables, no suffix for signals).
 
 ## Project Structure
 

@@ -113,7 +113,7 @@ export class RequestBackendService {
      * `options` est relue à chaque changement des signaux qu'elle lit ; `undefined` : aucune requête.
      * À appeler dans un contexte d'injection.
      */
-    getResource$$<R>(
+    getResource<R>(
         validator: RequestValidator<R>,
         options: () => MaybeUndefined<ResourceRequest>,
     ) {

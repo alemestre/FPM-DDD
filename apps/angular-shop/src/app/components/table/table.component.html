@@ -1,23 +1,23 @@
 <div class="p-3">
     <app-table-above
         (reload)="onReload()"
-        [totalCount$$]="totalCount$$()"
-        [filtersOptions$$]="filters$$()"
+        [totalCount]="totalCount()"
+        [filtersOptions]="filters()"
         (applyFilters)="onApplyFilters($event)"
     />
 
     <app-table-content
-        [table$$]="table$$()"
-        [currentPage$$]="currentPage$$()"
-        [currentPerPage$$]="currentPerPage$$()"
+        [table]="table()"
+        [currentPage]="currentPage()"
+        [currentPerPage]="currentPerPage()"
         (sortChange)="onSortChange($event)"
     />
 
     <app-table-below
-        [totalCount$$]="totalCount$$()"
-        [currentPage$$]="currentPage$$()"
+        [totalCount]="totalCount()"
+        [currentPage]="currentPage()"
         (pageChange)="onPageChange($event)"
-        [currentPerPage$$]="currentPerPage$$()"
+        [currentPerPage]="currentPerPage()"
         (perPageChange)="onPerPageChange($event)"
     />
 </div>

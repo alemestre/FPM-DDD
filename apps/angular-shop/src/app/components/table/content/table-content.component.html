@@ -1,7 +1,7 @@
 <div class="table-responsive">
-    @let table = table$$();
-    <table class="table table-hover align-middle overflow-hidden" [class]="table.classList ?? []">
-        @for (header of headers$$(); track $index) {
+    @let tableDesc = table();
+    <table class="table table-hover align-middle overflow-hidden" [class]="tableDesc.classList ?? []">
+        @for (header of headers(); track $index) {
             <thead class="table-primary" [class]="header.classList">
                 <tr>
                     @for (title of header.titles; track $index) {
@@ -37,7 +37,7 @@
             </thead>
         }
         <tbody>
-            @for (row of rows$$(); track row.id) {
+            @for (row of rows(); track row.id) {
                 <tr>
                     @for (column of row.columns; track column) {
                         <td [class]="column.classList ?? []" [colSpan]="column.colspan ?? 1">

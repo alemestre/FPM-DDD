@@ -53,30 +53,30 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
     // ressource
     /** Créée dans `ngOnInit` : `entityService`, champ de la sous-classe, n'existe pas encore avant. */
     protected entitiesResource!: HttpResourceRef<Entity[] | undefined>;
-    protected readonly entities$$ = computed(() =>
+    protected readonly entities = computed(() =>
         this.entitiesResource.hasValue() ? this.entitiesResource.value() : [],
     );
-    protected readonly error$$ = computed(() => this.entitiesResource.error() !== undefined);
-    protected readonly isLoading$$ = computed(() => this.entitiesResource.isLoading());
+    protected readonly error = computed(() => this.entitiesResource.error() !== undefined);
+    protected readonly isLoading = computed(() => this.entitiesResource.isLoading());
 
     // état du tableau
-    readonly _currentPage$$ = signal(1);
-    readonly _currentPerPage$$ = signal<PerPage>(InitialPerPage);
-    readonly _currentSort$$ = signal<MaybeUndefined<TableSort<EntitySortKey<Entity>>>>(undefined);
-    private readonly _filters$$ = signal<Filters>([]);
+    readonly _currentPage = signal(1);
+    readonly _currentPerPage = signal<PerPage>(InitialPerPage);
+    readonly _currentSort = signal<MaybeUndefined<TableSort<EntitySortKey<Entity>>>>(undefined);
+    private readonly _filters = signal<Filters>([]);
 
     // dérivés
     /** Query envoyée à l'API : la ressource recharge quand elle change. */
-    private readonly _query$$ = computed(() => this._buildJsonObjectFromFilters(this._filters$$()));
+    private readonly _query = computed(() => this._buildJsonObjectFromFilters(this._filters()));
 
-    readonly totalCount = computed(() => this.entities$$().length);
+    readonly totalCount = computed(() => this.entities().length);
 
     private readonly sortedEntities = computed(() => {
-        const sort = this._currentSort$$();
-        if (sort === undefined) return this.entities$$();
+        const sort = this._currentSort();
+        if (sort === undefined) return this.entities();
         const factor = sort.direction === 'asc' ? 1 : -1;
         const { column } = sort;
-        return [...this.entities$$()].sort((a, b) => {
+        return [...this.entities()].sort((a, b) => {
             const va = this._sortValue(a, column);
             const vb = this._sortValue(b, column);
             // Valeurs vides en dernier, quel que soit le sens du tri.
@@ -87,24 +87,24 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
 
     /** Entités de la page courante, triées sur toute la liste avant le découpage. */
     readonly pageEntities = computed(() => {
-        const start = (this._currentPage$$() - 1) * this._currentPerPage$$();
-        return this.sortedEntities().slice(start, start + this._currentPerPage$$());
+        const start = (this._currentPage() - 1) * this._currentPerPage();
+        return this.sortedEntities().slice(start, start + this._currentPerPage());
     });
 
     ngOnInit(): void {
         this.entitiesResource = runInInjectionContext(this.injector, () =>
-            this.entityService.entitiesResource(this._query$$),
+            this.entityService.entitiesResource(this._query),
         );
     }
 
     /** Options de `app-table`. */
-    protected readonly tableOptions$$ = computed<TableOptions>(() => {
+    protected readonly tableOptions = computed<TableOptions>(() => {
         const table = {
             headers: this._tableHeaders(),
             body: this._tableBody(),
-            currentPage: this._currentPage$$(),
-            currentPerPage: this._currentPerPage$$(),
-            currentSort: this._currentSort$$(),
+            currentPage: this._currentPage(),
+            currentPerPage: this._currentPerPage(),
+            currentSort: this._currentSort(),
         };
         return { table, filters: this._getFilters() };
     });
@@ -163,12 +163,12 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
 
     // ================================================================================================== pagination //
     readonly onPageChange = (page: number): void => {
-        this._currentPage$$.set(page);
+        this._currentPage.set(page);
     };
 
     readonly onPerPageChange = (perPage: PerPage): void => {
-        this._currentPerPage$$.set(perPage);
-        this._currentPage$$.set(1);
+        this._currentPerPage.set(perPage);
+        this._currentPage.set(1);
     };
 
     // ======================================================================================================== sort //
@@ -183,8 +183,8 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
             .flatMap((header) => header.titles)
             .find((candidate) => candidate.sortable === true && candidate.column === column);
         if (title?.sortable !== true) return;
-        this._currentSort$$.set({ column: title.column, direction });
-        this._currentPage$$.set(1);
+        this._currentSort.set({ column: title.column, direction });
+        this._currentPage.set(1);
     };
 
     protected _compareValues(a: unknown, b: unknown): number {
@@ -201,7 +201,7 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
     private readonly _getFilters = (): MaybeUndefined<TableFiltersOptions> => {
         const filtersDesc = this._xFilters();
         if (filtersDesc === undefined) return undefined;
-        const filtersActive = this._filters$$();
+        const filtersActive = this._filters();
         return { filtersDesc, filtersActive };
     };
 
@@ -214,8 +214,8 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
     }
 
     readonly onFilterChange = (filters: Filters): void => {
-        this._filters$$.set(filters);
-        this._currentPage$$.set(1);
+        this._filters.set(filters);
+        this._currentPage.set(1);
     };
 
     // ====================================================================================================== delete //

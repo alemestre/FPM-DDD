@@ -133,8 +133,8 @@ export class CartService {
     }
 
     /** Envoie une modification à l'API ; le panier affiché devient celui qu'elle renvoie. */
-    private send(request: Observable<CartItem[]>): void {
-        request.subscribe({
+    private send(request$: Observable<CartItem[]>): void {
+        request$.subscribe({
             // Une réponse arrivée après la déconnexion ne doit pas réafficher le panier du compte.
             next: (items) => {
                 if (this.authService.isConnected())

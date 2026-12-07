@@ -14,7 +14,7 @@ import { CommonModule } from '@angular/common';
 })
 export class TableComponent {
     // ====================================================================================================== inputs //
-    public readonly options$$ = input.required<TableOptions>();
+    public readonly options = input.required<TableOptions>();
 
     // ===================================================================================================== outputs //
     protected readonly perPageChange = output<PerPage>();
@@ -24,11 +24,11 @@ export class TableComponent {
     protected readonly reload = output<void>();
 
     // ================================================================================================== attributes //
-    protected readonly currentPerPage$$ = computed(() => this.table$$().currentPerPage);
-    protected readonly totalCount$$ = computed(() => this.table$$().body.totalCount);
-    protected readonly currentPage$$ = computed(() => this.table$$().currentPage);
-    protected readonly filters$$ = computed(() => this.options$$().filters);
-    protected readonly table$$ = computed(() => this.options$$().table);
+    protected readonly currentPerPage = computed(() => this.table().currentPerPage);
+    protected readonly totalCount = computed(() => this.table().body.totalCount);
+    protected readonly currentPage = computed(() => this.table().currentPage);
+    protected readonly filters = computed(() => this.options().filters);
+    protected readonly table = computed(() => this.options().table);
 
     onPageChange(page: number) {
         this.pageChange.emit(page);

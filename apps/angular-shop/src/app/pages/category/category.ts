@@ -17,28 +17,28 @@ export class Category {
     private readonly categoriesService = inject(CategoryService);
     private readonly route = inject(ActivatedRoute);
 
-    private readonly slug$$ = toSignal(
+    private readonly slug = toSignal(
         this.route.paramMap.pipe(map((params) => params.get('slug'))),
         {
             initialValue: null,
         },
     );
 
-    private readonly categoryResource = this.categoriesService.categoryBySlugResource(this.slug$$);
+    private readonly categoryResource = this.categoriesService.categoryBySlugResource(this.slug);
 
-    readonly category$$ = computed<CategoryDTO | null>(() =>
+    readonly category = computed<CategoryDTO | null>(() =>
         this.categoryResource.hasValue() ? this.categoryResource.value() : null,
     );
 
-    readonly isLoading$$ = computed(() => this.categoryResource.isLoading());
+    readonly isLoading = computed(() => this.categoryResource.isLoading());
 
-    readonly error$$ = computed(() =>
+    readonly error = computed(() =>
         this.categoryResource.error() ? 'Une erreur est survenue.' : null,
     );
 
     constructor() {
         effect(() => {
-            const error = this.error$$();
+            const error = this.error();
             if (error) this.notificationService.showError(error);
         });
     }

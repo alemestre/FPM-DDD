@@ -76,12 +76,12 @@ describe('Category', () => {
 
     it("résout le slug de l'URL en catégorie et la passe à Products", async () => {
         const fixture = await createComponent('fruits-legumes');
-        expect(fixture.componentInstance.isLoading$$()).toBe(true);
+        expect(fixture.componentInstance.isLoading()).toBe(true);
 
         flushCategory('fruits-legumes');
         await settle(fixture);
 
-        expect(fixture.componentInstance.category$$()).toEqual(FRUITS);
+        expect(fixture.componentInstance.category()).toEqual(FRUITS);
         http.expectOne(isProductsOf('c0000000-0000-4000-8000-000000000001'));
     });
 
@@ -99,7 +99,7 @@ describe('Category', () => {
         flushCategory('viandes');
         await settle(fixture);
 
-        expect(fixture.componentInstance.category$$()).toEqual(VIANDES);
+        expect(fixture.componentInstance.category()).toEqual(VIANDES);
         http.expectOne(isProductsOf('c0000000-0000-4000-8000-000000000002'));
     });
 
@@ -109,8 +109,8 @@ describe('Category', () => {
         flushCategory('inconnue');
         await settle(fixture);
 
-        expect(fixture.componentInstance.category$$()).toBeNull();
-        expect(fixture.componentInstance.error$$()).toBe('Une erreur est survenue.');
+        expect(fixture.componentInstance.category()).toBeNull();
+        expect(fixture.componentInstance.error()).toBe('Une erreur est survenue.');
         expect(notificationService.showError).toHaveBeenCalledWith('Une erreur est survenue.');
         http.expectNone((req) => req.url === `${environment.apiUrl}/products`);
     });
@@ -120,6 +120,6 @@ describe('Category', () => {
         await settle(fixture);
 
         http.expectNone(() => true);
-        expect(fixture.componentInstance.category$$()).toBeNull();
+        expect(fixture.componentInstance.category()).toBeNull();
     });
 });

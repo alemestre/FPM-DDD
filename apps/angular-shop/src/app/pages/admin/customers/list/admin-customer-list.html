@@ -22,14 +22,14 @@
                 Réessayer
             </button>
         </div>
-        } @else if (entities$$().length === 0) {
+        } @else if (entities().length === 0) {
         <div class="text-center text-secondary p-5">
             <i class="bi bi-people fs-1 d-block mb-2" aria-hidden="true"></i>
             Aucun client à afficher.
         </div>
         } @else {
         <app-table
-            [options$$]="tableOptions$$()"
+            [options]="tableOptions()"
             (reload)="onReload()"
             (pageChange)="onPageChange($event)"
             (perPageChange)="onPerPageChange($event)"

@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { ProductRequestDto, ProductWithProducerResponseDto as Product } from '@fpm/contracts';
-import {
-    AdminProductService,
-    type StockMovement,
-} from '../../../../services/entities/admin-product.service';
 import { CategoryService } from '../../../../services/entities/category.service';
+import { formatContent, formatPrice, PRODUCT_SPECS, PRODUCT_UNIT_LABELS } from '../constants';
 import { EntityDetail } from '../../../../shared/CRUD/entity-detail';
 import { apiErrorMessage } from '../../../../shared/utils/tools';
-import { formatContent, formatPrice, PRODUCT_SPECS, PRODUCT_UNIT_LABELS } from '../constants';
+import {
+  AdminProductService,
+  type StockMovement,
+} from '../../../../services/entities/admin-product.service';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
@@ -27,9 +27,8 @@ export class AdminProductDetail extends EntityDetail<Product, ProductRequestDto>
     protected override entitySpecs = PRODUCT_SPECS;
 
     /** Le produit ne porte que l'id de sa catégorie : son nom est lu à part. */
-    private readonly categoryResource = inject(CategoryService).entityResourceById(
-        computed(() => this.entity()?.categoryId ?? null),
-    );
+    protected categoryId = computed(() => this.entity()?.categoryId ?? null)
+    private readonly categoryResource = inject(CategoryService).entityResourceById(this.categoryId);
     protected readonly categoryName = computed(() =>
         this.categoryResource.hasValue() ? this.categoryResource.value().name : null,
     );

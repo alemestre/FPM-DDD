@@ -14,11 +14,11 @@ export class CategoryService extends EntityService<Category> {
     protected readonly backendNodes = [CONSTANTS.API_END_POINTS.CATEGORIES];
     protected readonly entitySchema = CategoryResponseSchema;
 
-    /** Aucune requête tant que `slug$$` vaut `null`. Recharge quand il change. */
-    categoryBySlugResource(slug$$: Signal<string | null>) {
+    /** Aucune requête tant que `slug` vaut `null`. Recharge quand il change. */
+    categoryBySlugResource(slug: Signal<string | null>) {
         return this._createEntityResource(() => {
-            const slug = slug$$();
-            return slug ? ['slug', slug] : undefined;
+            const value = slug();
+            return value ? ['slug', value] : undefined;
         });
     }
 }

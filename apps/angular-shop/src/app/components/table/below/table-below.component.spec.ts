@@ -6,9 +6,9 @@ describe('TableBelowComponent', () => {
 
     const render = (totalCount: number, currentPage: number) => {
         fixture = TestBed.createComponent(TableBelowComponent);
-        fixture.componentRef.setInput('totalCount$$', totalCount);
-        fixture.componentRef.setInput('currentPage$$', currentPage);
-        fixture.componentRef.setInput('currentPerPage$$', 10);
+        fixture.componentRef.setInput('totalCount', totalCount);
+        fixture.componentRef.setInput('currentPage', currentPage);
+        fixture.componentRef.setInput('currentPerPage', 10);
         fixture.detectChanges();
     };
 

@@ -49,14 +49,14 @@ export abstract class EntityService<Entity extends GenericEntity> {
     }
 
     // ====================================================================================================== resources
-    /** Liste ; les clés de `query$$` deviennent les paramètres de la requête, rechargée quand elle change. */
-    entitiesResource(query$$: ResourceQuery = signal(undefined)) {
-        return this._createEntitiesResource({ query$$ });
+    /** Liste ; les clés de `query` deviennent les paramètres de la requête, rechargée quand elle change. */
+    entitiesResource(query: ResourceQuery = signal(undefined)) {
+        return this._createEntitiesResource({ query });
     }
 
-    /** Aucune requête tant que `id$$` vaut `null`. Recharge quand il change. */
-    entityResourceById(id$$: Signal<string | null>) {
-        return this._createEntityResource(() => id$$() || undefined);
+    /** Aucune requête tant que `id` vaut `null`. Recharge quand il change. */
+    entityResourceById(id: Signal<string | null>) {
+        return this._createEntityResource(() => id() || undefined);
     }
 
     /**
@@ -65,7 +65,7 @@ export abstract class EntityService<Entity extends GenericEntity> {
      */
     protected _createEntityResource(nodes: ResourceNodes = []) {
         const validator = this._validateEntity;
-        return this._requestBackendService.getResource$$(validator, () => {
+        return this._requestBackendService.getResource(validator, () => {
             const value = this._resolveResourceNodes(nodes);
             return value ? { nodes: value } : undefined;
         });
@@ -73,16 +73,16 @@ export abstract class EntityService<Entity extends GenericEntity> {
 
     /**
      * Liste validée par `entitySchema`, sur des `nodes` relatifs à la rubrique (par défaut : la rubrique elle-même).
-     * Les clés de `query$$` deviennent les paramètres de la requête.
+     * Les clés de `query` deviennent les paramètres de la requête.
      */
     protected _createEntitiesResource({
         nodes = [],
-        query$$ = signal(undefined),
-    }: { nodes?: ResourceNodes; query$$?: ResourceQuery } = {}) {
+        query = signal(undefined),
+    }: { nodes?: ResourceNodes; query?: ResourceQuery } = {}) {
         const validator = this._validateEntities;
-        return this._requestBackendService.getResource$$(validator, () => {
+        return this._requestBackendService.getResource(validator, () => {
             const value = this._resolveResourceNodes(nodes);
-            return value ? { nodes: value, query: query$$() } : undefined;
+            return value ? { nodes: value, query: query() } : undefined;
         });
     }
 

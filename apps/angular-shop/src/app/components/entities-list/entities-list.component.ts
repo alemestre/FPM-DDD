@@ -17,17 +17,17 @@ import { SpinnerCenterComponent } from '../spinner-center/spinner-center.compone
 })
 export class EntitiesListComponent{
    // ====================================================================================================== inputs //
-    public readonly tableOptions$$ = input.required<TableOptions>()
-    public readonly entityName$$ = input.required<string>()
-    public readonly entityGender$$ = input.required<'M' | 'F'>()
-    public readonly isLoading$$ = input.required<boolean>()
-    public readonly error$$ = input.required<boolean>()
+    public readonly tableOptions = input.required<TableOptions>()
+    public readonly entityName = input.required<string>()
+    public readonly entityGender = input.required<'M' | 'F'>()
+    public readonly isLoading = input.required<boolean>()
+    public readonly error = input.required<boolean>()
 
-    public readonly totalCount$$ = computed(() => this.tableOptions$$()?.table.body.totalCount ?? 0);
-    public readonly newEntityLabel$$ = computed(() => this.entityGender$$() === 'F' ? `Nouvelle ${this.entityName$$()}` : `Nouveau ${this.entityName$$()}`);
-    public readonly noRecordMessage$$ = computed(() => this.entityGender$$() === 'F'
-      ? `Aucune ${this.entityName$$()} pour l'instant`
-      : `Aucun ${this.entityName$$()} pour l'instant`);
+    public readonly totalCount = computed(() => this.tableOptions()?.table.body.totalCount ?? 0);
+    public readonly newEntityLabel = computed(() => this.entityGender() === 'F' ? `Nouvelle ${this.entityName()}` : `Nouveau ${this.entityName()}`);
+    public readonly noRecordMessage = computed(() => this.entityGender() === 'F'
+      ? `Aucune ${this.entityName()} pour l'instant`
+      : `Aucun ${this.entityName()} pour l'instant`);
 
 
 
