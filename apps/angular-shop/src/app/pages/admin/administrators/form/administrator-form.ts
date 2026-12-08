@@ -4,10 +4,13 @@ import {
     FormRoot,
     minLength,
     required,
-    type SchemaPathTree,
+    type SchemaPathTree
 } from '@angular/forms/signals';
 import { AdminAdministratorService } from '../../../../services/entities/admin/admin-administrator.service';
-import type { AdministratorRequestDto, AdministratorResponseDto as Administrator } from '@fpm/contracts';
+import type {
+    AdministratorRequestDto,
+    AdministratorResponseDto as Administrator
+} from '@fpm/contracts';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { EntityForm } from '../../../../shared/CRUD/entity-form';
 import { NAME_MIN_LENGTH } from '../../../../shared/constant';
@@ -22,7 +25,7 @@ import { RouterLink } from '@angular/router';
     selector: 'app-administrator-form',
     imports: [FormField, FormRoot, RouterLink],
     templateUrl: './administrator-form.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdministratorForm extends EntityForm<Administrator, AdministratorRequestDto> {
     protected readonly entityService = inject(AdminAdministratorService);
@@ -34,7 +37,7 @@ export class AdministratorForm extends EntityForm<Administrator, AdministratorRe
             firstName: administrator?.firstName ?? '',
             lastName: administrator?.lastName ?? '',
             email: administrator?.email ?? '',
-            isActive: administrator?.isActive ?? true,
+            isActive: administrator?.isActive ?? true
         };
     }
 
@@ -46,11 +49,11 @@ export class AdministratorForm extends EntityForm<Administrator, AdministratorRe
     protected applySchema(path: SchemaPathTree<AdministratorRequestDto>): void {
         required(path.firstName, { message: 'Le prénom est obligatoire.' });
         minLength(path.firstName, NAME_MIN_LENGTH, {
-            message: `Le prénom doit contenir au moins ${NAME_MIN_LENGTH} caractères.`,
+            message: `Le prénom doit contenir au moins ${NAME_MIN_LENGTH} caractères.`
         });
         required(path.lastName, { message: 'Le nom est obligatoire.' });
         minLength(path.lastName, NAME_MIN_LENGTH, {
-            message: `Le nom doit contenir au moins ${NAME_MIN_LENGTH} caractères.`,
+            message: `Le nom doit contenir au moins ${NAME_MIN_LENGTH} caractères.`
         });
         required(path.email, { message: 'L’e-mail est obligatoire.' });
         email(path.email, { message: 'L’adresse e-mail n’est pas valide.' });

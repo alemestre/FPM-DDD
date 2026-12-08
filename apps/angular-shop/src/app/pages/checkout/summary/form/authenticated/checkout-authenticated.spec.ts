@@ -15,7 +15,7 @@ const profile = {
     firstName: 'Marie',
     lastName: 'Durand',
     phone: '+33612345678',
-    address: { line1: '1 rue des Lilas', line2: '', postalCode: '29000', city: 'Quimper' },
+    address: { line1: '1 rue des Lilas', line2: '', postalCode: '29000', city: 'Quimper' }
 };
 
 describe('CheckoutAuthenticated', () => {
@@ -30,8 +30,8 @@ describe('CheckoutAuthenticated', () => {
             providers: [
                 provideRouter([{ path: '**', children: [] }]),
                 provideHttpClient(),
-                provideHttpClientTesting(),
-            ],
+                provideHttpClientTesting()
+            ]
         });
         http = TestBed.inject(HttpTestingController);
         navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -74,8 +74,8 @@ describe('CheckoutAuthenticated', () => {
                 line1: '1 rue des Lilas',
                 line2: '',
                 postalCode: '29000',
-                city: 'Quimper',
-            },
+                city: 'Quimper'
+            }
         });
         request.flush({ success: true, data: ORDER });
         await page.settle();
@@ -98,7 +98,7 @@ describe('CheckoutAuthenticated', () => {
             line1: '2 quai Est',
             line2: '',
             postalCode: '29200',
-            city: 'Brest',
+            city: 'Brest'
         });
         request.flush({ success: true, data: ORDER });
         await page.settle();

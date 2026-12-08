@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
     standalone: true,
     selector: 'app-table',
     imports: [CommonModule, TableBelowComponent, TableAboveComponent, TableContentComponent],
-    templateUrl: './table.component.html',
+    templateUrl: './table.component.html'
 })
 export class TableComponent {
     // ====================================================================================================== inputs //

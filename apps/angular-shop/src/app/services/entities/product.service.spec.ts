@@ -20,7 +20,7 @@ const product = (id: string, categoryId = 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f'
     content: null,
     referencePrice: { amount: 2.5, unit: 'kg' },
     isAvailable: true,
-    producer: { id: 'd1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f5a', name: 'Moulin des Lilas' },
+    producer: { id: 'd1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f5a', name: 'Moulin des Lilas' }
 });
 const P1 = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
 const P2 = 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e';
@@ -33,7 +33,7 @@ describe('ProductsService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [provideHttpClient(), provideHttpClientTesting()],
+            providers: [provideHttpClient(), provideHttpClientTesting()]
         });
         service = TestBed.inject(ProductService);
         http = TestBed.inject(HttpTestingController);
@@ -51,7 +51,7 @@ describe('ProductsService', () => {
         const request = http.expectOne(
             (req) =>
                 req.url === `${environment.apiUrl}/products` &&
-                req.params.get('isAvailable') === 'true',
+                req.params.get('isAvailable') === 'true'
         );
         expect(request.request.method).toBe('GET');
         request.flush({ success: true, data: products });
@@ -63,9 +63,10 @@ describe('ProductsService', () => {
     it('availableProductsResource passe en erreur sur une réponse qui ne respecte pas le schéma', async () => {
         const resource = TestBed.runInInjectionContext(() => service.availableProductsResource());
         TestBed.tick();
-        http
-            .expectOne((req) => req.url === `${environment.apiUrl}/products`)
-            .flush({ success: true, data: [{ id: P1 }] });
+        http.expectOne((req) => req.url === `${environment.apiUrl}/products`).flush({
+            success: true,
+            data: [{ id: P1 }]
+        });
         await settle();
 
         expect(resource.status()).toBe('error');
@@ -73,7 +74,7 @@ describe('ProductsService', () => {
 
     it('activeProductsByCategoryResource ne demande que les produits disponibles', () => {
         TestBed.runInInjectionContext(() =>
-            service.activeProductsByCategoryResource(signal(CAT_1)),
+            service.activeProductsByCategoryResource(signal(CAT_1))
         );
         TestBed.tick();
 
@@ -90,7 +91,7 @@ describe('ProductsService', () => {
                 req.url === `${environment.apiUrl}/products` && req.params.get('categoryId') === id;
 
         const resource = TestBed.runInInjectionContext(() =>
-            service.activeProductsByCategoryResource(categoryId),
+            service.activeProductsByCategoryResource(categoryId)
         );
         TestBed.tick();
         http.expectOne(byCategory(CAT_1)).flush({ success: true, data: products });

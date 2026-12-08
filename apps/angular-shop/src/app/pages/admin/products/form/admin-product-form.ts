@@ -9,14 +9,14 @@ import {
     required,
     validate,
     type SchemaPath,
-    type SchemaPathTree,
+    type SchemaPathTree
 } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import type {
     MeasureUnitDto,
     ProductRequestDto,
     ProductUnitDto,
-    ProductWithProducerResponseDto as Product,
+    ProductWithProducerResponseDto as Product
 } from '@fpm/contracts';
 import { AdminProductService } from '../../../../services/entities/admin/admin-product.service';
 import { AdminProducerService } from '../../../../services/entities/admin/admin-producer.service';
@@ -29,7 +29,7 @@ import {
     MEASURE_UNITS,
     PRODUCT_SPECS,
     PRODUCT_UNIT_LABELS,
-    VOLUME_UNITS,
+    VOLUME_UNITS
 } from '../constants';
 import { omit } from 'lodash';
 
@@ -92,7 +92,7 @@ const IMAGE_URL_PATTERN = /^https?:\/\/\S+$/;
     selector: 'app-admin-product-form',
     imports: [FormField, FormRoot, RouterLink],
     templateUrl: './admin-product-form.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminProductForm extends EntityForm<Product, ProductRequestDto, ProductFormModel> {
     protected override entityService = inject(AdminProductService);
@@ -111,17 +111,17 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
         return producers.filter((producer) => producer.isActive || producer.id === currentId);
     });
     protected readonly categories = computed(() =>
-        this.categoriesResource.hasValue() ? this.categoriesResource.value() : [],
+        this.categoriesResource.hasValue() ? this.categoriesResource.value() : []
     );
 
     protected readonly unitOptions = Object.entries(PRODUCT_UNIT_LABELS);
     protected readonly vatRateOptions = VAT_RATES.map((rate) => ({
         value: String(rate),
-        label: formatVatRate(rate),
+        label: formatVatRate(rate)
     }));
     /** Une bouteille se mesure en volume. */
     protected readonly measureUnits = computed(() =>
-        this.form.unit().value() === 'BOUTEILLE' ? VOLUME_UNITS : MEASURE_UNITS,
+        this.form.unit().value() === 'BOUTEILLE' ? VOLUME_UNITS : MEASURE_UNITS
     );
 
     protected override toModel(product: Product | undefined): ProductFormModel {
@@ -138,7 +138,7 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
             itemCount: product?.content?.itemCount ?? 1,
             itemSizeAmount: product?.content?.itemSize?.amount ?? null,
             itemSizeUnit: product?.content?.itemSize?.unit ?? 'g',
-            isAvailable: product?.isAvailable ?? true,
+            isAvailable: product?.isAvailable ?? true
         };
     }
 
@@ -155,7 +155,7 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
             minStock: model.minStock,
             unit: model.unit,
             content: toContent(model),
-            isAvailable: model.isAvailable,
+            isAvailable: model.isAvailable
         };
     }
 
@@ -169,12 +169,12 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
     protected applySchema(path: SchemaPathTree<ProductFormModel>): void {
         required(path.name, { message: 'Le nom est obligatoire.' });
         minLength(path.name, NAME_MIN_LENGTH, {
-            message: `Le nom doit contenir au moins ${NAME_MIN_LENGTH} caractères.`,
+            message: `Le nom doit contenir au moins ${NAME_MIN_LENGTH} caractères.`
         });
 
         required(path.image, { message: 'L’image est obligatoire.' });
         pattern(path.image, IMAGE_URL_PATTERN, {
-            message: 'L’image doit être une URL commençant par http:// ou https://.',
+            message: 'L’image doit être une URL commençant par http:// ou https://.'
         });
 
         required(path.producerId, { message: 'Le producteur est obligatoire.' });
@@ -188,7 +188,10 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
         validate(path.vatRate, ({ value }) =>
             isVatRate(Number(value()))
                 ? undefined
-                : { kind: 'vatRate', message: 'Le taux de TVA doit être 20 %, 10 %, 5,5 % ou 2,1 %.' },
+                : {
+                      kind: 'vatRate',
+                      message: 'Le taux de TVA doit être 20 %, 10 %, 5,5 % ou 2,1 %.'
+                  }
         );
 
         // Le stock ne se saisit qu'à l'ajout.
@@ -198,13 +201,13 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
             value() < valueOf(path.minStock)
                 ? {
                       kind: 'belowMinStock',
-                      message: 'Le stock ne peut pas être inférieur au stock minimum.',
+                      message: 'Le stock ne peut pas être inférieur au stock minimum.'
                   }
-                : undefined,
+                : undefined
         );
         this.wholeNumber(
             path.minStock,
-            'Le stock minimum doit être un nombre entier positif ou nul.',
+            'Le stock minimum doit être un nombre entier positif ou nul.'
         );
 
         hidden(path.itemCount, ({ valueOf }) => !hasItemCount(valueOf(path.unit)));
@@ -219,13 +222,13 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
             when: ({ valueOf }) => {
                 const unit = valueOf(path.unit);
                 return unit === 'BOUTEILLE' || (unit === 'LOT' && valueOf(path.itemCount) === 1);
-            },
+            }
         });
         min(path.itemSizeAmount, 0.001, { message: 'La mesure doit être strictement positive.' });
         validate(path.itemSizeUnit, ({ value, valueOf }) =>
             valueOf(path.unit) === 'BOUTEILLE' && !VOLUME_UNITS.includes(value())
                 ? { kind: 'volume', message: 'Une bouteille se mesure en ml ou en l.' }
-                : undefined,
+                : undefined
         );
     }
 
@@ -234,7 +237,7 @@ export class AdminProductForm extends EntityForm<Product, ProductRequestDto, Pro
         validate(path, ({ value }) =>
             Number.isSafeInteger(value()) && value() >= 0
                 ? undefined
-                : { kind: 'wholeNumber', message },
+                : { kind: 'wholeNumber', message }
         );
     }
 }

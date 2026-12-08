@@ -11,7 +11,7 @@ import { map, Observable } from 'rxjs';
  * et renvoie le panier complet après chaque modification, sauf quand il est vidé (204).
  */
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class CartApiService {
     private readonly httpClient = inject(HttpClient);
@@ -21,8 +21,8 @@ export class CartApiService {
     load(): Observable<CartItem[]> {
         return this.toItems(
             this.httpClient.get<ApiResponseDto<CartResponseDto>>(this.cartUrl, {
-                withCredentials: true,
-            }),
+                withCredentials: true
+            })
         );
     }
 
@@ -32,8 +32,8 @@ export class CartApiService {
             this.httpClient.post<ApiResponseDto<CartResponseDto>>(
                 this.itemsUrl,
                 { productId, quantity },
-                { withCredentials: true },
-            ),
+                { withCredentials: true }
+            )
         );
     }
 
@@ -43,17 +43,20 @@ export class CartApiService {
             this.httpClient.patch<ApiResponseDto<CartResponseDto>>(
                 `${this.itemsUrl}/${productId}`,
                 { quantity },
-                { withCredentials: true },
-            ),
+                { withCredentials: true }
+            )
         );
     }
 
     /** 404 si le produit n'est pas dans le panier. */
     remove(productId: string): Observable<CartItem[]> {
         return this.toItems(
-            this.httpClient.delete<ApiResponseDto<CartResponseDto>>(`${this.itemsUrl}/${productId}`, {
-                withCredentials: true,
-            }),
+            this.httpClient.delete<ApiResponseDto<CartResponseDto>>(
+                `${this.itemsUrl}/${productId}`,
+                {
+                    withCredentials: true
+                }
+            )
         );
     }
 
@@ -62,7 +65,9 @@ export class CartApiService {
         return this.httpClient.delete<void>(this.itemsUrl, { withCredentials: true });
     }
 
-    private toItems(response$: Observable<ApiResponseDto<CartResponseDto>>): Observable<CartItem[]> {
+    private toItems(
+        response$: Observable<ApiResponseDto<CartResponseDto>>
+    ): Observable<CartItem[]> {
         return response$.pipe(map((response) => response.data.items));
     }
 }

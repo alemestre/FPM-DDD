@@ -16,7 +16,7 @@ export type RegisterPayload = Pick<User, 'firstName' | 'lastName' | 'email' | 'p
 };
 
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class AuthService {
     private httpClient = inject(HttpClient);
@@ -43,12 +43,12 @@ export class AuthService {
             .post<ApiResponseDto<CurrentUserResponseDto>>(
                 `${this._apiUrl}/${endpoint}`,
                 { email, password },
-                { withCredentials: true },
+                { withCredentials: true }
             )
             .pipe(
                 // Le jeton d'accès arrive dans un cookie HTTP-only, illisible ici : seul le profil est renvoyé.
                 map((response) => response.data),
-                tap((user) => this._currentUser.set(user)),
+                tap((user) => this._currentUser.set(user))
             );
     }
 
@@ -57,7 +57,7 @@ export class AuthService {
         return this.httpClient
             .get<ApiResponseDto<CurrentUserResponseDto>>(
                 `${this._apiUrl}/${CONSTANTS.API_END_POINTS.ME}`,
-                { withCredentials: true },
+                { withCredentials: true }
             )
             .pipe(
                 map((response) => response.data),
@@ -66,7 +66,7 @@ export class AuthService {
                     this._currentUser.set(null);
                     return of(null);
                 }),
-                finalize(() => this._sessionChecked.set(true)),
+                finalize(() => this._sessionChecked.set(true))
             );
     }
 
@@ -78,21 +78,27 @@ export class AuthService {
         return this.httpClient
             .post<ApiResponseDto<CurrentUserResponseDto>>(
                 `${this._apiUrl}/${CONSTANTS.API_END_POINTS.REGISTER}`,
-                payload,
+                payload
             )
             .pipe(map(() => undefined));
     }
 
     /** Confirme l'adresse e-mail avec le jeton reçu par e-mail. Répond 400 si le lien est invalide ou expiré. */
     verifyEmail(token: string): Observable<void> {
-        return this.httpClient.post<void>(`${this._apiUrl}/${CONSTANTS.API_END_POINTS.VERIFY_EMAIL}`, { token });
+        return this.httpClient.post<void>(
+            `${this._apiUrl}/${CONSTANTS.API_END_POINTS.VERIFY_EMAIL}`,
+            { token }
+        );
     }
 
     /** Demande un nouveau lien. L'API répond toujours 204, qu'un compte existe ou non. */
     resendVerificationEmail(email: string): Observable<void> {
-        return this.httpClient.post<void>(`${this._apiUrl}/${CONSTANTS.API_END_POINTS.RESEND_VERIFICATION}`, {
-            email,
-        });
+        return this.httpClient.post<void>(
+            `${this._apiUrl}/${CONSTANTS.API_END_POINTS.RESEND_VERIFICATION}`,
+            {
+                email
+            }
+        );
     }
 
     // Méthode pour rafraîchir les tokens. Utilisée par l'intercepteur HTTP
@@ -101,7 +107,7 @@ export class AuthService {
             tap(() => {
                 // Les nouveaux tokens sont automatiquement stockés dans des cookies HTTP-only
                 console.log('Tokens refreshed successfully');
-            }),
+            })
         );
     }
 
@@ -110,13 +116,13 @@ export class AuthService {
             .post<void>(
                 `${this._apiUrl}/${CONSTANTS.API_END_POINTS.LOGOUT}`,
                 {},
-                { withCredentials: true },
+                { withCredentials: true }
             )
             .pipe(
                 tap(() => {
                     // Le backend devrait supprimer les cookies
                     this._currentUser.set(null);
-                }),
+                })
             );
     }
 
@@ -127,21 +133,30 @@ export class AuthService {
     }
 
     forgotPassword(email: string): Observable<void> {
-        return this.httpClient.post<void>(`${this._apiUrl}/${CONSTANTS.API_END_POINTS.FORGOT_PASSWORD}`, {
-            email
-        });
+        return this.httpClient.post<void>(
+            `${this._apiUrl}/${CONSTANTS.API_END_POINTS.FORGOT_PASSWORD}`,
+            {
+                email
+            }
+        );
     }
 
     verifyForgotPasswordToken(token: string): Observable<void> {
-        return this.httpClient.post<void>(`${this._apiUrl}/${CONSTANTS.API_END_POINTS.VERIFY_FORGOT_PASSWORD_TOKEN}`, {
-            token
-        });
+        return this.httpClient.post<void>(
+            `${this._apiUrl}/${CONSTANTS.API_END_POINTS.VERIFY_FORGOT_PASSWORD_TOKEN}`,
+            {
+                token
+            }
+        );
     }
 
     resetPassword(token: string, password: string): Observable<void> {
-        return this.httpClient.post<void>(`${this._apiUrl}/${CONSTANTS.API_END_POINTS.RESET_PASSWORD}`, {
-            token,
-            password
-        });
+        return this.httpClient.post<void>(
+            `${this._apiUrl}/${CONSTANTS.API_END_POINTS.RESET_PASSWORD}`,
+            {
+                token,
+                password
+            }
+        );
     }
 }

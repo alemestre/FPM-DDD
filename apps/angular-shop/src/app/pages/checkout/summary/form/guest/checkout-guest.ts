@@ -3,7 +3,7 @@ import {
     contactSchema,
     CONTACT_FIELDS,
     EMPTY_ADDRESS,
-    EMPTY_CONTACT,
+    EMPTY_CONTACT
 } from '../billing-fields';
 import type { AddressModel, ContactModel } from '../billing-fields';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
@@ -24,7 +24,7 @@ interface GuestCheckoutModel {
     selector: 'app-checkout-guest',
     imports: [BillingField, PickupInfo, FormRoot, RouterLink],
     templateUrl: './checkout-guest.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CheckoutGuest extends Checkout {
     protected readonly contactFields = CONTACT_FIELDS;
@@ -32,7 +32,7 @@ export class CheckoutGuest extends Checkout {
 
     private readonly model = signal<GuestCheckoutModel>({
         contact: { ...EMPTY_CONTACT },
-        address: { ...EMPTY_ADDRESS },
+        address: { ...EMPTY_ADDRESS }
     });
 
     protected readonly billingForm = form(
@@ -53,12 +53,12 @@ export class CheckoutGuest extends Checkout {
                                 firstName: contact.firstName.trim(),
                                 lastName: contact.lastName.trim(),
                                 email: contact.email.trim(),
-                                phone: contact.phone,
-                            },
-                        }),
+                                phone: contact.phone
+                            }
+                        })
                     );
-                },
-            },
-        },
+                }
+            }
+        }
     );
 }

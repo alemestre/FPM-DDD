@@ -24,8 +24,8 @@ describe('Checkout', () => {
                 provideRouter([{ path: '**', children: [] }]),
                 provideHttpClient(),
                 provideHttpClientTesting(),
-                { provide: AuthService, useValue: { isConnected: signal(false) } },
-            ],
+                { provide: AuthService, useValue: { isConnected: signal(false) } }
+            ]
         });
         fixture = TestBed.createComponent(CheckoutSummary);
         await page.settle();

@@ -9,7 +9,7 @@ describe('AuthLayout', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [AuthLayout],
-            providers: [provideRouter([])],
+            providers: [provideRouter([])]
         }).compileComponents();
 
         fixture = TestBed.createComponent(AuthLayout);

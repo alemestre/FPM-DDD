@@ -5,7 +5,7 @@ import { environment } from '../../../../environments/environment';
 import type {
     CategoryResponseDto,
     ProducerResponseDto,
-    ProductWithProducerResponseDto,
+    ProductWithProducerResponseDto
 } from '@fpm/contracts';
 import { provideHttpClient } from '@angular/common/http';
 import { ApplicationRef } from '@angular/core';
@@ -19,12 +19,12 @@ export const CATEGORIES_URL = `${environment.apiUrl}/categories`;
 export const FRUITS: CategoryResponseDto = {
     id: 'b3bb189e-8bf9-4888-9912-ace4e6543002',
     name: 'Fruits',
-    slug: 'fruits',
+    slug: 'fruits'
 };
 export const BOISSONS: CategoryResponseDto = {
     id: 'c3bb189e-8bf9-4888-9912-ace4e6543002',
     name: 'Boissons',
-    slug: 'boissons',
+    slug: 'boissons'
 };
 
 export const FERME_DU_BOIS: ProducerResponseDto = {
@@ -37,13 +37,13 @@ export const FERME_DU_BOIS: ProducerResponseDto = {
     addressLine2: '',
     postalCode: '29200',
     city: 'Brest',
-    isActive: true,
+    isActive: true
 };
 export const VERGER_FERME: ProducerResponseDto = {
     ...FERME_DU_BOIS,
     id: 'd4f2a8d1-3b6e-4f7a-9d2c-1e5b8a7f6c30',
     name: 'Verger fermé',
-    isActive: false,
+    isActive: false
 };
 
 export const POMMES: ProductWithProducerResponseDto = {
@@ -59,18 +59,18 @@ export const POMMES: ProductWithProducerResponseDto = {
     unit: 'KG',
     content: null,
     referencePrice: { amount: 3.5, unit: 'kg' },
-    isAvailable: true,
+    isAvailable: true
 };
 
 // Fichier compilé avec l'app (il n'est pas en .spec.ts) : pas de `vi` ici, les specs passent leurs mocks.
 export const productPageProviders = (
     confirmDialog: Pick<ConfirmDialogService, 'confirm'>,
-    notifications: Pick<NotificationService, 'showSuccess' | 'showError'>,
+    notifications: Pick<NotificationService, 'showSuccess' | 'showError'>
 ) => [
     provideHttpClient(),
     provideHttpClientTesting(),
     { provide: ConfirmDialogService, useValue: confirmDialog },
-    { provide: NotificationService, useValue: notifications },
+    { provide: NotificationService, useValue: notifications }
 ];
 
 export const settle = () => TestBed.inject(ApplicationRef).whenStable();

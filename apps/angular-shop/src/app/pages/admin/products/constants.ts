@@ -2,7 +2,7 @@ import type {
     MeasureUnitDto,
     ProductContentDto,
     ProductUnitDto,
-    ProductWithProducerResponseDto as Product,
+    ProductWithProducerResponseDto as Product
 } from '@fpm/contracts';
 import type { EntitySpecs } from '../../../shared/CRUD/crud';
 
@@ -11,7 +11,7 @@ export const PRODUCT_SPECS: EntitySpecs<Product> = {
     name: 'produit',
     key: 'name',
     gender: 'M',
-    basePath: 'produits',
+    basePath: 'produits'
 };
 
 /** Unités de vente, dans l'ordre du formulaire. */
@@ -21,7 +21,7 @@ export const PRODUCT_UNIT_LABELS: Record<ProductUnitDto, string> = {
     PIECE: 'À la pièce',
     DOUZAINE: 'À la douzaine',
     BOUTEILLE: 'À la bouteille',
-    LOT: 'Au lot',
+    LOT: 'Au lot'
 };
 
 export const MEASURE_UNITS: readonly MeasureUnitDto[] = ['g', 'kg', 'ml', 'l'];

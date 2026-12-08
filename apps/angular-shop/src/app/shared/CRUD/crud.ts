@@ -25,9 +25,9 @@ export abstract class Crud<Entity extends GenericEntity, Body = Partial<Entity>>
         return this.entitySpecs.name;
     }
 
-  protected get entityGender() {
-    return this.entitySpecs.gender;
-  }
+    protected get entityGender() {
+        return this.entitySpecs.gender;
+    }
 
     /** « e » au féminin : « créée », « supprimée ». */
     protected get genderSuffix() {
@@ -44,17 +44,17 @@ export abstract class Crud<Entity extends GenericEntity, Body = Partial<Entity>>
 
     /** Nom d'une entité dans les messages : « Fruits ». */
     protected labelOf(entity: Entity) {
-      const { key } = this.entitySpecs;
-      if (Array.isArray(key)) {
-        return key.map((k) => String(entity[k])).join(' ');
-      }
-      return String(entity[key]);
+        const { key } = this.entitySpecs;
+        if (Array.isArray(key)) {
+            return key.map((k) => String(entity[k])).join(' ');
+        }
+        return String(entity[key]);
     }
 
     protected confirmDeleteOptions(entity: Entity) {
         return {
             title: `Supprimer ${this.theEntity}`,
-            message: `Supprimer définitivement ${this.theEntity} « ${this.labelOf(entity)} » ?`,
+            message: `Supprimer définitivement ${this.theEntity} « ${this.labelOf(entity)} » ?`
         };
     }
 

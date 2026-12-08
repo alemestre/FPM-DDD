@@ -3,10 +3,10 @@ import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { Component, input } from '@angular/core';
 
 @Component({
-  selector: 'app-read-only',
-  imports: [NgbDropdownModule],
-  templateUrl: './read-only.html'
+    selector: 'app-read-only',
+    imports: [NgbDropdownModule],
+    templateUrl: './read-only.html'
 })
 export class ReadOnly {
-  profile = input.required<Profile>()
+    profile = input.required<Profile>();
 }

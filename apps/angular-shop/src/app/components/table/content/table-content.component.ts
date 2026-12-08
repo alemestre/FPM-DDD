@@ -4,7 +4,7 @@ import {
     TableColumnAction,
     TableDescOptions,
     TableRows,
-    TableSort,
+    TableSort
 } from '../types';
 import { ConfirmDialogService } from '../../../shared/confirm-dialog/confirm-dialog';
 import { Component, computed, inject, input, output } from '@angular/core';
@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
 @Component({
     selector: 'app-table-content',
     imports: [RouterLink, CommonModule],
-    templateUrl: './table-content.component.html',
+    templateUrl: './table-content.component.html'
 })
 export class TableContentComponent {
     // ==================================================================================================== services //
@@ -36,9 +36,11 @@ export class TableContentComponent {
     protected readonly headers = computed(() =>
         (this.table().headers ?? []).map((header) => ({
             classList: header.classList ?? [],
-            titles: header.titles.map((title) => ({ label: title.label, sortKey: title.sortable ? title.column : null }),
-            ),
-        })),
+            titles: header.titles.map((title) => ({
+                label: title.label,
+                sortKey: title.sortable ? title.column : null
+            }))
+        }))
     );
 
     protected sortDirection(key: string): SortDirection | null {

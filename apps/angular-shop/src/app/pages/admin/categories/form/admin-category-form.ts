@@ -3,7 +3,7 @@ import {
     FormRoot,
     minLength,
     required,
-    type SchemaPathTree,
+    type SchemaPathTree
 } from '@angular/forms/signals';
 import type { CategoryResponseDto as Category, CategoryRequestDto } from '@fpm/contracts';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
@@ -21,7 +21,7 @@ import { RouterLink } from '@angular/router';
     selector: 'app-admin-category-form',
     imports: [FormField, FormRoot, RouterLink],
     templateUrl: './admin-category-form.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminCategoryForm extends EntityForm<Category, CategoryRequestDto> {
     protected readonly entityService = inject(AdminCategoryService);
@@ -40,7 +40,7 @@ export class AdminCategoryForm extends EntityForm<Category, CategoryRequestDto> 
     protected applySchema(path: SchemaPathTree<CategoryRequestDto>): void {
         required(path.name, { message: 'Le nom est obligatoire.' });
         minLength(path.name, NAME_MIN_LENGTH, {
-            message: `Le nom doit contenir au moins ${NAME_MIN_LENGTH} caractères.`,
+            message: `Le nom doit contenir au moins ${NAME_MIN_LENGTH} caractères.`
         });
     }
 }

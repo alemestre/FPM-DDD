@@ -15,7 +15,7 @@ export const PRODUCT: ProductWithProducerResponseDto = {
     unit: 'KG',
     content: null,
     referencePrice: { amount: 2.5, unit: 'kg' },
-    isAvailable: true,
+    isAvailable: true
 };
 
 export const ORDER = { id: 'o-1', number: '2026-11-1' } as OrderResponseDto;
@@ -51,7 +51,7 @@ export function checkoutHarness<T>(fixture: () => ComponentFixture<T>) {
         },
         button: (label: string) =>
             [...element().querySelectorAll('button')].find((button) =>
-                button.textContent?.includes(label),
-            ),
+                button.textContent?.includes(label)
+            )
     };
 }

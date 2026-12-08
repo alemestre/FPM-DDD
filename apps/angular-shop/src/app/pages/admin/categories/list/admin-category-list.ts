@@ -7,26 +7,27 @@ import { AdminCategoryService } from '../../../../services/entities/admin/admin-
 import { CATEGORY_SPECS } from '../constants';
 import { upperFirst } from 'lodash';
 
-
 /** /admin/categories : liste des catégories, avec accès à la fiche et à la modification. */
 @Component({
     selector: 'app-admin-category-list',
     imports: [EntitiesListComponent],
     templateUrl: './admin-category-list.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminCategoryList extends EntitiesList<Category, CategoryRequestDto> {
     protected readonly entityService = inject(AdminCategoryService);
     protected readonly entitySpecs = CATEGORY_SPECS;
 
     protected _tableHeaders(): TableHeaders<EntitySortKey<Category>> {
-        return [{
-          titles: [
-              { label: 'Nom', sortable: true, column: 'name' },
-              { label: 'Slug' },
-              { label: 'Actions' },
-          ]
-        }];
+        return [
+            {
+                titles: [
+                    { label: 'Nom', sortable: true, column: 'name' },
+                    { label: 'Slug' },
+                    { label: 'Actions' }
+                ]
+            }
+        ];
     }
 
     protected _xColumns(category: Category): TableColumns {
@@ -35,7 +36,7 @@ export class AdminCategoryList extends EntitiesList<Category, CategoryRequestDto
                 type: 'string',
                 value: category.name,
                 classList: ['fw-medium'],
-                formater: (value) => upperFirst(String(value)),
+                formater: (value) => upperFirst(String(value))
             },
             { type: 'string', value: category.slug, classList: ['text-secondary'] }
         ];

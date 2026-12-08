@@ -9,7 +9,7 @@ import { Router, RouterLink } from '@angular/router';
     selector: 'app-checkout-confirmation',
     imports: [PickupInfo, CurrencyPipe, RouterLink],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: "./confirmation.html" ,
+    templateUrl: './confirmation.html'
 })
 export class Confirmation {
     protected readonly order = inject(CheckoutSessionService).lastOrder;

@@ -16,8 +16,8 @@ describe('CategoryNav', () => {
             providers: [
                 provideRouter([{ path: '**', children: [] }]),
                 provideHttpClient(),
-                provideHttpClientTesting(),
-            ],
+                provideHttpClientTesting()
+            ]
         }).compileComponents();
 
         http = TestBed.inject(HttpTestingController);
@@ -28,8 +28,12 @@ describe('CategoryNav', () => {
             success: true,
             data: [
                 { id: 'c0000000-0000-4000-8000-000000000001', name: 'viandes', slug: 'viandes' },
-                { id: 'c0000000-0000-4000-8000-000000000002', name: 'fruits & légumes', slug: 'fruits-legumes' },
-            ],
+                {
+                    id: 'c0000000-0000-4000-8000-000000000002',
+                    name: 'fruits & légumes',
+                    slug: 'fruits-legumes'
+                }
+            ]
         });
         await fixture.whenStable();
     });
@@ -38,18 +42,18 @@ describe('CategoryNav', () => {
 
     it('should list each category, with the about link last', () => {
         const links = Array.from(
-            element.querySelectorAll<HTMLAnchorElement>('.app-categories > .nav-item > a'),
+            element.querySelectorAll<HTMLAnchorElement>('.app-categories > .nav-item > a')
         );
 
         expect(links.map((link) => link.textContent?.trim())).toEqual([
             'Viandes',
             'Fruits & Légumes',
-            'À propos',
+            'À propos'
         ]);
         expect(links.map((link) => link.getAttribute('href'))).toEqual([
             '/produits/viandes',
             '/produits/fruits-legumes',
-            '/a-propos',
+            '/a-propos'
         ]);
     });
 
@@ -76,12 +80,14 @@ describe('CategoryNav', () => {
         errorFixture.detectChanges();
         http.expectOne(`${environment.apiUrl}/categories`).flush('boom', {
             status: 500,
-            statusText: 'Server Error',
+            statusText: 'Server Error'
         });
         await errorFixture.whenStable();
 
         const links = Array.from(
-            (errorFixture.nativeElement as HTMLElement).querySelectorAll('.app-categories > .nav-item > a'),
+            (errorFixture.nativeElement as HTMLElement).querySelectorAll(
+                '.app-categories > .nav-item > a'
+            )
         );
         expect(links.map((link) => link.textContent?.trim())).toEqual(['À propos']);
     });

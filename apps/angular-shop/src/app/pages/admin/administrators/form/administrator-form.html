@@ -1,5 +1,8 @@
 <!-- `..` : la liste depuis « nouveau », la fiche depuis « :id/modifier » -->
-<a class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1 mb-3" routerLink="..">
+<a
+    class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1 mb-3"
+    routerLink=".."
+>
     <i class="bi bi-arrow-left" aria-hidden="true"></i>
     {{ isEdit() ? 'Retour à la fiche' : 'Retour aux administrateurs' }}
 </a>
@@ -19,12 +22,20 @@
 <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
     <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
     L’administrateur n’a pas pu être chargé.
-    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" (click)="entityResource.reload()">Réessayer</button>
+    <button
+        type="button"
+        class="btn btn-sm btn-outline-danger ms-auto"
+        (click)="entityResource.reload()"
+    >
+        Réessayer
+    </button>
 </div>
 } @else {
 <div class="card rounded-4 border-0 shadow-sm col-12 col-xl-8">
     <div class="card-body p-4">
-        <h1 class="fs-4 fw-semibold mb-4">{{ isEdit() ? 'Modifier l’administrateur' : 'Nouvel administrateur' }}</h1>
+        <h1 class="fs-4 fw-semibold mb-4">
+            {{ isEdit() ? 'Modifier l’administrateur' : 'Nouvel administrateur' }}
+        </h1>
 
         @if (submitError(); as error) {
         <div class="alert alert-danger d-flex align-items-center gap-2 py-2 small" role="alert">
@@ -35,78 +46,97 @@
 
         <form [formRoot]="form">
             <div class="row g-3 mb-4">
-            <div class="col-md-6">
-                <label class="form-label fw-medium text-secondary" for="administrator-first-name">Prénom</label>
-                <input
-                    [class.is-invalid]="form.firstName().touched() && form.firstName().invalid()"
-                    [formField]="form.firstName"
-                    class="form-control"
-                    id="administrator-first-name"
-                    type="text"
-                    autocomplete="given-name"
-                />
-                @if (form.firstName().touched() && form.firstName().invalid()) {
-                <div class="invalid-feedback d-block">
-                    @for (error of form.firstName().errors(); track error.kind) {
-                    <div>{{ error.message }}</div>
+                <div class="col-md-6">
+                    <label
+                        class="form-label fw-medium text-secondary"
+                        for="administrator-first-name"
+                        >Prénom</label
+                    >
+                    <input
+                        [class.is-invalid]="form.firstName().touched() && form.firstName().invalid()"
+                        [formField]="form.firstName"
+                        class="form-control"
+                        id="administrator-first-name"
+                        type="text"
+                        autocomplete="given-name"
+                    />
+                    @if (form.firstName().touched() && form.firstName().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.firstName().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
                     }
                 </div>
-                }
-            </div>
-            <div class="col-md-6">
-                <label class="form-label fw-medium text-secondary" for="administrator-last-name">Nom</label>
-                <input
-                    [class.is-invalid]="form.lastName().touched() && form.lastName().invalid()"
-                    [formField]="form.lastName"
-                    class="form-control"
-                    id="administrator-last-name"
-                    type="text"
-                    autocomplete="family-name"
-                />
-                @if (form.lastName().touched() && form.lastName().invalid()) {
-                <div class="invalid-feedback d-block">
-                    @for (error of form.lastName().errors(); track error.kind) {
-                    <div>{{ error.message }}</div>
+                <div class="col-md-6">
+                    <label class="form-label fw-medium text-secondary" for="administrator-last-name"
+                        >Nom</label
+                    >
+                    <input
+                        [class.is-invalid]="form.lastName().touched() && form.lastName().invalid()"
+                        [formField]="form.lastName"
+                        class="form-control"
+                        id="administrator-last-name"
+                        type="text"
+                        autocomplete="family-name"
+                    />
+                    @if (form.lastName().touched() && form.lastName().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.lastName().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
                     }
                 </div>
-                }
-            </div>
-            <div class="col-12">
-                <label class="form-label fw-medium text-secondary" for="administrator-email">E-mail</label>
-                <input
-                    [class.is-invalid]="form.email().touched() && form.email().invalid()"
-                    [formField]="form.email"
-                    class="form-control"
-                    id="administrator-email"
-                    type="email"
-                    autocomplete="email"
-                />
-                @if (form.email().touched() && form.email().invalid()) {
-                <div class="invalid-feedback d-block">
-                    @for (error of form.email().errors(); track error.kind) {
-                    <div>{{ error.message }}</div>
+                <div class="col-12">
+                    <label class="form-label fw-medium text-secondary" for="administrator-email"
+                        >E-mail</label
+                    >
+                    <input
+                        [class.is-invalid]="form.email().touched() && form.email().invalid()"
+                        [formField]="form.email"
+                        class="form-control"
+                        id="administrator-email"
+                        type="email"
+                        autocomplete="email"
+                    />
+                    @if (form.email().touched() && form.email().invalid()) {
+                    <div class="invalid-feedback d-block">
+                        @for (error of form.email().errors(); track error.kind) {
+                        <div>{{ error.message }}</div>
+                        }
+                    </div>
+                    } @else if (!isEdit()) {
+                    <div class="form-text">
+                        Un e-mail lui sera envoyé à cette adresse pour définir son mot de passe.
+                    </div>
                     }
                 </div>
-                } @else if (!isEdit()) {
-                <div class="form-text">Un e-mail lui sera envoyé à cette adresse pour définir son mot de passe.</div>
-                }
-            </div>
             </div>
 
             <div class="form-check form-switch mb-4">
-                <input [formField]="form.isActive" class="form-check-input" id="administrator-is-active" type="checkbox" role="switch" />
+                <input
+                    [formField]="form.isActive"
+                    class="form-check-input"
+                    id="administrator-is-active"
+                    type="checkbox"
+                    role="switch"
+                />
                 <label class="form-check-label" for="administrator-is-active">Actif</label>
             </div>
 
             <div class="d-flex justify-content-end gap-2">
                 <a class="btn btn-outline-secondary" routerLink="..">Annuler</a>
-                <button type="submit" class="btn btn-primary d-flex align-items-center gap-2" [disabled]="form().submitting()">
+                <button
+                    type="submit"
+                    class="btn btn-primary d-flex align-items-center gap-2"
+                    [disabled]="form().submitting()"
+                >
                     @if (form().submitting()) {
                     <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
                     } @else {
                     <i class="bi bi-check-lg" aria-hidden="true"></i>
-                    }
-                    Enregistrer
+                    } Enregistrer
                 </button>
             </div>
         </form>

@@ -20,13 +20,13 @@ const order = (status: OrderStatusDto): OrderResponseDto => ({
         firstName: 'Paul',
         lastName: 'Martin',
         email: 'paul@example.fr',
-        phone: '+33698765432',
+        phone: '+33698765432'
     },
     billingAddress: { line1: '2 quai Est', line2: '', postalCode: '29200', city: 'Brest' },
     items: [],
     subtotal: 0,
     tax: 0,
-    total: 0,
+    total: 0
 });
 
 describe('OrderCard', () => {
@@ -38,8 +38,8 @@ describe('OrderCard', () => {
             providers: [
                 provideRouter([{ path: '**', children: [] }]),
                 { provide: LOCALE_ID, useValue: 'fr-FR' },
-                { provide: OrderAgainService, useValue: { orderAgain } },
-            ],
+                { provide: OrderAgainService, useValue: { orderAgain } }
+            ]
         });
         const fixture = TestBed.createComponent(OrderCard);
         fixture.componentRef.setInput('order', order(status));
@@ -47,7 +47,7 @@ describe('OrderCard', () => {
         const element = fixture.nativeElement as HTMLElement;
         const button = () =>
             [...element.querySelectorAll('button')].find((candidate) =>
-                candidate.textContent?.includes('Commander à nouveau'),
+                candidate.textContent?.includes('Commander à nouveau')
             );
         return { fixture, button };
     };
@@ -60,7 +60,7 @@ describe('OrderCard', () => {
             const { button } = await render(status);
 
             expect(button()).toBeUndefined();
-        },
+        }
     );
 
     it.each<OrderStatusDto>(['COMPLETED', 'CANCELLED'])(
@@ -70,9 +70,9 @@ describe('OrderCard', () => {
 
             expect(button()).toBeDefined();
             expect(button()?.getAttribute('aria-label')).toBe(
-                'Commander à nouveau la commande n° 2026-11-7',
+                'Commander à nouveau la commande n° 2026-11-7'
             );
-        },
+        }
     );
 
     it('remet la commande dans le panier au clic', async () => {
@@ -82,7 +82,7 @@ describe('OrderCard', () => {
         await fixture.whenStable();
 
         expect(orderAgain).toHaveBeenCalledWith(
-            expect.objectContaining({ id: order('COMPLETED').id }),
+            expect.objectContaining({ id: order('COMPLETED').id })
         );
     });
 

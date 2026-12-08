@@ -1,6 +1,6 @@
 import {
     ProductWithProducerResponseSchema,
-    type ProductWithProducerResponseDto as Product,
+    type ProductWithProducerResponseDto as Product
 } from '@fpm/contracts';
 import { EntityService } from '../../shared/abstract-entity.service';
 import { computed, Injectable, signal, type Signal } from '@angular/core';
@@ -13,7 +13,7 @@ import { CONSTANTS } from '../../shared/constant';
  * Les méthodes `*Resource` s'appellent dans un contexte d'injection.
  */
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class ProductService extends EntityService<Product> {
     protected readonly backendNodes = [CONSTANTS.API_END_POINTS.PRODUCTS];
@@ -26,7 +26,7 @@ export class ProductService extends EntityService<Product> {
     /** Recharge quand `categoryId` change. */
     activeProductsByCategoryResource(categoryId: Signal<string>) {
         return this.entitiesResource(
-            computed(() => ({ categoryId: categoryId(), isAvailable: true })),
+            computed(() => ({ categoryId: categoryId(), isAvailable: true }))
         );
     }
 
@@ -36,7 +36,7 @@ export class ProductService extends EntityService<Product> {
      */
     productsByIds(ids: readonly string[]): Observable<Product[]> {
         return this._requestBackendService.get$(this._validateEntities, this.backendNodes, {
-            productIds: [...ids],
+            productIds: [...ids]
         });
     }
 }

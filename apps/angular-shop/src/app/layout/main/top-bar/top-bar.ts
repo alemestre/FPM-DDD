@@ -7,8 +7,8 @@ import { ProfileMenu } from './profile-menu/profile-menu';
 
 @Component({
     selector: 'app-top-bar',
-  imports: [RouterLink, RouterLinkActive, NgbDropdownModule, ProfileMenu],
-    templateUrl: './top-bar.html',
+    imports: [RouterLink, RouterLinkActive, NgbDropdownModule, ProfileMenu],
+    templateUrl: './top-bar.html'
 })
 export class TopBar {
     private readonly authService = inject(AuthService);

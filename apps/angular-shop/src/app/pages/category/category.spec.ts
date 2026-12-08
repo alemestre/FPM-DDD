@@ -11,12 +11,12 @@ import { Category } from './category';
 const FRUITS: CategoryResponseDto = {
     id: 'c0000000-0000-4000-8000-000000000001',
     name: 'Fruits & Légumes',
-    slug: 'fruits-legumes',
+    slug: 'fruits-legumes'
 };
 const VIANDES: CategoryResponseDto = {
     id: 'c0000000-0000-4000-8000-000000000002',
     name: 'Viandes',
-    slug: 'viandes',
+    slug: 'viandes'
 };
 
 describe('Category', () => {
@@ -51,8 +51,8 @@ describe('Category', () => {
                 provideHttpClient(),
                 provideHttpClientTesting(),
                 { provide: ActivatedRoute, useValue: { paramMap } },
-                { provide: NotificationService, useValue: notificationService },
-            ],
+                { provide: NotificationService, useValue: notificationService }
+            ]
         });
         http = TestBed.inject(HttpTestingController);
         const fixture = TestBed.createComponent(Category);
@@ -91,7 +91,7 @@ describe('Category', () => {
         await settle(fixture);
         http.expectOne(isProductsOf('c0000000-0000-4000-8000-000000000001')).flush({
             success: true,
-            data: [],
+            data: []
         });
 
         paramMap.next(convertToParamMap({ slug: 'viandes' }));

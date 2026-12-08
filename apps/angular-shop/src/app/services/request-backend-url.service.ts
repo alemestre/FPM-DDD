@@ -32,7 +32,7 @@ export class RequestBackendService {
                 params: this._resolveParams(query),
                 observe: 'body',
                 responseType: 'json',
-                withCredentials: true,
+                withCredentials: true
             })
             .pipe(map(validator));
     }
@@ -40,14 +40,14 @@ export class RequestBackendService {
     getWithHeaders$<R>(
         validator: RequestValidator<R>,
         nodes: Nodes,
-        query?: Query,
+        query?: Query
     ): Observable<[R, Dictionary<string | null>]> {
         return this._httpClient
             .get<unknown>(this.buildResourceUrl(nodes), {
                 params: this._resolveParams(query),
                 observe: 'response',
                 responseType: 'json',
-                withCredentials: true,
+                withCredentials: true
             })
             .pipe(
                 concatMap(async (response) => {
@@ -55,11 +55,11 @@ export class RequestBackendService {
                     const filteredHeaders: Dictionary<string | null> = _.fromPairs(
                         response.headers
                             .keys()
-                            .map((header) => [header, response.headers.get(header)]),
+                            .map((header) => [header, response.headers.get(header)])
                     );
                     const result: [R, Dictionary<string | null>] = [body, filteredHeaders];
                     return result;
-                }),
+                })
             );
     }
 
@@ -85,8 +85,7 @@ export class RequestBackendService {
     /** URL complète sous `environment.apiUrl`, avec la query encodée par `qs`. */
     public buildRequestUrl(nodes: Nodes, query?: Query) {
         const path = this.buildResourceUrl(nodes);
-        if (query === undefined)
-          return path;
+        if (query === undefined) return path;
         const queryString = qs.stringify(resolveValue(query), QS_OPTIONS);
         return queryString === '' ? path : `${path}?${queryString}`;
     }
@@ -113,10 +112,7 @@ export class RequestBackendService {
      * `options` est relue à chaque changement des signaux qu'elle lit ; `undefined` : aucune requête.
      * À appeler dans un contexte d'injection.
      */
-    getResource<R>(
-        validator: RequestValidator<R>,
-        options: () => MaybeUndefined<ResourceRequest>,
-    ) {
+    getResource<R>(validator: RequestValidator<R>, options: () => MaybeUndefined<ResourceRequest>) {
         return httpResource<R>(
             () => {
                 const value = options();
@@ -124,10 +120,10 @@ export class RequestBackendService {
                 return {
                     url: this.buildResourceUrl(value.nodes),
                     params: this.buildResourceParams(value.query),
-                    withCredentials: true,
+                    withCredentials: true
                 };
             },
-            { parse: validator },
+            { parse: validator }
         );
     }
 }

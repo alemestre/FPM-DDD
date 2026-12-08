@@ -22,12 +22,12 @@ describe('MainLayout', () => {
                 provideRouter([]),
                 {
                     provide: AuthService,
-                    useValue: { isConnected: signal(false), logout: () => of(null) },
+                    useValue: { isConnected: signal(false), logout: () => of(null) }
                 },
                 { provide: CartService, useValue: { totalItems: signal(0) } },
                 provideHttpClient(),
-                provideHttpClientTesting(),
-            ],
+                provideHttpClientTesting()
+            ]
         }).compileComponents();
 
         fixture = TestBed.createComponent(MainLayout);
@@ -43,7 +43,7 @@ describe('MainLayout', () => {
         const header = element.querySelector('header.sticky-top');
 
         expect(
-            Array.from(header?.children ?? []).map((child) => child.tagName.toLowerCase()),
+            Array.from(header?.children ?? []).map((child) => child.tagName.toLowerCase())
         ).toEqual(['app-top-bar', 'app-category-nav']);
     });
 

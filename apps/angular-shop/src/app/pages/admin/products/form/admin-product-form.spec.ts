@@ -14,12 +14,12 @@ import {
     POMMES,
     productPageProviders,
     settle,
-    VERGER_FERME,
+    VERGER_FERME
 } from '../testing';
 import { AdminProductForm } from './admin-product-form';
 
 const createConfirmDialog = () => ({
-    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true),
+    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true)
 });
 const createNotifications = () => ({ showSuccess: vi.fn(), showError: vi.fn() });
 
@@ -36,7 +36,7 @@ const FIELDS = {
     itemSizeAmount: 'product-item-size-amount',
     itemSizeUnit: 'product-item-size-unit',
     stock: 'product-stock',
-    minStock: 'product-min-stock',
+    minStock: 'product-min-stock'
 } as const;
 type Field = keyof typeof FIELDS;
 const isField = (name: string): name is Field => name in FIELDS;
@@ -53,7 +53,7 @@ const POMMES_BODY: ProductRequestDto = {
     minStock: 5,
     unit: 'KG',
     content: null,
-    isAvailable: true,
+    isAvailable: true
 };
 
 describe('AdminProductForm', () => {
@@ -68,10 +68,10 @@ describe('AdminProductForm', () => {
                 provideRouter([
                     { path: 'admin/produits/nouveau', component: AdminProductForm },
                     { path: 'admin/produits/:id/modifier', component: AdminProductForm },
-                    { path: 'admin/produits/:id', children: [] },
+                    { path: 'admin/produits/:id', children: [] }
                 ]),
-                ...productPageProviders(createConfirmDialog(), notifications),
-            ],
+                ...productPageProviders(createConfirmDialog(), notifications)
+            ]
         });
         http = TestBed.inject(HttpTestingController);
         harness = await RouterTestingHarness.create();
@@ -108,7 +108,7 @@ describe('AdminProductForm', () => {
             categoryId: FRUITS.id,
             price: '3.5',
             stock: '20',
-            minStock: '5',
+            minStock: '5'
         });
     const submit = async () => {
         element().querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
@@ -124,7 +124,7 @@ describe('AdminProductForm', () => {
     const flushLists = () => {
         http.expectOne(ADMIN_PRODUCERS_URL).flush({
             success: true,
-            data: [FERME_DU_BOIS, VERGER_FERME],
+            data: [FERME_DU_BOIS, VERGER_FERME]
         });
         http.expectOne(CATEGORIES_URL).flush({ success: true, data: [FRUITS, BOISSONS] });
     };
@@ -152,7 +152,7 @@ describe('AdminProductForm', () => {
             expect(optionsOf('categoryId')).toEqual([
                 'Choisir une catégorie',
                 'Fruits',
-                'Boissons',
+                'Boissons'
             ]);
         });
 
@@ -195,7 +195,7 @@ describe('AdminProductForm', () => {
             expect(request.request.body).toEqual({
                 ...POMMES_BODY,
                 unit: 'LOT',
-                content: { itemCount: 4, itemSize: { amount: 125, unit: 'g' } },
+                content: { itemCount: 4, itemSize: { amount: 125, unit: 'g' } }
             });
             request.flush({ success: true, data: POMMES });
             await settle();
@@ -215,7 +215,7 @@ describe('AdminProductForm', () => {
             expect(request.request.body).toEqual({
                 ...POMMES_BODY,
                 unit: 'BOUTEILLE',
-                content: { itemCount: 1, itemSize: { amount: 0.75, unit: 'l' } },
+                content: { itemCount: 1, itemSize: { amount: 0.75, unit: 'l' } }
             });
             request.flush({ success: true, data: POMMES });
             await settle();
@@ -230,7 +230,7 @@ describe('AdminProductForm', () => {
             expect(request.request.body).toEqual({
                 ...POMMES_BODY,
                 unit: 'DOUZAINE',
-                content: null,
+                content: null
             });
             request.flush({ success: true, data: POMMES });
             await settle();
@@ -274,14 +274,14 @@ describe('AdminProductForm', () => {
 
             http.expectOne(ADMIN_PRODUCTS_URL).flush(
                 { message: "Le producteur ou la catégorie du produit n'existe pas" },
-                { status: 400, statusText: 'Bad Request' },
+                { status: 400, statusText: 'Bad Request' }
             );
             await settle();
 
             await vi.waitFor(() =>
                 expect(element().querySelector('.alert-danger')?.textContent).toContain(
-                    "Le producteur ou la catégorie du produit n'existe pas",
-                ),
+                    "Le producteur ou la catégorie du produit n'existe pas"
+                )
             );
             expect(currentUrl()).toBe('/admin/produits/nouveau');
         });
@@ -298,14 +298,14 @@ describe('AdminProductForm', () => {
             unit: 'BOUTEILLE',
             content: { itemCount: 1, itemSize: { amount: 0.75, unit: 'l' } },
             referencePrice: { amount: 8, unit: 'l' },
-            isAvailable: false,
+            isAvailable: false
         };
 
         beforeEach(async () => {
             await harness.navigateByUrl(`/admin/produits/${POMMES.id}/modifier`);
             http.expectOne(`${ADMIN_PRODUCTS_URL}/${POMMES.id}`).flush({
                 success: true,
-                data: CIDRE,
+                data: CIDRE
             });
             flushLists();
             await settle();
@@ -329,7 +329,7 @@ describe('AdminProductForm', () => {
             expect(optionsOf('producerId')).toEqual([
                 'Choisir un producteur',
                 'Ferme du Bois',
-                'Verger fermé',
+                'Verger fermé'
             ]);
         });
 
@@ -351,7 +351,7 @@ describe('AdminProductForm', () => {
                 minStock: 5,
                 unit: 'BOUTEILLE',
                 content: { itemCount: 1, itemSize: { amount: 0.75, unit: 'l' } },
-                isAvailable: true,
+                isAvailable: true
             });
             request.flush({ success: true, data: { ...CIDRE, price: 6.5, isAvailable: true } });
             await settle();
@@ -366,7 +366,7 @@ describe('AdminProductForm', () => {
             await harness.navigateByUrl(`/admin/produits/${POMMES.id}/modifier`);
             http.expectOne(`${ADMIN_PRODUCTS_URL}/${POMMES.id}`).flush({
                 success: true,
-                data: { ...POMMES, vatRate: 7 },
+                data: { ...POMMES, vatRate: 7 }
             });
             flushLists();
             await settle();

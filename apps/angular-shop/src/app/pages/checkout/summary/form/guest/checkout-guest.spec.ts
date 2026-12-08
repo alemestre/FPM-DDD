@@ -22,8 +22,8 @@ describe('CheckoutGuest', () => {
             providers: [
                 provideRouter([{ path: '**', children: [] }]),
                 provideHttpClient(),
-                provideHttpClientTesting(),
-            ],
+                provideHttpClientTesting()
+            ]
         });
         http = TestBed.inject(HttpTestingController);
         navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -38,7 +38,7 @@ describe('CheckoutGuest', () => {
         phone: '06 98 76 54 32',
         line1: ' 2 quai Est ',
         postalCode: '29200',
-        city: 'Brest',
+        city: 'Brest'
     };
 
     beforeEach(() => {
@@ -73,8 +73,8 @@ describe('CheckoutGuest', () => {
                 firstName: 'Paul',
                 lastName: 'Martin',
                 email: 'paul@example.fr',
-                phone: '06 98 76 54 32',
-            },
+                phone: '06 98 76 54 32'
+            }
         });
         request.flush({ success: true, data: ORDER });
         await page.settle();
@@ -103,7 +103,7 @@ describe('CheckoutGuest', () => {
 
         http.expectOne(GUEST_ORDERS_URL).flush(
             { message: 'Le produit "Farine de blé" n\'est plus disponible' },
-            { status: 400, statusText: 'Bad Request' },
+            { status: 400, statusText: 'Bad Request' }
         );
         await page.settle();
 
@@ -115,7 +115,9 @@ describe('CheckoutGuest', () => {
     it("propose de revenir à l'identification pour se connecter", async () => {
         await createComponent();
 
-        const link = page.element().querySelector<HTMLAnchorElement>('a[href="/checkout/identification"]');
+        const link = page
+            .element()
+            .querySelector<HTMLAnchorElement>('a[href="/checkout/identification"]');
         expect(link?.textContent).toContain('Se connecter');
     });
 

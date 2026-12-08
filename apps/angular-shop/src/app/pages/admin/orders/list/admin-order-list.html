@@ -1,0 +1,14 @@
+<app-entities-list
+    [tableOptions]="tableOptions()"
+    (reload)="onReload()"
+    (pageChange)="onPageChange($event)"
+    (perPageChange)="onPerPageChange($event)"
+    (sortChange)="onSortChange($event)"
+    (applyFilters)="onFilterChange($event)"
+    [entityGender]="entityGender"
+    [entityName]="entityName"
+    icon="bi-receipt"
+    [creatable]="false"
+    [error]="error()"
+    [isLoading]="isLoading()"
+/>

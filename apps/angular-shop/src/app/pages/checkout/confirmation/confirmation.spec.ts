@@ -20,7 +20,7 @@ const order: OrderResponseDto = {
         firstName: 'Paul',
         lastName: 'Martin',
         email: 'paul@example.fr',
-        phone: '+33698765432',
+        phone: '+33698765432'
     },
     billingAddress: { line1: '2 quai Est', line2: '', postalCode: '29200', city: 'Brest' },
     items: [
@@ -31,12 +31,12 @@ const order: OrderResponseDto = {
             vatRate: 5.5,
             quantity: 2,
             confirmedQuantity: 2,
-            total: 5.28,
-        },
+            total: 5.28
+        }
     ],
     subtotal: 5,
     tax: 0.28,
-    total: 5.28,
+    total: 5.28
 };
 
 describe('Confirmation', () => {
@@ -45,8 +45,8 @@ describe('Confirmation', () => {
             imports: [Confirmation],
             providers: [
                 provideRouter([{ path: '**', children: [] }]),
-                { provide: LOCALE_ID, useValue: 'fr-FR' },
-            ],
+                { provide: LOCALE_ID, useValue: 'fr-FR' }
+            ]
         });
         if (lastOrder) TestBed.inject(CheckoutSessionService).completeOrder(lastOrder);
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

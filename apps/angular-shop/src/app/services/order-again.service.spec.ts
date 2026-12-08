@@ -1,7 +1,7 @@
 import type {
     OrderItemResponseDto,
     OrderResponseDto,
-    ProductWithProducerResponseDto,
+    ProductWithProducerResponseDto
 } from '@fpm/contracts';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -29,13 +29,13 @@ const product = (id: string, isAvailable = true): ProductWithProducerResponseDto
     unit: 'KG',
     content: null,
     referencePrice: { amount: 2.5, unit: 'kg' },
-    isAvailable,
+    isAvailable
 });
 
 const item = (
     productId: string,
     quantity: number,
-    confirmedQuantity: number,
+    confirmedQuantity: number
 ): OrderItemResponseDto => ({
     productId,
     productName: `Produit ${productId}`,
@@ -43,7 +43,7 @@ const item = (
     vatRate: 5.5,
     quantity,
     confirmedQuantity,
-    total: 0,
+    total: 0
 });
 
 const order = (items: OrderItemResponseDto[]): OrderResponseDto => ({
@@ -57,13 +57,13 @@ const order = (items: OrderItemResponseDto[]): OrderResponseDto => ({
         firstName: 'Paul',
         lastName: 'Martin',
         email: 'paul@example.fr',
-        phone: '+33698765432',
+        phone: '+33698765432'
     },
     billingAddress: { line1: '2 quai Est', line2: '', postalCode: '29200', city: 'Brest' },
     items,
     subtotal: 0,
     tax: 0,
-    total: 0,
+    total: 0
 });
 
 describe('OrderAgainService', () => {
@@ -79,8 +79,8 @@ describe('OrderAgainService', () => {
             providers: [
                 provideHttpClient(),
                 provideHttpClientTesting(),
-                provideRouter([{ path: '**', children: [] }]),
-            ],
+                provideRouter([{ path: '**', children: [] }])
+            ]
         });
         service = TestBed.inject(OrderAgainService);
         http = TestBed.inject(HttpTestingController);
@@ -100,7 +100,7 @@ describe('OrderAgainService', () => {
     /** Lance `orderAgain` et répond à l'appel `/products` avec `products`. */
     const orderAgain = async (
         items: OrderItemResponseDto[],
-        products: ProductWithProducerResponseDto[],
+        products: ProductWithProducerResponseDto[]
     ) => {
         const done = service.orderAgain(order(items));
         const request = http.expectOne((req) => req.url === `${environment.apiUrl}/products`);
@@ -114,12 +114,12 @@ describe('OrderAgainService', () => {
     it('met dans le panier les quantités confirmées par la boutique, pas celles commandées', async () => {
         await orderAgain(
             [item(FLOUR_ID, 3, 1), item(PASTA_ID, 2, 2)],
-            [product(FLOUR_ID), product(PASTA_ID)],
+            [product(FLOUR_ID), product(PASTA_ID)]
         );
 
         expect(cartQuantities()).toEqual([
             [FLOUR_ID, 1],
-            [PASTA_ID, 2],
+            [PASTA_ID, 2]
         ]);
         expect(notifications.showSuccess).toHaveBeenCalledWith('Produits ajoutés au panier');
         expect(navigate).toHaveBeenCalledWith('/panier');
@@ -128,7 +128,7 @@ describe('OrderAgainService', () => {
     it('ne demande que les produits gardés par la boutique : un produit retiré est ignoré', async () => {
         const request = await orderAgain(
             [item(FLOUR_ID, 3, 3), item(PASTA_ID, 2, 0)],
-            [product(FLOUR_ID)],
+            [product(FLOUR_ID)]
         );
 
         expect(request.params.getAll('productIds')).toEqual([FLOUR_ID]);
@@ -145,12 +145,12 @@ describe('OrderAgainService', () => {
     it('ignore et signale les produits indisponibles ou supprimés du catalogue', async () => {
         await orderAgain(
             [item(FLOUR_ID, 1, 1), item(PASTA_ID, 1, 1), item(HONEY_ID, 1, 1)],
-            [product(FLOUR_ID), product(PASTA_ID, false)],
+            [product(FLOUR_ID), product(PASTA_ID, false)]
         );
 
         expect(cartQuantities()).toEqual([[FLOUR_ID, 1]]);
         expect(notifications.showInfo).toHaveBeenCalledWith(
-            '1 produit(s) ajouté(s) au panier, 2 indisponible(s)',
+            '1 produit(s) ajouté(s) au panier, 2 indisponible(s)'
         );
         expect(navigate).toHaveBeenCalledWith('/panier');
     });
@@ -160,15 +160,15 @@ describe('OrderAgainService', () => {
 
         await orderAgain(
             [item(FLOUR_ID, 1, 1), item(PASTA_ID, 1, 1)],
-            [product(FLOUR_ID), product(PASTA_ID)],
+            [product(FLOUR_ID), product(PASTA_ID)]
         );
 
         expect(cartQuantities()).toEqual([
             [PASTA_ID, 10],
-            [FLOUR_ID, 1],
+            [FLOUR_ID, 1]
         ]);
         expect(notifications.showInfo).toHaveBeenCalledWith(
-            '1 produit(s) ajouté(s) au panier, 1 indisponible(s)',
+            '1 produit(s) ajouté(s) au panier, 1 indisponible(s)'
         );
     });
 
@@ -177,7 +177,7 @@ describe('OrderAgainService', () => {
 
         expect(cart.isEmpty()).toBe(true);
         expect(notifications.showError).toHaveBeenCalledWith(
-            'Aucun produit de cette commande n’est disponible',
+            'Aucun produit de cette commande n’est disponible'
         );
         expect(navigate).not.toHaveBeenCalled();
     });
@@ -194,13 +194,13 @@ describe('OrderAgainService', () => {
         const done = service.orderAgain(order([item(FLOUR_ID, 1, 1)]));
         http.expectOne((req) => req.url === `${environment.apiUrl}/products`).flush(null, {
             status: 500,
-            statusText: 'Server Error',
+            statusText: 'Server Error'
         });
         await done;
 
         expect(cart.isEmpty()).toBe(true);
         expect(notifications.showError).toHaveBeenCalledWith(
-            'Impossible de reprendre cette commande pour le moment. Veuillez réessayer.',
+            'Impossible de reprendre cette commande pour le moment. Veuillez réessayer.'
         );
         expect(navigate).not.toHaveBeenCalled();
     });

@@ -19,7 +19,7 @@ const normalize = (value: string) =>
 @Component({
     selector: 'app-home',
     imports: [ProductCard, SearchBar],
-    templateUrl: './home.html',
+    templateUrl: './home.html'
 })
 export class Home extends Products {
     protected readonly productsResource = this.productsService.availableProductsResource();
@@ -30,9 +30,9 @@ export class Home extends Products {
     private readonly debouncedSearchTerm = toSignal(
         toObservable(this.searchTerm).pipe(
             debounceTime(SEARCH_DEBOUNCE_MS),
-            distinctUntilChanged(),
+            distinctUntilChanged()
         ),
-        { initialValue: '' },
+        { initialValue: '' }
     );
 
     readonly filteredProducts = computed(() => {

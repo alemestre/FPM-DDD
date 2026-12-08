@@ -15,7 +15,7 @@ export const STATUS_BADGES: Readonly<Record<OrderStatusDto, StatusBadge>> = {
     COMPLETED: {
         label: 'Retirée',
         icon: 'bi-check2-all',
-        classes: 'bg-secondary-subtle text-secondary',
+        classes: 'bg-secondary-subtle text-secondary'
     },
-    CANCELLED: { label: 'Annulée', icon: 'bi-x-circle', classes: 'bg-danger-subtle text-danger' },
+    CANCELLED: { label: 'Annulée', icon: 'bi-x-circle', classes: 'bg-danger-subtle text-danger' }
 };

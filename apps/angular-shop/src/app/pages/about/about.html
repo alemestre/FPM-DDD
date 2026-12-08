@@ -72,19 +72,19 @@
 
         <ngb-carousel class="farm-carousel d-block mx-auto" [interval]="5000">
             @for (slide of farmSlides; track slide.src) {
-                <ng-template ngbSlide>
-                    <img
-                        [src]="slide.src"
-                        [alt]="slide.alt"
-                        class="d-block w-100 h-100 object-fit-cover"
-                    />
+            <ng-template ngbSlide>
+                <img
+                    [src]="slide.src"
+                    [alt]="slide.alt"
+                    class="d-block w-100 h-100 object-fit-cover"
+                />
 
-                    <div class="carousel-caption z-1 text-start">
-                        <h3 class="fs-2 fw-bold mb-3">{{ slide.title }}</h3>
+                <div class="carousel-caption z-1 text-start">
+                    <h3 class="fs-2 fw-bold mb-3">{{ slide.title }}</h3>
 
-                        <p class="mb-0">{{ slide.text }}</p>
-                    </div>
-                </ng-template>
+                    <p class="mb-0">{{ slide.text }}</p>
+                </div>
+            </ng-template>
             }
         </ngb-carousel>
     </div>

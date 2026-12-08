@@ -3,11 +3,10 @@ import { AdminProductService } from '../../../../services/entities/admin/admin-p
 import { EntitiesList, EntitySortKey } from '../../../../shared/CRUD/entities-list';
 import { CategoryService } from '../../../../services/entities/category.service';
 import { TableColumns, TableHeaders } from '../../../../components/table/types';
-import { TableComponent } from '../../../../components/table/table.component';
+import { EntitiesListComponent } from '../../../../components/entities-list/entities-list.component';
 import { TableFiltersDesc } from '../../../../components/table/types.filter';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { formatPrice, PRODUCT_SPECS } from '../constants';
-import { RouterLink } from '@angular/router';
 import { upperFirst } from 'lodash';
 
 /**
@@ -16,9 +15,9 @@ import { upperFirst } from 'lodash';
  */
 @Component({
     selector: 'app-admin-product-list',
-    imports: [RouterLink, TableComponent],
+    imports: [EntitiesListComponent],
     templateUrl: './admin-product-list.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
     protected readonly entityService = inject(AdminProductService);
@@ -36,9 +35,9 @@ export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
                     { label: 'Prix HT', sortable: true, column: 'price' },
                     { label: 'Stock', sortable: true, column: 'stock' },
                     { label: 'Disponibilité' },
-                    { label: 'Actions' },
-                ],
-            },
+                    { label: 'Actions' }
+                ]
+            }
         ];
     }
 
@@ -51,13 +50,13 @@ export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
             {
                 type: 'badge',
                 value: String(product.stock),
-                badgeClass: isLow ? 'text-bg-warning' : 'text-bg-light',
+                badgeClass: isLow ? 'text-bg-warning' : 'text-bg-light'
             },
             {
                 type: 'badge',
                 value: product.isAvailable ? 'Disponible' : 'Indisponible',
-                badgeClass: product.isAvailable ? 'text-bg-success' : 'text-bg-secondary',
-            },
+                badgeClass: product.isAvailable ? 'text-bg-success' : 'text-bg-secondary'
+            }
         ];
     }
 
@@ -67,7 +66,10 @@ export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
         const categories = this.categoriesResource.hasValue()
             ? this.categoriesResource.value()
             : [];
-      const categoriesOptions = categories.map(category => ({ name: category.id, value: upperFirst(category.name) }));
+        const categoriesOptions = categories.map((category) => ({
+            name: category.id,
+            value: upperFirst(category.name)
+        }));
 
         return [
             {
@@ -76,15 +78,15 @@ export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
                 type: 'select',
                 options: [
                     { name: 'true', value: 'Disponible' },
-                  { name: 'false', value: 'Indisponible' }
+                    { name: 'false', value: 'Indisponible' }
                 ]
             },
             {
                 name: 'categoryId',
                 label: 'Catégorie',
                 type: 'select',
-              options: categoriesOptions
-            },
+                options: categoriesOptions
+            }
         ];
     }
 }

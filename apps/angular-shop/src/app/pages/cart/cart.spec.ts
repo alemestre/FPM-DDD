@@ -22,7 +22,7 @@ const product = (id: string, price: number): ProductWithProducerResponseDto => (
     unit: 'KG',
     content: null,
     referencePrice: { amount: price, unit: 'kg' },
-    isAvailable: true,
+    isAvailable: true
 });
 
 describe('CartComponent', () => {
@@ -33,7 +33,7 @@ describe('CartComponent', () => {
     const createComponent = async () => {
         TestBed.configureTestingModule({
             imports: [CartComponent],
-            providers: [provideRouter([])],
+            providers: [provideRouter([])]
         });
         const fixture = TestBed.createComponent(CartComponent);
         const cart = TestBed.inject(CartService);
@@ -83,7 +83,7 @@ describe('CartComponent', () => {
         await fixture.whenStable();
 
         const clearButton = [...element.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
-            b.textContent?.includes('Vider le panier'),
+            b.textContent?.includes('Vider le panier')
         );
         expect(clearButton).toBeDefined();
         clearButton?.click();
@@ -104,8 +104,8 @@ describe('CartComponent : saisie de la quantité', () => {
                 provideRouter([]),
                 provideHttpClient(),
                 provideHttpClientTesting(),
-                { provide: AuthService, useValue: { isConnected: signal(connected) } },
-            ],
+                { provide: AuthService, useValue: { isConnected: signal(connected) } }
+            ]
         });
         const fixture = TestBed.createComponent(CartComponent);
         await fixture.whenStable();
@@ -114,7 +114,7 @@ describe('CartComponent : saisie de la quantité', () => {
             fixture,
             cart: TestBed.inject(CartService),
             http: TestBed.inject(HttpTestingController),
-            quantityInput: () => element.querySelector<HTMLInputElement>('#quantity-p-1'),
+            quantityInput: () => element.querySelector<HTMLInputElement>('#quantity-p-1')
         };
     };
 
@@ -152,14 +152,14 @@ describe('CartComponent : saisie de la quantité', () => {
         const { fixture, http, quantityInput } = await createComponent(true);
         http.expectOne(`${environment.apiUrl}/cart`).flush({
             success: true,
-            data: { items: [{ product: product('p-1', 10), quantity: 2 }] },
+            data: { items: [{ product: product('p-1', 10), quantity: 2 }] }
         });
         await fixture.whenStable();
 
         type(quantityInput(), '8');
         http.expectOne(`${environment.apiUrl}/cart/items/p-1`).flush(
             { message: 'Stock insuffisant pour "Produit p-1" : 4 disponible(s)' },
-            { status: 400, statusText: 'Bad Request' },
+            { status: 400, statusText: 'Bad Request' }
         );
         await fixture.whenStable();
 
@@ -171,14 +171,14 @@ describe('CartComponent : saisie de la quantité', () => {
         const { fixture, http, quantityInput } = await createComponent(true);
         http.expectOne(`${environment.apiUrl}/cart`).flush({
             success: true,
-            data: { items: [{ product: product('p-1', 10), quantity: 2 }] },
+            data: { items: [{ product: product('p-1', 10), quantity: 2 }] }
         });
         await fixture.whenStable();
 
         type(quantityInput(), '4');
         http.expectOne(`${environment.apiUrl}/cart/items/p-1`).flush({
             success: true,
-            data: { items: [{ product: product('p-1', 10), quantity: 4 }] },
+            data: { items: [{ product: product('p-1', 10), quantity: 4 }] }
         });
         await fixture.whenStable();
 

@@ -17,8 +17,8 @@ describe('App', () => {
             providers: [
                 provideRouter([]),
                 { provide: AuthService, useValue: { sessionChecked } },
-                { provide: CartService, useValue: { restored } },
-            ],
+                { provide: CartService, useValue: { restored } }
+            ]
         }).compileComponents();
     });
 

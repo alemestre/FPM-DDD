@@ -26,7 +26,7 @@ const order = (status: OrderStatusDto): OrderResponseDto => ({
         firstName: 'Paul',
         lastName: 'Martin',
         email: 'paul@example.fr',
-        phone: '+33698765432',
+        phone: '+33698765432'
     },
     billingAddress: { line1: '2 quai Est', line2: '', postalCode: '29200', city: 'Brest' },
     items: [
@@ -37,12 +37,12 @@ const order = (status: OrderStatusDto): OrderResponseDto => ({
             vatRate: 5.5,
             quantity: 2,
             confirmedQuantity: 2,
-            total: 5.28,
-        },
+            total: 5.28
+        }
     ],
     subtotal: 5,
     tax: 0.28,
-    total: 5.28,
+    total: 5.28
 });
 
 describe('OrderDetail', () => {
@@ -55,8 +55,8 @@ describe('OrderDetail', () => {
                 provideHttpClientTesting(),
                 provideRouter([{ path: 'profil/commandes/:id', component: OrderDetail }]),
                 { provide: LOCALE_ID, useValue: 'fr-FR' },
-                { provide: OrderAgainService, useValue: { orderAgain } },
-            ],
+                { provide: OrderAgainService, useValue: { orderAgain } }
+            ]
         });
         const harness = await RouterTestingHarness.create(`/profil/commandes/${ORDER_ID}`);
         TestBed.inject(HttpTestingController)
@@ -67,7 +67,7 @@ describe('OrderDetail', () => {
         const element = harness.routeNativeElement as HTMLElement;
         const button = () =>
             [...element.querySelectorAll('button')].find((candidate) =>
-                candidate.textContent?.includes('Commander à'),
+                candidate.textContent?.includes('Commander à')
             );
         return { harness, button };
     };

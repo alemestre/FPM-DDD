@@ -9,7 +9,7 @@ import { TitleCasePipe } from '@angular/common';
     selector: 'app-category-nav',
     imports: [RouterLink, RouterLinkActive, NgbCollapseModule, TitleCasePipe],
     templateUrl: './category-nav.html',
-    styleUrl: './category-nav.css',
+    styleUrl: './category-nav.css'
 })
 export class CategoryNav {
     private readonly categoriesService = inject(CategoryService);
@@ -21,7 +21,7 @@ export class CategoryNav {
 
     /** Vide pendant le chargement ou en cas d'erreur : le lien « À propos » reste affiché. */
     protected readonly categories = computed<CategoryResponseDto[]>(() =>
-        this.categoriesResource.hasValue() ? this.categoriesResource.value() : [],
+        this.categoriesResource.hasValue() ? this.categoriesResource.value() : []
     );
 
     protected closeMenu(): void {

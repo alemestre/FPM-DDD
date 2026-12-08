@@ -37,14 +37,14 @@ export const CONTACT_FIELDS: readonly BillingFieldConfig<keyof ContactModel>[] =
         label: 'Prénom',
         type: 'text',
         autocomplete: 'given-name',
-        columnClass: 'col-sm-6',
+        columnClass: 'col-sm-6'
     },
     {
         key: 'lastName',
         label: 'Nom',
         type: 'text',
         autocomplete: 'family-name',
-        columnClass: 'col-sm-6',
+        columnClass: 'col-sm-6'
     },
     {
         key: 'email',
@@ -52,7 +52,7 @@ export const CONTACT_FIELDS: readonly BillingFieldConfig<keyof ContactModel>[] =
         type: 'email',
         autocomplete: 'email',
         columnClass: 'col-sm-6',
-        placeholder: 'vous@exemple.fr',
+        placeholder: 'vous@exemple.fr'
     },
     {
         key: 'phone',
@@ -60,8 +60,8 @@ export const CONTACT_FIELDS: readonly BillingFieldConfig<keyof ContactModel>[] =
         type: 'tel',
         autocomplete: 'tel',
         columnClass: 'col-sm-6',
-        placeholder: '06 12 34 56 78',
-    },
+        placeholder: '06 12 34 56 78'
+    }
 ];
 
 export const ADDRESS_FIELDS: readonly BillingFieldConfig<keyof AddressModel>[] = [
@@ -71,7 +71,7 @@ export const ADDRESS_FIELDS: readonly BillingFieldConfig<keyof AddressModel>[] =
         type: 'text',
         autocomplete: 'address-line1',
         columnClass: 'col-12',
-        placeholder: '12 rue des Lilas',
+        placeholder: '12 rue des Lilas'
     },
     {
         key: 'line2',
@@ -79,29 +79,29 @@ export const ADDRESS_FIELDS: readonly BillingFieldConfig<keyof AddressModel>[] =
         type: 'text',
         autocomplete: 'address-line2',
         columnClass: 'col-12',
-        placeholder: 'Bâtiment, étage…',
+        placeholder: 'Bâtiment, étage…'
     },
     {
         key: 'postalCode',
         label: 'Code postal',
         type: 'text',
         autocomplete: 'postal-code',
-        columnClass: 'col-sm-4',
+        columnClass: 'col-sm-4'
     },
     {
         key: 'city',
         label: 'Ville',
         type: 'text',
         autocomplete: 'address-level2',
-        columnClass: 'col-sm-8',
-    },
+        columnClass: 'col-sm-8'
+    }
 ];
 
 export const addressSchema = schema<AddressModel>((path) => {
     required(path.line1, { message: "L'adresse est obligatoire." });
     required(path.postalCode, { message: 'Le code postal est obligatoire.' });
     pattern(path.postalCode, POSTAL_CODE_PATTERN, {
-        message: 'Le code postal doit contenir 5 chiffres.',
+        message: 'Le code postal doit contenir 5 chiffres.'
     });
     required(path.city, { message: 'La ville est obligatoire.' });
 });

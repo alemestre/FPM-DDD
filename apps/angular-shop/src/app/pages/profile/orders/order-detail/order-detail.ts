@@ -12,7 +12,7 @@ import { map } from 'rxjs';
     selector: 'app-order-detail',
     imports: [DatePipe, RouterLink, CurrencyPipe],
     templateUrl: './order-detail.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class OrderDetail {
     private readonly ordersService = inject(OrdersService);
@@ -22,13 +22,13 @@ export class OrderDetail {
     private readonly orderId = toSignal(
         this.route.paramMap.pipe(map((params) => params.get('id'))),
         {
-            initialValue: null,
-        },
+            initialValue: null
+        }
     );
 
     protected readonly orderResource = this.ordersService.myOrderResource(this.orderId);
     protected readonly order = computed<OrderResponseDto | undefined>(() =>
-        this.orderResource.hasValue() ? this.orderResource.value().data : undefined,
+        this.orderResource.hasValue() ? this.orderResource.value().data : undefined
     );
 
     protected readonly isLoading = this.orderResource.isLoading;

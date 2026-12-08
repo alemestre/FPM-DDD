@@ -6,7 +6,7 @@ describe('SearchBar', () => {
         const fixture = TestBed.createComponent(SearchBar);
         fixture.detectChanges();
         const field = (fixture.nativeElement as HTMLElement).querySelector(
-            'input',
+            'input'
         ) as HTMLInputElement;
         return { fixture, field };
     };

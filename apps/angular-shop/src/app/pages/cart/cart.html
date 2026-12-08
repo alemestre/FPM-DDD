@@ -1,28 +1,21 @@
 <section class="container-fluid py-4 px-4">
-<div class="container-fluid">
-  <h1 class="h4 fw-bold text-secondary mb-2">Votre panier</h1>
-</div>
-<!-- Contenu du panier -->
-<div class="container-fluid py-4">
-
-  <div class="row g-4">
-
-    <!-- Liste des produits -->
-    <div class="col-12 col-lg-8">
-
-      <app-cart-list></app-cart-list>
-
+    <div class="container-fluid">
+        <h1 class="h4 fw-bold text-secondary mb-2">Votre panier</h1>
     </div>
+    <!-- Contenu du panier -->
+    <div class="container-fluid py-4">
+        <div class="row g-4">
+            <!-- Liste des produits -->
+            <div class="col-12 col-lg-8">
+                <app-cart-list></app-cart-list>
+            </div>
 
-    <!-- Résumé du panier -->
-    <div class="col-12 col-lg-4">
-
-      <div class="position-sticky top-0">
-        <app-cart-total-summary></app-cart-total-summary>
-      </div>
-
+            <!-- Résumé du panier -->
+            <div class="col-12 col-lg-4">
+                <div class="position-sticky top-0">
+                    <app-cart-total-summary></app-cart-total-summary>
+                </div>
+            </div>
+        </div>
     </div>
-
-  </div>
-</div>
 </section>

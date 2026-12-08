@@ -1,6 +1,9 @@
 <div class="table-responsive">
     @let tableDesc = table();
-    <table class="table table-hover align-middle overflow-hidden" [class]="tableDesc.classList ?? []">
+    <table
+        class="table table-hover align-middle overflow-hidden"
+        [class]="tableDesc.classList ?? []"
+    >
         @for (header of headers(); track $index) {
             <thead class="table-primary" [class]="header.classList">
                 <tr>

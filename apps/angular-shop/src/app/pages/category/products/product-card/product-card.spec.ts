@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ProductCard } from './product-card';
 
 const product = (
-    overrides: Partial<ProductWithProducerResponseDto> = {},
+    overrides: Partial<ProductWithProducerResponseDto> = {}
 ): ProductWithProducerResponseDto => ({
     id: 'p-1',
     name: 'Pommes',
@@ -18,7 +18,7 @@ const product = (
     content: null,
     referencePrice: { amount: 3.2, unit: 'kg' },
     isAvailable: true,
-    ...overrides,
+    ...overrides
 });
 
 // Intl sépare les milliers et la devise par des espaces insécables : on les normalise.
@@ -45,8 +45,8 @@ describe('ProductCard', () => {
                 price: 3,
                 unit: 'LOT',
                 content: { itemCount: 4, itemSize: { amount: 125, unit: 'g' } },
-                referencePrice: { amount: 6, unit: 'kg' },
-            }),
+                referencePrice: { amount: 6, unit: 'kg' }
+            })
         );
 
         expect(rendered).toContain('4 × 125 g');
@@ -60,8 +60,8 @@ describe('ProductCard', () => {
                 price: 9,
                 unit: 'BOUTEILLE',
                 content: { itemCount: 1, itemSize: { amount: 0.75, unit: 'l' } },
-                referencePrice: { amount: 12, unit: 'l' },
-            }),
+                referencePrice: { amount: 12, unit: 'l' }
+            })
         );
 
         expect(rendered).toContain('0,75 l');
@@ -75,8 +75,8 @@ describe('ProductCard', () => {
                 price: 4.8,
                 unit: 'DOUZAINE',
                 content: { itemCount: 12, itemSize: null },
-                referencePrice: null,
-            }),
+                referencePrice: null
+            })
         );
 
         expect(rendered).toContain('4,80 € / douzaine');
@@ -89,8 +89,8 @@ describe('ProductCard', () => {
             product({
                 unit: 'LOT',
                 content: { itemCount: 6, itemSize: null },
-                referencePrice: null,
-            }),
+                referencePrice: null
+            })
         );
 
         expect(rendered).toContain('6 pièces');
@@ -136,15 +136,18 @@ describe('ProductCard', () => {
             expect(card.input()?.value).toBe('1');
         });
 
-        it.each(['0', '-1', '1.5', '', '11'])('désactive le bouton pour la quantité « %s »', (quantity) => {
-            const card = setup(product({ stock: 10 }));
+        it.each(['0', '-1', '1.5', '', '11'])(
+            'désactive le bouton pour la quantité « %s »',
+            (quantity) => {
+                const card = setup(product({ stock: 10 }));
 
-            card.type(quantity);
+                card.type(quantity);
 
-            expect(card.button().disabled).toBe(true);
-            card.click();
-            expect(card.emitted).toEqual([]);
-        });
+                expect(card.button().disabled).toBe(true);
+                card.click();
+                expect(card.emitted).toEqual([]);
+            }
+        );
 
         it("n'affiche pas de champ quantité en rupture de stock", () => {
             const card = setup(product({ stock: 0 }));

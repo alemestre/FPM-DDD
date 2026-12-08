@@ -6,7 +6,7 @@ import * as _ from 'lodash';
 @Component({
     selector: 'app-table-below',
     imports: [CommonModule],
-    templateUrl: './table-below.component.html',
+    templateUrl: './table-below.component.html'
 })
 export class TableBelowComponent {
     // ============================================================================================ inputs / outputs //
@@ -21,12 +21,12 @@ export class TableBelowComponent {
     protected readonly allowedPerPages = PerPageValues;
 
     protected readonly totalPage = computed(() =>
-        _.ceil(this.totalCount() / this.currentPerPage()),
+        _.ceil(this.totalCount() / this.currentPerPage())
     );
 
     protected readonly minPageTemp = computed(() => Math.max(this.currentPage() - 1, 1));
     protected readonly maxPage = computed(() =>
-        Math.min(this.minPageTemp() + 5, this.totalPage() + 1),
+        Math.min(this.minPageTemp() + 5, this.totalPage() + 1)
     );
     protected readonly minPage = computed(() => Math.max(1, this.maxPage() - 5));
     protected readonly pages = computed(() => _.range(this.minPage(), this.maxPage()));
@@ -34,7 +34,7 @@ export class TableBelowComponent {
     protected readonly isCurrentPageFirst = computed(() => this.currentPage() === 1);
     protected readonly isCurrentPageLast = computed(
         // `>=` : sans résultat, il n'y a aucune page (totalPage = 0) alors que la page courante vaut 1.
-        () => this.currentPage() >= this.totalPage(),
+        () => this.currentPage() >= this.totalPage()
     );
 
     goToPage(page: number) {

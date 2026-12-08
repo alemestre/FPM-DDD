@@ -3,22 +3,30 @@
         <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
             <div class="card rounded-4 overflow-hidden">
                 <div class="text-center pt-4 pb-1">
-                    <h1 class="d-inline-block fs-6 fw-semibold text-uppercase text-secondary border-bottom border-2 border-primary pb-2 mb-0">Créer un compte</h1>
+                    <h1
+                        class="d-inline-block fs-6 fw-semibold text-uppercase text-secondary border-bottom border-2 border-primary pb-2 mb-0"
+                    >
+                        Créer un compte
+                    </h1>
                 </div>
 
                 <div class="card-body p-4">
-                  @if (registeredEmail(); as email) {
+                    @if (registeredEmail(); as email) {
                     <div aria-live="polite" class="text-center">
-                      <i aria-hidden="true" class="bi bi-envelope-check-fill text-success display-5"></i>
-                      <p class="fw-medium mt-3 mb-1">Consultez votre boîte mail</p>
-                      <p class="text-secondary small">
-                        Un e-mail de confirmation a été envoyé à <strong>{{ email }}</strong>. Cliquez sur le lien
-                        qu'il contient pour activer votre compte, puis connectez-vous.</p>
-                      <p class="text-secondary small mb-4">Le lien est valable 24 heures.</p>
-                      <app-resend-email [email]="email" [displayLoginButton]="true"/>
+                        <i
+                            aria-hidden="true"
+                            class="bi bi-envelope-check-fill text-success display-5"
+                        ></i>
+                        <p class="fw-medium mt-3 mb-1">Consultez votre boîte mail</p>
+                        <p class="text-secondary small">
+                            Un e-mail de confirmation a été envoyé à <strong>{{ email }}</strong>.
+                            Cliquez sur le lien qu'il contient pour activer votre compte, puis
+                            connectez-vous.
+                        </p>
+                        <p class="text-secondary small mb-4">Le lien est valable 24 heures.</p>
+                        <app-resend-email [email]="email" [displayLoginButton]="true" />
                     </div>
-                  } @else {
-                    @if (serverError(); as error) {
+                    } @else { @if (serverError(); as error) {
                     <div
                         class="alert alert-danger d-flex align-items-center gap-2 py-2 small"
                         role="alert"
@@ -31,7 +39,10 @@
                     <form [formRoot]="registerForm">
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label for="register-firstName" class="form-label fw-medium text-secondary">
+                                <label
+                                    for="register-firstName"
+                                    class="form-label fw-medium text-secondary"
+                                >
                                     Prénom
                                 </label>
                                 <div class="input-group">
@@ -48,16 +59,24 @@
                                         [attr.aria-describedby]="registerForm.firstName().touched() && registerForm.firstName().invalid() ? 'register-firstName-errors' : null"
                                     />
                                 </div>
-                                @if (registerForm.firstName().touched() && registerForm.firstName().invalid()) {
-                                <div id="register-firstName-errors" class="invalid-feedback d-block">
-                                    @for (error of registerForm.firstName().errors(); track error.kind) {
+                                @if (registerForm.firstName().touched() &&
+                                registerForm.firstName().invalid()) {
+                                <div
+                                    id="register-firstName-errors"
+                                    class="invalid-feedback d-block"
+                                >
+                                    @for (error of registerForm.firstName().errors(); track
+                                    error.kind) {
                                     <div>{{ error.message }}</div>
                                     }
                                 </div>
                                 }
                             </div>
                             <div class="col-sm-6">
-                                <label for="register-lastName" class="form-label fw-medium text-secondary">
+                                <label
+                                    for="register-lastName"
+                                    class="form-label fw-medium text-secondary"
+                                >
                                     Nom
                                 </label>
                                 <div class="input-group">
@@ -74,9 +93,11 @@
                                         [attr.aria-describedby]="registerForm.lastName().touched() && registerForm.lastName().invalid() ? 'register-lastName-errors' : null"
                                     />
                                 </div>
-                                @if (registerForm.lastName().touched() && registerForm.lastName().invalid()) {
+                                @if (registerForm.lastName().touched() &&
+                                registerForm.lastName().invalid()) {
                                 <div id="register-lastName-errors" class="invalid-feedback d-block">
-                                    @for (error of registerForm.lastName().errors(); track error.kind) {
+                                    @for (error of registerForm.lastName().errors(); track
+                                    error.kind) {
                                     <div>{{ error.message }}</div>
                                     }
                                 </div>
@@ -114,7 +135,7 @@
 
                         <div class="mb-3">
                             <label for="register-phone" class="form-label fw-medium text-secondary">
-                              Téléphone
+                                Téléphone
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text bg-primary-subtle text-primary">
@@ -141,7 +162,10 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="register-addressLine1" class="form-label fw-medium text-secondary">
+                            <label
+                                for="register-addressLine1"
+                                class="form-label fw-medium text-secondary"
+                            >
                                 Adresse
                             </label>
                             <div class="input-group">
@@ -159,9 +183,11 @@
                                     [attr.aria-describedby]="registerForm.addressLine1().touched() && registerForm.addressLine1().invalid() ? 'register-addressLine1-errors' : null"
                                 />
                             </div>
-                            @if (registerForm.addressLine1().touched() && registerForm.addressLine1().invalid()) {
+                            @if (registerForm.addressLine1().touched() &&
+                            registerForm.addressLine1().invalid()) {
                             <div id="register-addressLine1-errors" class="invalid-feedback d-block">
-                                @for (error of registerForm.addressLine1().errors(); track error.kind) {
+                                @for (error of registerForm.addressLine1().errors(); track
+                                error.kind) {
                                 <div>{{ error.message }}</div>
                                 }
                             </div>
@@ -169,7 +195,10 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="register-addressLine2" class="form-label fw-medium text-secondary">
+                            <label
+                                for="register-addressLine2"
+                                class="form-label fw-medium text-secondary"
+                            >
                                 Complément d'adresse
                             </label>
                             <input
@@ -183,53 +212,68 @@
                         </div>
 
                         <div class="row g-3 mb-3">
-                        <div class="col-sm-4">
-                            <label for="register-postalCode" class="form-label fw-medium text-secondary">
-                                Code postal
-                            </label>
-                            <input
-                                id="register-postalCode"
-                                type="text"
-                                class="form-control"
-                                autocomplete="postal-code"
-                                inputmode="numeric"
-                                [formField]="registerForm.postalCode"
-                                [class.is-invalid]="registerForm.postalCode().touched() && registerForm.postalCode().invalid()"
-                                [attr.aria-describedby]="registerForm.postalCode().touched() && registerForm.postalCode().invalid() ? 'register-postalCode-errors' : null"
-                            />
-                            @if (registerForm.postalCode().touched() && registerForm.postalCode().invalid()) {
-                            <div id="register-postalCode-errors" class="invalid-feedback d-block">
-                                @for (error of registerForm.postalCode().errors(); track error.kind) {
-                                <div>{{ error.message }}</div>
+                            <div class="col-sm-4">
+                                <label
+                                    for="register-postalCode"
+                                    class="form-label fw-medium text-secondary"
+                                >
+                                    Code postal
+                                </label>
+                                <input
+                                    id="register-postalCode"
+                                    type="text"
+                                    class="form-control"
+                                    autocomplete="postal-code"
+                                    inputmode="numeric"
+                                    [formField]="registerForm.postalCode"
+                                    [class.is-invalid]="registerForm.postalCode().touched() && registerForm.postalCode().invalid()"
+                                    [attr.aria-describedby]="registerForm.postalCode().touched() && registerForm.postalCode().invalid() ? 'register-postalCode-errors' : null"
+                                />
+                                @if (registerForm.postalCode().touched() &&
+                                registerForm.postalCode().invalid()) {
+                                <div
+                                    id="register-postalCode-errors"
+                                    class="invalid-feedback d-block"
+                                >
+                                    @for (error of registerForm.postalCode().errors(); track
+                                    error.kind) {
+                                    <div>{{ error.message }}</div>
+                                    }
+                                </div>
                                 }
                             </div>
-                            }
-                        </div>
-                        <div class="col-sm-8">
-                            <label for="register-city" class="form-label fw-medium text-secondary">
-                                Ville
-                            </label>
-                            <input
-                                id="register-city"
-                                type="text"
-                                class="form-control"
-                                autocomplete="address-level2"
-                                [formField]="registerForm.city"
-                                [class.is-invalid]="registerForm.city().touched() && registerForm.city().invalid()"
-                                [attr.aria-describedby]="registerForm.city().touched() && registerForm.city().invalid() ? 'register-city-errors' : null"
-                            />
-                            @if (registerForm.city().touched() && registerForm.city().invalid()) {
-                            <div id="register-city-errors" class="invalid-feedback d-block">
-                                @for (error of registerForm.city().errors(); track error.kind) {
-                                <div>{{ error.message }}</div>
+                            <div class="col-sm-8">
+                                <label
+                                    for="register-city"
+                                    class="form-label fw-medium text-secondary"
+                                >
+                                    Ville
+                                </label>
+                                <input
+                                    id="register-city"
+                                    type="text"
+                                    class="form-control"
+                                    autocomplete="address-level2"
+                                    [formField]="registerForm.city"
+                                    [class.is-invalid]="registerForm.city().touched() && registerForm.city().invalid()"
+                                    [attr.aria-describedby]="registerForm.city().touched() && registerForm.city().invalid() ? 'register-city-errors' : null"
+                                />
+                                @if (registerForm.city().touched() && registerForm.city().invalid())
+                                {
+                                <div id="register-city-errors" class="invalid-feedback d-block">
+                                    @for (error of registerForm.city().errors(); track error.kind) {
+                                    <div>{{ error.message }}</div>
+                                    }
+                                </div>
                                 }
                             </div>
-                            }
-                        </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="register-password" class="form-label fw-medium text-secondary">
+                            <label
+                                for="register-password"
+                                class="form-label fw-medium text-secondary"
+                            >
                                 Mot de passe
                             </label>
                             <div class="input-group">
@@ -252,13 +296,19 @@
                                     [attr.aria-pressed]="showPassword()"
                                     (click)="togglePasswordVisibility()"
                                 >
-                                    <i class="bi" [class]="showPassword() ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+                                    <i
+                                        class="bi"
+                                        [class]="showPassword() ? 'bi-eye-slash' : 'bi-eye'"
+                                        aria-hidden="true"
+                                    ></i>
                                 </button>
                             </div>
-                          <div class="form-text" id="register-password-hint">
-                            8 caractères minimum, dont une majuscule, un chiffre et un caractère spécial.
+                            <div class="form-text" id="register-password-hint">
+                                8 caractères minimum, dont une majuscule, un chiffre et un caractère
+                                spécial.
                             </div>
-                            @if (registerForm.password().touched() && registerForm.password().invalid()) {
+                            @if (registerForm.password().touched() &&
+                            registerForm.password().invalid()) {
                             <div id="register-password-errors" class="invalid-feedback d-block">
                                 @for (error of registerForm.password().errors(); track error.kind) {
                                 <div>{{ error.message }}</div>
@@ -268,7 +318,10 @@
                         </div>
 
                         <div class="mb-4">
-                            <label for="register-confirmationPassword" class="form-label fw-medium text-secondary">
+                            <label
+                                for="register-confirmationPassword"
+                                class="form-label fw-medium text-secondary"
+                            >
                                 Confirmation du mot de passe
                             </label>
                             <div class="input-group">
@@ -285,9 +338,14 @@
                                     [attr.aria-describedby]="registerForm.confirmationPassword().touched() && registerForm.confirmationPassword().invalid() ? 'register-confirmationPassword-errors' : null"
                                 />
                             </div>
-                            @if (registerForm.confirmationPassword().touched() && registerForm.confirmationPassword().invalid()) {
-                            <div id="register-confirmationPassword-errors" class="invalid-feedback d-block">
-                                @for (error of registerForm.confirmationPassword().errors(); track error.kind) {
+                            @if (registerForm.confirmationPassword().touched() &&
+                            registerForm.confirmationPassword().invalid()) {
+                            <div
+                                id="register-confirmationPassword-errors"
+                                class="invalid-feedback d-block"
+                            >
+                                @for (error of registerForm.confirmationPassword().errors(); track
+                                error.kind) {
                                 <div>{{ error.message }}</div>
                                 }
                             </div>
@@ -300,19 +358,22 @@
                             [disabled]="registerForm().submitting()"
                         >
                             @if (registerForm().submitting()) {
-                            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-                            Création du compte…
-                            } @else {
-                            Créer mon compte
-                            }
+                            <span
+                                class="spinner-border spinner-border-sm me-2"
+                                aria-hidden="true"
+                            ></span>
+                            Création du compte… } @else { Créer mon compte }
                         </button>
                     </form>
 
-                  }
+                    }
 
-                  <p class="text-center text-secondary small mt-4 mb-0">
+                    <p class="text-center text-secondary small mt-4 mb-0">
                         Déjà un compte ?
-                        <a class="link-primary fw-medium link-underline-opacity-0 link-underline-opacity-100-hover" routerLink="/login">
+                        <a
+                            class="link-primary fw-medium link-underline-opacity-0 link-underline-opacity-100-hover"
+                            routerLink="/login"
+                        >
                             S'identifier
                         </a>
                     </p>

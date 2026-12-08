@@ -55,8 +55,7 @@
             [disabled]="isOutOfStock() || !isQuantityValid()"
             (click)="onAddToCart()"
         >
-            @if (isOutOfStock()) { Rupture de stock } @else {
-            Ajouter au panier }
+            @if (isOutOfStock()) { Rupture de stock } @else { Ajouter au panier }
         </button>
     </div>
 </article>

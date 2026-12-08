@@ -31,7 +31,7 @@ import type { BillingFieldConfig } from '../billing-fields';
                 }
             </div>
         }
-    `,
+    `
 })
 export class BillingField {
     readonly field = input.required<FieldTree<string>>();

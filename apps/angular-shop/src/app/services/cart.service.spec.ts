@@ -21,7 +21,7 @@ const product = (id: string): ProductWithProducerResponseDto => ({
     unit: 'KG',
     content: null,
     referencePrice: { amount: 2.5, unit: 'kg' },
-    isAvailable: true,
+    isAvailable: true
 });
 
 const savedCart = () => JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? 'null');
@@ -37,7 +37,7 @@ describe('CartService persistence', () => {
 
     const createService = (platform: 'browser' | 'server' = 'browser') => {
         TestBed.configureTestingModule({
-            providers: [{ provide: PLATFORM_ID, useValue: platform }],
+            providers: [{ provide: PLATFORM_ID, useValue: platform }]
         });
         return TestBed.inject(CartService);
     };
@@ -45,7 +45,7 @@ describe('CartService persistence', () => {
     it('restores the saved cart after the first render', () => {
         localStorage.setItem(
             CART_STORAGE_KEY,
-            JSON.stringify([{ product: product('p-1'), quantity: 3 }]),
+            JSON.stringify([{ product: product('p-1'), quantity: 3 }])
         );
         const service = createService();
 
@@ -110,8 +110,8 @@ describe('CartService persistence', () => {
                 { product: product('p-3'), quantity: 100 },
                 { product: product('p-4'), quantity: 1.5 },
                 { product: { name: 'sans id' }, quantity: 1 },
-                null,
-            ]),
+                null
+            ])
         );
         const service = createService();
 
@@ -123,7 +123,7 @@ describe('CartService persistence', () => {
     it('ignores a stored value that is not an array', () => {
         localStorage.setItem(
             CART_STORAGE_KEY,
-            JSON.stringify({ product: product('p-1'), quantity: 1 }),
+            JSON.stringify({ product: product('p-1'), quantity: 1 })
         );
         const service = createService();
 
@@ -146,7 +146,7 @@ describe('CartService persistence', () => {
     it('never touches localStorage on the server', () => {
         localStorage.setItem(
             CART_STORAGE_KEY,
-            JSON.stringify([{ product: product('p-1'), quantity: 1 }]),
+            JSON.stringify([{ product: product('p-1'), quantity: 1 }])
         );
         const getItem = vi.spyOn(Storage.prototype, 'getItem');
         const setItem = vi.spyOn(Storage.prototype, 'setItem');
@@ -172,8 +172,16 @@ describe('CartService totals', () => {
         service.addToCart(product('p-2'), 1);
 
         // Lignes : 5,00 + 0,28 = 5,28 et 2,50 + 0,14 = 2,64
-        expect(service.lineAmounts(service.items()[0])).toEqual({ subtotal: 5, tax: 0.28, total: 5.28 });
-        expect(service.lineAmounts(service.items()[1])).toEqual({ subtotal: 2.5, tax: 0.14, total: 2.64 });
+        expect(service.lineAmounts(service.items()[0])).toEqual({
+            subtotal: 5,
+            tax: 0.28,
+            total: 5.28
+        });
+        expect(service.lineAmounts(service.items()[1])).toEqual({
+            subtotal: 2.5,
+            tax: 0.14,
+            total: 2.64
+        });
         expect(service.subtotal()).toBe(7.5);
         expect(service.tax()).toBe(0.42);
         expect(service.total()).toBe(7.92);
@@ -199,8 +207,8 @@ describe('CartService limits', () => {
             CART_STORAGE_KEY,
             JSON.stringify([
                 { product: product('p-1'), quantity: 10 },
-                { product: product('p-2'), quantity: 11 },
-            ]),
+                { product: product('p-2'), quantity: 11 }
+            ])
         );
         const service = TestBed.inject(CartService);
 
@@ -215,15 +223,20 @@ describe('CartService client connecté', () => {
     const ITEMS_URL = `${environment.apiUrl}/cart/items`;
     const cart = (...items: [string, number][]) => ({
         success: true,
-        data: { items: items.map(([id, quantity]) => ({ product: product(id), quantity })) },
+        data: { items: items.map(([id, quantity]) => ({ product: product(id), quantity })) }
     });
-    const badRequest = (message: string) => ({ status: 400, statusText: 'Bad Request', body: { message } });
+    const badRequest = (message: string) => ({
+        status: 400,
+        statusText: 'Bad Request',
+        body: { message }
+    });
 
     let isConnected: ReturnType<typeof signal<boolean>>;
     let http: HttpTestingController;
     let notifications: NotificationService;
 
-    const messages = () => notifications.notifications().map((notification) => notification.message);
+    const messages = () =>
+        notifications.notifications().map((notification) => notification.message);
 
     /** Crée le service et lance la restauration (après le premier rendu). */
     const createService = (connected: boolean) => {
@@ -232,8 +245,8 @@ describe('CartService client connecté', () => {
             providers: [
                 provideHttpClient(),
                 provideHttpClientTesting(),
-                { provide: AuthService, useValue: { isConnected } },
-            ],
+                { provide: AuthService, useValue: { isConnected } }
+            ]
         });
         const service = TestBed.inject(CartService);
         http = TestBed.inject(HttpTestingController);
@@ -270,8 +283,8 @@ describe('CartService client connecté', () => {
                 CART_STORAGE_KEY,
                 JSON.stringify([
                     { product: product('p-1'), quantity: 2 },
-                    { product: product('p-2'), quantity: 1 },
-                ]),
+                    { product: product('p-2'), quantity: 1 }
+                ])
             );
             const service = createService(true);
 
@@ -288,7 +301,7 @@ describe('CartService client connecté', () => {
             expect(service.items().map(({ product, quantity }) => [product.id, quantity])).toEqual([
                 ['p-3', 4],
                 ['p-1', 2],
-                ['p-2', 1],
+                ['p-2', 1]
             ]);
             expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
             expect(messages()).toEqual([]);
@@ -299,8 +312,8 @@ describe('CartService client connecté', () => {
                 CART_STORAGE_KEY,
                 JSON.stringify([
                     { product: product('p-1'), quantity: 9 },
-                    { product: product('p-2'), quantity: 1 },
-                ]),
+                    { product: product('p-2'), quantity: 1 }
+                ])
             );
             const service = createService(true);
 
@@ -311,7 +324,7 @@ describe('CartService client connecté', () => {
 
             expect(service.items()).toEqual([{ product: product('p-2'), quantity: 1 }]);
             expect(messages()).toEqual([
-                '1 produit(s) de votre panier n’ont pas pu être ajoutés à votre compte (stock ou quantité maximale atteints)',
+                '1 produit(s) de votre panier n’ont pas pu être ajoutés à votre compte (stock ou quantité maximale atteints)'
             ]);
         });
 
@@ -323,7 +336,7 @@ describe('CartService client connecté', () => {
             expect(service.restored()).toBe(true);
             expect(service.items()).toEqual([]);
             expect(messages()).toEqual([
-                'Impossible de charger votre panier pour le moment. Veuillez réessayer.',
+                'Impossible de charger votre panier pour le moment. Veuillez réessayer.'
             ]);
         });
     });
@@ -382,7 +395,9 @@ describe('CartService client connecté', () => {
 
             service.updateQuantity('p-1', 8);
 
-            const { status, statusText, body } = badRequest('Stock insuffisant pour "Produit p-1" : 4 disponible(s)');
+            const { status, statusText, body } = badRequest(
+                'Stock insuffisant pour "Produit p-1" : 4 disponible(s)'
+            );
             http.expectOne(`${ITEMS_URL}/p-1`).flush(body, { status, statusText });
 
             expect(service.items()).toEqual([{ product: product('p-1'), quantity: 1 }]);
@@ -396,7 +411,9 @@ describe('CartService client connecté', () => {
             http.expectOne(ITEMS_URL).flush(null, { status: 500, statusText: 'Server Error' });
 
             expect(service.items()).toEqual([]);
-            expect(messages()).toEqual(['Votre panier n’a pas pu être mis à jour. Veuillez réessayer.']);
+            expect(messages()).toEqual([
+                'Votre panier n’a pas pu être mis à jour. Veuillez réessayer.'
+            ]);
         });
 
         it('n’écrit jamais le panier du compte dans le localStorage', () => {

@@ -3,7 +3,7 @@ import {
     ProductWithProducerResponseSchema,
     type ProductRequestDto,
     type ProductResponseDto,
-    type ProductWithProducerResponseDto as Product,
+    type ProductWithProducerResponseDto as Product
 } from '@fpm/contracts';
 import { AdminEntityService } from '../../../shared/abstract-admin-entity.service';
 import { validateApiDto } from '../../../shared/dto/validator';
@@ -19,7 +19,7 @@ export type StockMovement = 'restock' | 'withdraw';
  * Création et modification renvoient le produit avec son producteur, comme les lectures.
  */
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class AdminProductService extends AdminEntityService<Product, ProductRequestDto> {
     protected readonly backendNodes = [CONSTANTS.API_END_POINTS.PRODUCTS];
@@ -32,13 +32,13 @@ export class AdminProductService extends AdminEntityService<Product, ProductRequ
     moveStock(
         id: string,
         movement: StockMovement,
-        quantity: number,
+        quantity: number
     ): Observable<ProductResponseDto> {
         return this.httpClient
             .post<unknown>(
                 this.buildRequestBackendUrl([id, movement]),
                 { quantity },
-                { withCredentials: true },
+                { withCredentials: true }
             )
             .pipe(map(validateApiDto(ProductResponseSchema)));
     }

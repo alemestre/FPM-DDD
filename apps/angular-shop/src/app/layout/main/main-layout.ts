@@ -7,7 +7,7 @@ import { CategoryNav } from './category-nav/category-nav';
     selector: 'app-main-layout',
     imports: [RouterOutlet, TopBar, CategoryNav],
     templateUrl: './main-layout.html',
-    styleUrl: './main-layout.css',
+    styleUrl: './main-layout.css'
 })
 export class MainLayout {
     /** Le burger (TopBar) ouvre et ferme les catégories (CategoryNav) sur mobile. */

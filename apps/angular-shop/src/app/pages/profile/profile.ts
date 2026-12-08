@@ -12,37 +12,40 @@ import { catchError, EMPTY } from 'rxjs';
 
 type ProfileTab = 'informations' | 'commandes';
 
-
 @Component({
     selector: 'app-profile',
-  imports: [NgbNavModule, TopBar, CustomerInformation, CustomerOrders],
+    imports: [NgbNavModule, TopBar, CustomerInformation, CustomerOrders],
     templateUrl: './profile.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Profile {
-  private readonly notificationService = inject(NotificationService)
-  private readonly profileService = inject(ProfileService);
-  private readonly ordersService = inject(OrdersService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly profileService = inject(ProfileService);
+    private readonly ordersService = inject(OrdersService);
 
-  /** Chargées une seule fois ici : le badge de l'onglet et la liste les partagent. */
-  protected readonly ordersResource = this.ordersService.myOrdersResource();
-  protected readonly orders = computed<readonly OrderResponseDto[]>(() =>
-    this.ordersResource.hasValue() ? this.ordersResource.value().data : []
-  );
-  protected readonly hasOrdersError = computed(() => this.ordersResource.error() !== undefined);
-  protected readonly currentOrdersCount = computed(() => this.orders().filter(isCurrentOrder).length);
+    /** Chargées une seule fois ici : le badge de l'onglet et la liste les partagent. */
+    protected readonly ordersResource = this.ordersService.myOrdersResource();
+    protected readonly orders = computed<readonly OrderResponseDto[]>(() =>
+        this.ordersResource.hasValue() ? this.ordersResource.value().data : []
+    );
+    protected readonly hasOrdersError = computed(() => this.ordersResource.error() !== undefined);
+    protected readonly currentOrdersCount = computed(
+        () => this.orders().filter(isCurrentOrder).length
+    );
 
-  profile = this.profileService.profile
+    profile = this.profileService.profile;
 
-  constructor() {
+    constructor() {
         this.profileService
             .getProfile()
             .pipe(
                 catchError(() => {
-                    this.notificationService.showError('Impossible de charger votre profil. Veuillez réessayer.');
+                    this.notificationService.showError(
+                        'Impossible de charger votre profil. Veuillez réessayer.'
+                    );
                     return EMPTY;
                 }),
-                takeUntilDestroyed(),
+                takeUntilDestroyed()
             )
             .subscribe();
     }

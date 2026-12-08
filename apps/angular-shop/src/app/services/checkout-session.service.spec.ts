@@ -10,7 +10,7 @@ describe('CheckoutSessionService', () => {
         sessionStorage.clear();
         isConnected.set(false);
         TestBed.configureTestingModule({
-            providers: [{ provide: AuthService, useValue: { isConnected } }],
+            providers: [{ provide: AuthService, useValue: { isConnected } }]
         });
     });
 

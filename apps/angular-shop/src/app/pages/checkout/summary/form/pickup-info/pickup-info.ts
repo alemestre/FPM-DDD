@@ -28,7 +28,7 @@ import { DatePipe } from '@angular/common';
                 <strong>Paiement en magasin lors du retrait.</strong>
             </p>
         </div>
-    `,
+    `
 })
 export class PickupInfo {
     /** Jour calendaire à 00:00 UTC. */

@@ -1,11 +1,13 @@
 <app-entities-list
-  [tableOptions]="tableOptions()"
-  (reload)="entitiesResource.reload()"
-  (pageChange)="onPageChange($event)"
-  (perPageChange)="onPerPageChange($event)"
-  (sortChange)="onSortChange($event)"
-  (applyFilters)="onFilterChange($event)"
-  [entityGender]="entityGender"
-  [entityName]="entityName"
-  [error]="error()"
-  [isLoading]="isLoading()"/>
+    [tableOptions]="tableOptions()"
+    (reload)="onReload()"
+    (pageChange)="onPageChange($event)"
+    (perPageChange)="onPerPageChange($event)"
+    (sortChange)="onSortChange($event)"
+    (applyFilters)="onFilterChange($event)"
+    [entityGender]="entityGender"
+    [entityName]="entityName"
+    icon="bi-tags"
+    [error]="error()"
+    [isLoading]="isLoading()"
+/>

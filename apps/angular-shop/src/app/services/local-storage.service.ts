@@ -6,7 +6,7 @@ import { isPlatformBrowser } from '@angular/common';
  * (et getItem renvoie null), car localStorage n'existe pas dans Node.
  */
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class LocalStorageService {
     private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));

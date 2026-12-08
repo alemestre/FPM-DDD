@@ -15,8 +15,8 @@ describe('TableBelowComponent', () => {
     const button = (label: string) =>
         [
             ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
-                'button.page-link',
-            ),
+                'button.page-link'
+            )
         ].find((candidate) => candidate.textContent?.includes(label));
 
     it('désactive Précédent et Suivant quand il n’y a aucun résultat', () => {

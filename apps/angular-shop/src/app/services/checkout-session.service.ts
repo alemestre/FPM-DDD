@@ -11,7 +11,7 @@ const GUEST_STORAGE_KEY = 'fpm_checkout_guest';
  * sans rester d'une visite à l'autre.
  */
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class CheckoutSessionService {
     private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));

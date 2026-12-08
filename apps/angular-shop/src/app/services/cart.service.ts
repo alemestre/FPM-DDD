@@ -6,7 +6,7 @@ import {
     inject,
     Injectable,
     signal,
-    untracked,
+    untracked
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, concat, map, Observable, of, switchMap, toArray } from 'rxjs';
@@ -28,7 +28,7 @@ type CartResult = { success: boolean; message: string };
  * le panier affiché redevient donc celui, vide, de l'invité.
  */
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class CartService {
     private readonly localStorageService = inject(LocalStorageService);
@@ -44,7 +44,7 @@ export class CartService {
     totalItems = computed(() => this.cartItems().reduce((total, item) => total + item.quantity, 0));
     /** Totaux du panier, avec la même règle d'arrondi que l'API (voir `shared/money.ts`). */
     subtotal = computed(() =>
-        sumCents(this.cartItems().map((item) => this.lineAmounts(item).subtotal)),
+        sumCents(this.cartItems().map((item) => this.lineAmounts(item).subtotal))
     );
     isEmpty = computed(() => this.cartItems().length === 0);
     tax = computed(() => sumCents(this.cartItems().map((item) => this.lineAmounts(item).tax)));
@@ -78,7 +78,7 @@ export class CartService {
         effect(() => {
             const items = this.items();
             if (this.restored() && !this.authService.isConnected())
-              this.localStorageService.setItem(CART_STORAGE_KEY, items);
+                this.localStorageService.setItem(CART_STORAGE_KEY, items);
         });
     }
 
@@ -96,8 +96,8 @@ export class CartService {
         const additions = this.loadCartFromStorage().map(({ product, quantity }) =>
             this.cartApi.add(product.id, quantity).pipe(
                 map(() => true),
-                catchError(() => of(false)),
-            ),
+                catchError(() => of(false))
+            )
         );
 
         concat(...additions)
@@ -107,9 +107,9 @@ export class CartService {
                     this.cartApi
                         .load()
                         .pipe(
-                            map((items) => ({ items, refused: added.filter((ok) => !ok).length })),
-                        ),
-                ),
+                            map((items) => ({ items, refused: added.filter((ok) => !ok).length }))
+                        )
+                )
             )
             .subscribe({
                 next: ({ items, refused }) => {
@@ -118,7 +118,7 @@ export class CartService {
                     this._restored.set(true);
                     if (refused > 0) {
                         this.notificationService.showInfo(
-                            `${refused} produit(s) de votre panier n’ont pas pu être ajoutés à votre compte (stock ou quantité maximale atteints)`,
+                            `${refused} produit(s) de votre panier n’ont pas pu être ajoutés à votre compte (stock ou quantité maximale atteints)`
                         );
                     }
                 },
@@ -126,9 +126,9 @@ export class CartService {
                     this.cartItems.set([]);
                     this._restored.set(true);
                     this.notificationService.showError(
-                        'Impossible de charger votre panier pour le moment. Veuillez réessayer.',
+                        'Impossible de charger votre panier pour le moment. Veuillez réessayer.'
                     );
-                },
+                }
             });
     }
 
@@ -137,11 +137,10 @@ export class CartService {
         request$.subscribe({
             // Une réponse arrivée après la déconnexion ne doit pas réafficher le panier du compte.
             next: (items) => {
-                if (this.authService.isConnected())
-                  this.cartItems.set(items);
+                if (this.authService.isConnected()) this.cartItems.set(items);
             },
             error: (error: unknown) =>
-                this.notificationService.showError(this.toErrorMessage(error)),
+                this.notificationService.showError(this.toErrorMessage(error))
         });
     }
 
@@ -197,7 +196,7 @@ export class CartService {
         if (newQuantity > this.MAX_QUANTITY) {
             return {
                 success: false,
-                message: `Cannot add more than ${this.MAX_QUANTITY} items of the same product`,
+                message: `Cannot add more than ${this.MAX_QUANTITY} items of the same product`
             };
         }
 
@@ -206,8 +205,8 @@ export class CartService {
         } else if (existing) {
             this.cartItems.set(
                 currentItems.map((item) =>
-                    item === existing ? { ...item, quantity: newQuantity } : item,
-                ),
+                    item === existing ? { ...item, quantity: newQuantity } : item
+                )
             );
         } else {
             this.cartItems.set([...currentItems, { product, quantity }]);
@@ -250,7 +249,7 @@ export class CartService {
         if (quantity > this.MAX_QUANTITY) {
             return {
                 success: false,
-                message: `Cannot add more than ${this.MAX_QUANTITY} items of the same product`,
+                message: `Cannot add more than ${this.MAX_QUANTITY} items of the same product`
             };
         }
 
@@ -264,8 +263,8 @@ export class CartService {
         } else {
             this.cartItems.set(
                 currentItems.map((item) =>
-                    item.product.id === productId ? { ...item, quantity } : item,
-                ),
+                    item.product.id === productId ? { ...item, quantity } : item
+                )
             );
         }
 

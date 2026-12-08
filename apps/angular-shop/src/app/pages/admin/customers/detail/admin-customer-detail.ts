@@ -7,13 +7,13 @@ import { RouterLink } from '@angular/router';
 
 /** /admin/clients/:id : fiche d'un client, en lecture seule. */
 @Component({
-  selector: 'app-admin-customer-detail',
-  imports: [RouterLink],
-  templateUrl: './admin-customer-detail.html',
-  changeDetection: ChangeDetectionStrategy.OnPush
+    selector: 'app-admin-customer-detail',
+    imports: [RouterLink],
+    templateUrl: './admin-customer-detail.html',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminCustomerDetail extends EntityDetail<Customer> {
-  protected readonly entityService = inject(AdminCustomerService);
-  protected readonly entitySpecs = CUSTOMER_SPECS;
-  protected readonly entityResource = this.entityService.entityResourceById(this.id);
+    protected readonly entityService = inject(AdminCustomerService);
+    protected readonly entitySpecs = CUSTOMER_SPECS;
+    protected readonly entityResource = this.entityService.entityResourceById(this.id);
 }

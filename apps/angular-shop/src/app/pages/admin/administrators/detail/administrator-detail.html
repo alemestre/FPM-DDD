@@ -1,4 +1,7 @@
-<a class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1 mb-3" routerLink="..">
+<a
+    class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1 mb-3"
+    routerLink=".."
+>
     <i class="bi bi-arrow-left" aria-hidden="true"></i>
     Retour aux administrateurs
 </a>
@@ -18,19 +21,34 @@
 <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
     <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
     L’administrateur n’a pas pu être chargé.
-    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" (click)="entityResource.reload()">Réessayer</button>
+    <button
+        type="button"
+        class="btn btn-sm btn-outline-danger ms-auto"
+        (click)="entityResource.reload()"
+    >
+        Réessayer
+    </button>
 </div>
 } @else if (entity(); as administrator) {
 <div class="card rounded-4 border-0 shadow-sm">
     <div class="card-body p-4">
         <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
-            <h1 class="fs-4 fw-semibold mb-0">{{ administrator.firstName }} {{ administrator.lastName }}</h1>
+            <h1 class="fs-4 fw-semibold mb-0">
+                {{ administrator.firstName }} {{ administrator.lastName }}
+            </h1>
             <div class="d-flex gap-2">
-                <a class="btn btn-outline-primary d-flex align-items-center gap-2" routerLink="modifier">
+                <a
+                    class="btn btn-outline-primary d-flex align-items-center gap-2"
+                    routerLink="modifier"
+                >
                     <i class="bi bi-pencil" aria-hidden="true"></i>
                     Modifier
                 </a>
-                <button type="button" class="btn btn-outline-danger d-flex align-items-center gap-2" (click)="delete()">
+                <button
+                    type="button"
+                    class="btn btn-outline-danger d-flex align-items-center gap-2"
+                    (click)="delete()"
+                >
                     <i class="bi bi-trash" aria-hidden="true"></i>
                     Supprimer
                 </button>
@@ -41,7 +59,9 @@
             <dt class="col-sm-3 text-secondary fw-medium">Nom</dt>
             <dd class="col-sm-9">{{ administrator.firstName }} {{ administrator.lastName }}</dd>
             <dt class="col-sm-3 text-secondary fw-medium">E-mail</dt>
-            <dd class="col-sm-9"><a [href]="'mailto:' + administrator.email">{{ administrator.email }}</a></dd>
+            <dd class="col-sm-9">
+                <a [href]="'mailto:' + administrator.email">{{ administrator.email }}</a>
+            </dd>
             <dt class="col-sm-3 text-secondary fw-medium">Statut</dt>
             <dd class="col-sm-9 mb-0">
                 @let status = statusOf(administrator);

@@ -3,8 +3,8 @@
 //$primary : #c2003d;
 //$secondary : #3c1824;
 
-$primary : #8c2f39;
-$secondary : #3c1824;
+$primary: #8c2f39;
+$secondary: #3c1824;
 
 @use 'bootstrap/scss/bootstrap' with (
     $primary: $primary,
@@ -21,4 +21,3 @@ $secondary : #3c1824;
     --varyDarkBlue: hsl(234, 12%, 34%);
     --grayishBlue: hsl(229, 6%, 66%);
 }
-

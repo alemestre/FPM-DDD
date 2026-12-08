@@ -5,13 +5,10 @@ import { AuthService } from './services/auth.service';
 import { CartService } from './services/cart.service';
 
 @Component({
-  imports: [
-    RouterModule,
-    NotificationComponent
-  ],
+    imports: [RouterModule, NotificationComponent],
     selector: 'app-root',
     templateUrl: './app.html',
-    styleUrl: './app.scss',
+    styleUrl: './app.scss'
 })
 export class App {
     private readonly auth = inject(AuthService);
@@ -20,5 +17,7 @@ export class App {
     protected title = 'La Ferme du Petit Marais';
     // Affiché tant que la session n'est pas vérifiée et que le panier n'est pas restauré.
     // Côté serveur, les deux restent à false : le HTML rendu contient le loader, comme le premier rendu client.
-    protected readonly isLoading = computed(() => !this.auth.sessionChecked() || !this.cart.restored());
+    protected readonly isLoading = computed(
+        () => !this.auth.sessionChecked() || !this.cart.restored()
+    );
 }

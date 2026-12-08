@@ -8,7 +8,7 @@ import { AdminCategoryList } from './admin-category-list';
 const LEGUMES = { id: '5d1c3a2b-7e4f-4a6b-9c8d-0e1f2a3b4c5d', name: 'Légumes', slug: 'legumes' };
 
 const createConfirmDialog = () => ({
-    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true),
+    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true)
 });
 const createNotifications = () => ({ showSuccess: vi.fn(), showError: vi.fn() });
 
@@ -23,7 +23,7 @@ describe('AdminCategoryList', () => {
         notifications = createNotifications();
         TestBed.configureTestingModule({
             imports: [AdminCategoryList],
-            providers: [provideRouter([]), ...categoryPageProviders(confirmDialog, notifications)],
+            providers: [provideRouter([]), ...categoryPageProviders(confirmDialog, notifications)]
         });
         http = TestBed.inject(HttpTestingController);
         fixture = TestBed.createComponent(AdminCategoryList);
@@ -37,13 +37,13 @@ describe('AdminCategoryList', () => {
     const element = () => fixture.nativeElement as HTMLElement;
     const rows = () =>
         [...element().querySelectorAll('tbody tr')].map((row) =>
-            row.querySelector('td')?.textContent?.trim(),
+            row.querySelector('td')?.textContent?.trim()
         );
 
     it('affiche une ligne par catégorie, avec les liens vers la fiche et la modification', () => {
         expect(rows()).toEqual(['Fruits', 'Légumes']);
         expect(
-            element().querySelector(`a[aria-label="Modifier Fruits"]`)?.getAttribute('href'),
+            element().querySelector(`a[aria-label="Modifier Fruits"]`)?.getAttribute('href')
         ).toBe(`/${FRUITS.id}/modifier`);
     });
 

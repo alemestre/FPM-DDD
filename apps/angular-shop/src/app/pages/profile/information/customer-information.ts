@@ -4,10 +4,10 @@ import { Component, input } from '@angular/core';
 import { Password } from './password/password';
 
 @Component({
-  selector: 'app-customer-information',
-  imports: [ContactDetails, Password],
-  templateUrl: './customer-information.html'
+    selector: 'app-customer-information',
+    imports: [ContactDetails, Password],
+    templateUrl: './customer-information.html'
 })
 export class CustomerInformation {
-  profile = input.required<Profile>();
+    profile = input.required<Profile>();
 }

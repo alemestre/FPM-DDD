@@ -14,8 +14,8 @@ describe('Identification', () => {
             providers: [
                 provideRouter([{ path: '**', children: [] }]),
                 provideHttpClient(),
-                provideHttpClientTesting(),
-            ],
+                provideHttpClientTesting()
+            ]
         });
         const fixture = TestBed.createComponent(Identification);
         await fixture.whenStable();

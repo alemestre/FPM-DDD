@@ -15,28 +15,30 @@ export type VerificationStatus = 'verifying' | 'verified' | 'invalid' | 'error';
 /** Base des pages ouvertes depuis un lien d'e-mail : vérifie le jeton `?token=…` à l'ouverture. */
 @Directive()
 export abstract class AbstractVerifyToken implements OnInit {
-  protected readonly authService = inject(AuthService);
-  protected readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token');
-  protected readonly status = signal<VerificationStatus>('verifying');
+    protected readonly authService = inject(AuthService);
+    protected readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token');
+    protected readonly status = signal<VerificationStatus>('verifying');
 
-  protected abstract verifyToken(token: string): Observable<void>;
+    protected abstract verifyToken(token: string): Observable<void>;
 
-  ngOnInit() {
-    void this.verify();
-  }
-
-  protected async verify() {
-    if (!this.token) {
-      this.status.set('invalid');
-      return;
+    ngOnInit() {
+        void this.verify();
     }
 
-    this.status.set('verifying');
-    try {
-      await firstValueFrom(this.verifyToken(this.token));
-      this.status.set('verified');
-    } catch (error) {
-      this.status.set(error instanceof HttpErrorResponse && error.status === 400 ? 'invalid' : 'error');
+    protected async verify() {
+        if (!this.token) {
+            this.status.set('invalid');
+            return;
+        }
+
+        this.status.set('verifying');
+        try {
+            await firstValueFrom(this.verifyToken(this.token));
+            this.status.set('verified');
+        } catch (error) {
+            this.status.set(
+                error instanceof HttpErrorResponse && error.status === 400 ? 'invalid' : 'error'
+            );
+        }
     }
-  }
 }

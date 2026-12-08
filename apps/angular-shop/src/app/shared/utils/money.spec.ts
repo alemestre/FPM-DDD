@@ -5,7 +5,7 @@ describe('roundToCents', () => {
         [0.275, 0.28],
         [1.005, 1.01],
         [5.274, 5.27],
-        [0.798, 0.8],
+        [0.798, 0.8]
     ])('arrondit %d à %d (moitié vers le haut)', (amount, expected) => {
         expect(roundToCents(amount)).toBe(expected);
     });

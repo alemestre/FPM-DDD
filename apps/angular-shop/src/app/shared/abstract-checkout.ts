@@ -46,7 +46,7 @@ export abstract class Checkout {
         line1,
         line2,
         postalCode,
-        city,
+        city
     }: AddressModel): BillingAddressPayload {
         return { line1: line1.trim(), line2: line2.trim(), postalCode, city: city.trim() };
     }

@@ -7,12 +7,12 @@ import { Component, computed, input } from '@angular/core';
 @Component({
     selector: 'app-products',
     imports: [ProductCard, TitleCasePipe],
-    templateUrl: './category-products.component.html',
+    templateUrl: './category-products.component.html'
 })
 export class CategoryProducts extends Products {
     category = input.required<Category>();
 
     protected readonly productsResource = this.productsService.activeProductsByCategoryResource(
-        computed(() => this.category().id),
+        computed(() => this.category().id)
     );
 }

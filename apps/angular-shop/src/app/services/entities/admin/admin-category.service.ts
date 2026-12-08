@@ -1,7 +1,7 @@
 import {
     CategoryResponseSchema,
     type CategoryResponseDto as Category,
-    type CategoryRequestDto,
+    type CategoryRequestDto
 } from '@fpm/contracts';
 import { AdminEntityService } from '../../../shared/abstract-admin-entity.service';
 import { CONSTANTS } from '../../../shared/constant';
@@ -12,10 +12,9 @@ import { Injectable } from '@angular/core';
  * Les méthodes `*Resource` s'appellent dans un contexte d'injection.
  */
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class AdminCategoryService extends AdminEntityService<Category, CategoryRequestDto> {
     protected readonly backendNodes = [CONSTANTS.API_END_POINTS.CATEGORIES];
     protected readonly entitySchema = CategoryResponseSchema;
-
 }

@@ -8,7 +8,7 @@ import { EntityService } from '../../shared/abstract-entity.service';
  * Les méthodes `*Resource` s'appellent dans un contexte d'injection.
  */
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class CategoryService extends EntityService<Category> {
     protected readonly backendNodes = [CONSTANTS.API_END_POINTS.CATEGORIES];

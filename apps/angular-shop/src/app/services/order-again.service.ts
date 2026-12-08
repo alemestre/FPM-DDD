@@ -12,13 +12,13 @@ import { ProductService } from './entities/product.service';
  * du catalogue, devenus indisponibles ou refusés par le panier sont comptés et signalés au client.
  */
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class OrderAgainService {
-  private readonly notificationService = inject(NotificationService);
-  private readonly productsService = inject(ProductService);
-  private readonly cartService = inject(CartService);
-  private readonly router = inject(Router);
+    private readonly notificationService = inject(NotificationService);
+    private readonly productsService = inject(ProductService);
+    private readonly cartService = inject(CartService);
+    private readonly router = inject(Router);
 
     async orderAgain(order: OrderResponseDto): Promise<void> {
         const items = order.items.filter((item) => item.confirmedQuantity > 0);
@@ -30,11 +30,11 @@ export class OrderAgainService {
         let products;
         try {
             products = await firstValueFrom(
-                this.productsService.productsByIds(items.map((item) => item.productId)),
+                this.productsService.productsByIds(items.map((item) => item.productId))
             );
         } catch {
             this.notificationService.showError(
-                'Impossible de reprendre cette commande pour le moment. Veuillez réessayer.',
+                'Impossible de reprendre cette commande pour le moment. Veuillez réessayer.'
             );
             return;
         }
@@ -62,7 +62,7 @@ export class OrderAgainService {
             this.notificationService.showSuccess('Produits ajoutés au panier');
         } else {
             this.notificationService.showInfo(
-                `${added} produit(s) ajouté(s) au panier, ${skipped} indisponible(s)`,
+                `${added} produit(s) ajouté(s) au panier, ${skipped} indisponible(s)`
             );
         }
     }

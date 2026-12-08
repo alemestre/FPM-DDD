@@ -11,19 +11,19 @@ import {
     FRUITS,
     POMMES,
     productPageProviders,
-    settle,
+    settle
 } from '../testing';
 import { AdminProductDetail } from './admin-product-detail';
 
 const createConfirmDialog = () => ({
-    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true),
+    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true)
 });
 const createNotifications = () => ({ showSuccess: vi.fn(), showError: vi.fn() });
 
 /** Réponse d'un mouvement de stock : le produit sans son producteur. */
 const withoutProducer = ({ producer, ...product }: ProductWithProducerResponseDto) => ({
     ...product,
-    producerId: producer.id,
+    producerId: producer.id
 });
 
 describe('AdminProductDetail', () => {
@@ -37,10 +37,10 @@ describe('AdminProductDetail', () => {
             providers: [
                 provideRouter([
                     { path: 'admin/produits', children: [] },
-                    { path: 'admin/produits/:id', component: AdminProductDetail },
+                    { path: 'admin/produits/:id', component: AdminProductDetail }
                 ]),
-                ...productPageProviders(createConfirmDialog(), notifications),
-            ],
+                ...productPageProviders(createConfirmDialog(), notifications)
+            ]
         });
         http = TestBed.inject(HttpTestingController);
         harness = await RouterTestingHarness.create();
@@ -54,8 +54,8 @@ describe('AdminProductDetail', () => {
 
     const open = async (
         response: { status: 200; product?: ProductWithProducerResponseDto } | { status: number } = {
-            status: 200,
-        },
+            status: 200
+        }
     ) => {
         await harness.navigateByUrl(`/admin/produits/${POMMES.id}`);
         const request = http.expectOne(`${ADMIN_PRODUCTS_URL}/${POMMES.id}`);
@@ -64,7 +64,7 @@ describe('AdminProductDetail', () => {
             request.flush({ success: true, data: product });
             // La catégorie se charge une fois le produit reçu : l'application n'est stable qu'après.
             const category = await vi.waitFor(() =>
-                http.expectOne(`${CATEGORIES_URL}/${product.categoryId}`),
+                http.expectOne(`${CATEGORIES_URL}/${product.categoryId}`)
             );
             category.flush({ success: true, data: FRUITS });
         } else {
@@ -79,8 +79,8 @@ describe('AdminProductDetail', () => {
         Object.fromEntries(
             [...element().querySelectorAll('dt')].map((term) => [
                 text(term),
-                text(term.nextElementSibling),
-            ]),
+                text(term.nextElementSibling)
+            ])
         );
 
     it('affiche les champs du produit, avec le nom de sa catégorie', async () => {
@@ -97,7 +97,7 @@ describe('AdminProductDetail', () => {
             'Prix de référence': '3,50 €/kg',
             Disponibilité: 'Disponible',
             'En stock': '20',
-            'Stock minimum': '5',
+            'Stock minimum': '5'
         });
         expect(element().querySelector('img')?.getAttribute('src')).toBe(POMMES.image);
     });
@@ -110,8 +110,8 @@ describe('AdminProductDetail', () => {
                 unit: 'LOT',
                 content: { itemCount: 4, itemSize: { amount: 125, unit: 'g' } },
                 stock: 5,
-                isAvailable: false,
-            },
+                isAvailable: false
+            }
         });
 
         expect(details()['Vente']).toBe('Au lot');
@@ -130,7 +130,7 @@ describe('AdminProductDetail', () => {
         await open({ status: 500 });
 
         expect(text(element().querySelector('.alert-danger'))).toContain(
-            'Le produit n’a pas pu être chargé.',
+            'Le produit n’a pas pu être chargé.'
         );
     });
 
@@ -139,8 +139,8 @@ describe('AdminProductDetail', () => {
 
         expect(
             [...element().querySelectorAll('button')].some((button) =>
-                text(button)?.includes('Supprimer'),
-            ),
+                text(button)?.includes('Supprimer')
+            )
         ).toBe(false);
     });
 
@@ -152,7 +152,7 @@ describe('AdminProductDetail', () => {
         };
         const button = (label: string) => {
             const found = [...element().querySelectorAll<HTMLButtonElement>('button')].find(
-                (candidate) => text(candidate) === label,
+                (candidate) => text(candidate) === label
             );
             if (!found) throw new Error(`bouton ${label} absent`);
             return found;
@@ -177,16 +177,16 @@ describe('AdminProductDetail', () => {
 
             // Rechargement de la fiche après le mouvement.
             const reload = await vi.waitFor(() =>
-                http.expectOne(`${ADMIN_PRODUCTS_URL}/${POMMES.id}`),
+                http.expectOne(`${ADMIN_PRODUCTS_URL}/${POMMES.id}`)
             );
             reload.flush({
                 success: true,
-                data: { ...POMMES, stock: 25 },
+                data: { ...POMMES, stock: 25 }
             });
             await settle();
 
             expect(notifications.showSuccess).toHaveBeenCalledWith(
-                'Stock de « Pommes Golden » : 25',
+                'Stock de « Pommes Golden » : 25'
             );
             expect(details()['En stock']).toBe('25');
             expect(quantityInput().value).toBe('1');
@@ -198,12 +198,12 @@ describe('AdminProductDetail', () => {
 
             http.expectOne(`${ADMIN_PRODUCTS_URL}/${POMMES.id}/withdraw`).flush(
                 { message: 'Le stock (4) ne peut pas être inférieur au stock minimum (5)' },
-                { status: 400, statusText: 'Bad Request' },
+                { status: 400, statusText: 'Bad Request' }
             );
             await settle();
 
             expect(notifications.showError).toHaveBeenCalledWith(
-                'Le stock (4) ne peut pas être inférieur au stock minimum (5)',
+                'Le stock (4) ne peut pas être inférieur au stock minimum (5)'
             );
             expect(details()['En stock']).toBe('20');
         });
@@ -215,7 +215,7 @@ describe('AdminProductDetail', () => {
 
                 expect(button('Réapprovisionner').disabled).toBe(true);
                 expect(button('Retirer').disabled).toBe(true);
-            },
+            }
         );
     });
 

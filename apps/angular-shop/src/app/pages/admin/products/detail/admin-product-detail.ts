@@ -5,8 +5,8 @@ import { formatContent, formatPrice, PRODUCT_SPECS, PRODUCT_UNIT_LABELS } from '
 import { EntityDetail } from '../../../../shared/CRUD/entity-detail';
 import { apiErrorMessage } from '../../../../shared/utils/tools';
 import {
-  AdminProductService,
-  type StockMovement,
+    AdminProductService,
+    type StockMovement
 } from '../../../../services/entities/admin/admin-product.service';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -19,7 +19,7 @@ import { firstValueFrom } from 'rxjs';
     selector: 'app-admin-product-detail',
     imports: [RouterLink],
     templateUrl: './admin-product-detail.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminProductDetail extends EntityDetail<Product, ProductRequestDto> {
     protected readonly entityService = inject(AdminProductService);
@@ -27,10 +27,10 @@ export class AdminProductDetail extends EntityDetail<Product, ProductRequestDto>
     protected override entitySpecs = PRODUCT_SPECS;
 
     /** Le produit ne porte que l'id de sa catégorie : son nom est lu à part. */
-    protected categoryId = computed(() => this.entity()?.categoryId ?? null)
+    protected categoryId = computed(() => this.entity()?.categoryId ?? null);
     private readonly categoryResource = inject(CategoryService).entityResourceById(this.categoryId);
     protected readonly categoryName = computed(() =>
-        this.categoryResource.hasValue() ? this.categoryResource.value().name : null,
+        this.categoryResource.hasValue() ? this.categoryResource.value().name : null
     );
 
     protected readonly unitLabels = PRODUCT_UNIT_LABELS;
@@ -57,14 +57,14 @@ export class AdminProductDetail extends EntityDetail<Product, ProductRequestDto>
         this.isMoving.set(true);
         try {
             const { stock } = await firstValueFrom(
-                this.entityService.moveStock(product.id, movement, this.quantity()),
+                this.entityService.moveStock(product.id, movement, this.quantity())
             );
             this.notificationService.showSuccess(`Stock de « ${product.name} » : ${stock}`);
             this.quantity.set(1);
             this.entityResource.reload();
         } catch (error) {
             this.notificationService.showError(
-                apiErrorMessage(error, 'Le stock n’a pas pu être modifié.'),
+                apiErrorMessage(error, 'Le stock n’a pas pu être modifié.')
             );
         } finally {
             this.isMoving.set(false);

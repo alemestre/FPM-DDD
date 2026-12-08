@@ -3,7 +3,6 @@ import { config } from './app/app.config.server';
 import '@angular/common/locales/global/fr';
 import { App } from './app/app';
 
-const bootstrap = (context: BootstrapContext) =>
-  bootstrapApplication(App, config, context);
+const bootstrap = (context: BootstrapContext) => bootstrapApplication(App, config, context);
 
 export default bootstrap;

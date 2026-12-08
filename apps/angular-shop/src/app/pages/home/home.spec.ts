@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { Home, SEARCH_DEBOUNCE_MS } from './home';
 
 const product = (
-    overrides: Partial<ProductWithProducerResponseDto> = {},
+    overrides: Partial<ProductWithProducerResponseDto> = {}
 ): ProductWithProducerResponseDto => ({
     id: 'a0000000-0000-4000-8000-000000000001',
     name: 'Pommes',
@@ -21,13 +21,13 @@ const product = (
     content: null,
     referencePrice: { amount: 3.2, unit: 'kg' },
     isAvailable: true,
-    ...overrides,
+    ...overrides
 });
 
 const products = [
     product({ id: 'a0000000-0000-4000-8000-000000000001', name: 'Pommes' }),
     product({ id: 'a0000000-0000-4000-8000-000000000002', name: 'Légumes de saison' }),
-    product({ id: 'a0000000-0000-4000-8000-000000000003', name: 'Œufs frais' }),
+    product({ id: 'a0000000-0000-4000-8000-000000000003', name: 'Œufs frais' })
 ];
 
 describe('Home', () => {
@@ -37,7 +37,7 @@ describe('Home', () => {
         vi.useFakeTimers();
         TestBed.configureTestingModule({
             imports: [Home],
-            providers: [provideHttpClient(), provideHttpClientTesting()],
+            providers: [provideHttpClient(), provideHttpClientTesting()]
         });
         http = TestBed.inject(HttpTestingController);
     });
@@ -53,7 +53,7 @@ describe('Home', () => {
         http.expectOne(
             (req) =>
                 req.url === `${environment.apiUrl}/products` &&
-                req.params.get('isAvailable') === 'true',
+                req.params.get('isAvailable') === 'true'
         ).flush({ success: true, data: products });
         // Laisse la ressource traiter la réponse (micro-tâches, non simulées par les faux timers).
         await Promise.resolve();

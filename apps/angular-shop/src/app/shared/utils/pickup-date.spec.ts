@@ -12,7 +12,7 @@ describe('estimatePickupDate', () => {
         ['jeudi', '2026-11-19', '2026-11-21'],
         ['vendredi', '2026-11-20', '2026-11-26'],
         ['samedi', '2026-11-21', '2026-11-26'],
-        ['dimanche', '2026-11-22', '2026-11-26'],
+        ['dimanche', '2026-11-22', '2026-11-26']
     ])('commande passée un %s (%s) : disponible le %s', (_weekday, orderedOn, expected) => {
         expect(day(estimatePickupDate(parisNoon(orderedOn)))).toBe(expected);
     });

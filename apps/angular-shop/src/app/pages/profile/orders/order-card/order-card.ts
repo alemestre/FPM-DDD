@@ -9,7 +9,7 @@ import { OrderAgainService } from '../../../../services/order-again.service';
 @Component({
     selector: 'app-order-card',
     templateUrl: './order-card.html',
-    imports: [DatePipe, RouterLink],
+    imports: [DatePipe, RouterLink]
 })
 export class OrderCard {
     readonly order = input.required<Order>();

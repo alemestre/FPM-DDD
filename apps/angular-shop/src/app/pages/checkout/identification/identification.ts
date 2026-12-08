@@ -13,7 +13,7 @@ export const CHECKOUT_URL = '/checkout';
     selector: 'app-checkout-identification',
     imports: [Login],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: "./identification.html"
+    templateUrl: './identification.html'
 })
 export class Identification {
     private readonly checkoutSession = inject(CheckoutSessionService);

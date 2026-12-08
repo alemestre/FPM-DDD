@@ -6,6 +6,7 @@ import { productsComponent } from './products/products.component';
 import { AdminPlaceholder } from './placeholder/admin-placeholder';
 import { AdminLayout } from '../../layout/admin/admin-layout';
 import { customersRoute } from './customers/customers.routes';
+import { ordersRoute } from './orders/orders.routes';
 import { AuthLayout } from '../../layout/auth/auth-layout';
 import { AdminLogin } from './login/admin-login';
 import { AdminHome } from './home/admin-home';
@@ -17,10 +18,10 @@ type LoadComponent = NonNullable<Route['loadComponent']>;
 
 /** Pages CRUD d'une rubrique, chargées à la demande (chacune dans son propre chunk). */
 export type CrudLoadComponent = {
-  list: LoadComponent;
-  create: LoadComponent;
-  read: LoadComponent;
-  update: LoadComponent;
+    list: LoadComponent;
+    create: LoadComponent;
+    read: LoadComponent;
+    update: LoadComponent;
 };
 
 /** Pages d'une rubrique en lecture seule : la liste et la fiche. */
@@ -31,17 +32,21 @@ export type ReadOnlyLoadComponent = Pick<CrudLoadComponent, 'list' | 'read'>;
  * de la liste ou de la fiche, pas une route. Sans `pages`, pages provisoires (AdminPlaceholder).
  */
 const crudRoutes = (path: string, label: string, pages?: CrudLoadComponent): Route => {
-  const page = (loadComponent: LoadComponent | undefined) =>
-    loadComponent ? { loadComponent } : { component: AdminPlaceholder };
-  return {
-    path,
-    children: [
-      { path: '', ...page(pages?.list), data: { breadcrumb: label } },
-      { path: 'nouveau', ...page(pages?.create), data: { breadcrumb: `${label} — Nouveau` } },
-      { path: ':id', ...page(pages?.read), data: { breadcrumb: `${label} — Fiche` } },
-      { path: ':id/modifier', ...page(pages?.update), data: { breadcrumb: `${label} — Modifier` } }
-    ]
-  };
+    const page = (loadComponent: LoadComponent | undefined) =>
+        loadComponent ? { loadComponent } : { component: AdminPlaceholder };
+    return {
+        path,
+        children: [
+            { path: '', ...page(pages?.list), data: { breadcrumb: label } },
+            { path: 'nouveau', ...page(pages?.create), data: { breadcrumb: `${label} — Nouveau` } },
+            { path: ':id', ...page(pages?.read), data: { breadcrumb: `${label} — Fiche` } },
+            {
+                path: ':id/modifier',
+                ...page(pages?.update),
+                data: { breadcrumb: `${label} — Modifier` }
+            }
+        ]
+    };
 };
 
 /**
@@ -51,37 +56,37 @@ const crudRoutes = (path: string, label: string, pages?: CrudLoadComponent): Rou
  * - /admin et toute autre page /admin/… : réservées à un admin connecté, sinon /admin/login.
  */
 export const adminRoutes: Route[] = [
-  {
-    path: 'admin',
-    children: [
-      {
-        path: 'login',
-        component: AuthLayout,
-        canActivate: [adminLoginGuard],
-        children: [{ path: '', component: AdminLogin }]
-      },
-      {
-        // Lien de l'e-mail d'invitation : premier mot de passe d'un administrateur (pas encore connecté).
-        path: 'definir-mot-de-passe',
-        component: AuthLayout,
-        children: [{ path: '', component: ResetPassword, data: { passwordPage: 'setup' } }]
-      },
-      {
-        path: '',
-        component: AdminLayout,
-        canActivate: [adminGuard],
+    {
+        path: 'admin',
         children: [
-          { path: '', component: AdminHome, data: { breadcrumb: 'Tableau de bord' } },
-          crudRoutes('produits', 'Produits', productsComponent),
-          crudRoutes('categories', 'Catégories', categoriesComponent),
-          crudRoutes('producteurs', 'Producteurs', producersComponent),
-          crudRoutes('commandes', 'Commandes'),
-          { ...customersRoute },
-          crudRoutes('administrateurs', 'Administrateurs', administratorsComponent),
-          // Page admin inconnue : tableau de bord (le garde a déjà renvoyé les non-admins vers /admin/login).
-          { path: '**', redirectTo: '' }
+            {
+                path: 'login',
+                component: AuthLayout,
+                canActivate: [adminLoginGuard],
+                children: [{ path: '', component: AdminLogin }]
+            },
+            {
+                // Lien de l'e-mail d'invitation : premier mot de passe d'un administrateur (pas encore connecté).
+                path: 'definir-mot-de-passe',
+                component: AuthLayout,
+                children: [{ path: '', component: ResetPassword, data: { passwordPage: 'setup' } }]
+            },
+            {
+                path: '',
+                component: AdminLayout,
+                canActivate: [adminGuard],
+                children: [
+                    { path: '', component: AdminHome, data: { breadcrumb: 'Tableau de bord' } },
+                    crudRoutes('produits', 'Produits', productsComponent),
+                    crudRoutes('categories', 'Catégories', categoriesComponent),
+                    crudRoutes('producteurs', 'Producteurs', producersComponent),
+                    { ...ordersRoute },
+                    { ...customersRoute },
+                    crudRoutes('administrateurs', 'Administrateurs', administratorsComponent),
+                    // Page admin inconnue : tableau de bord (le garde a déjà renvoyé les non-admins vers /admin/login).
+                    { path: '**', redirectTo: '' }
+                ]
+            }
         ]
-      }
-    ]
-  }
+    }
 ];

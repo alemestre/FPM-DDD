@@ -9,7 +9,7 @@ import {
     FRUITS,
     POMMES,
     productPageProviders,
-    settle,
+    settle
 } from '../testing';
 import type { ConfirmDialogService } from '../../../../shared/confirm-dialog/confirm-dialog';
 import { AdminProductList } from './admin-product-list';
@@ -26,11 +26,11 @@ const CIDRE: ProductWithProducerResponseDto = {
     unit: 'BOUTEILLE',
     content: { itemCount: 1, itemSize: { amount: 0.75, unit: 'l' } },
     referencePrice: { amount: 8, unit: 'l' },
-    isAvailable: false,
+    isAvailable: false
 };
 
 const createConfirmDialog = () => ({
-    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true),
+    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true)
 });
 const createNotifications = () => ({ showSuccess: vi.fn(), showError: vi.fn() });
 
@@ -43,8 +43,8 @@ describe('AdminProductList', () => {
             imports: [AdminProductList],
             providers: [
                 provideRouter([]),
-                ...productPageProviders(createConfirmDialog(), createNotifications()),
-            ],
+                ...productPageProviders(createConfirmDialog(), createNotifications())
+            ]
         });
         http = TestBed.inject(HttpTestingController);
         fixture = TestBed.createComponent(AdminProductList);
@@ -52,7 +52,7 @@ describe('AdminProductList', () => {
         http.expectOne(CATEGORIES_URL).flush({ success: true, data: [FRUITS, BOISSONS] });
         http.expectOne((req) => req.url === ADMIN_PRODUCTS_URL).flush({
             success: true,
-            data: [POMMES, CIDRE],
+            data: [POMMES, CIDRE]
         });
         await settle();
     });
@@ -64,13 +64,13 @@ describe('AdminProductList', () => {
         node?.textContent?.replace(/\s+/g, ' ').trim();
     const cells = () =>
         [...element().querySelectorAll('tbody tr')].map((row) =>
-            [...row.querySelectorAll('td')].slice(0, 5).map((cell) => text(cell)),
+            [...row.querySelectorAll('td')].slice(0, 5).map((cell) => text(cell))
         );
 
     it('affiche le nom, le producteur, le prix HT, le stock et la disponibilité de chaque produit', () => {
         expect(cells()).toEqual([
             ['Pommes Golden', 'Ferme du Bois', '3,50 €', '20', 'Disponible'],
-            ['Cidre brut', 'Ferme du Bois', '6,00 €', '2', 'Indisponible'],
+            ['Cidre brut', 'Ferme du Bois', '6,00 €', '2', 'Indisponible']
         ]);
     });
 
@@ -88,7 +88,7 @@ describe('AdminProductList', () => {
     it('trie par prix au clic sur l’en-tête, dans un sens puis dans l’autre', async () => {
         const sortByPrice = async () => {
             const header = [...element().querySelectorAll('thead th')].find(
-                (th) => text(th) === 'Prix HT',
+                (th) => text(th) === 'Prix HT'
             );
             header?.querySelector('button')?.click();
             await settle();
@@ -103,10 +103,10 @@ describe('AdminProductList', () => {
 
     it('donne les liens vers la fiche et la modification, sans suppression', () => {
         expect(
-            element().querySelector('a[aria-label="Voir Pommes Golden"]')?.getAttribute('href'),
+            element().querySelector('a[aria-label="Voir Pommes Golden"]')?.getAttribute('href')
         ).toBe(`/${POMMES.id}`);
         expect(
-            element().querySelector('a[aria-label="Modifier Pommes Golden"]')?.getAttribute('href'),
+            element().querySelector('a[aria-label="Modifier Pommes Golden"]')?.getAttribute('href')
         ).toBe(`/${POMMES.id}/modifier`);
         expect(element().querySelector('button[aria-label^="Supprimer"]')).toBeNull();
     });
@@ -114,7 +114,7 @@ describe('AdminProductList', () => {
     describe('filtres de la table', () => {
         const filterSelect = (label: string) => {
             const labelCell = [...element().querySelectorAll('app-table-filters .col-3')].find(
-                (cell) => text(cell) === label,
+                (cell) => text(cell) === label
             );
             const select = labelCell?.nextElementSibling?.querySelector('select');
             if (!select) throw new Error(`filtre ${label} absent`);
@@ -129,7 +129,7 @@ describe('AdminProductList', () => {
         // Pas de settle après le clic : l'application reste instable tant que la requête rechargée attend sa réponse.
         const apply = () => {
             const button = [
-                ...element().querySelectorAll<HTMLButtonElement>('app-table-filters button'),
+                ...element().querySelectorAll<HTMLButtonElement>('app-table-filters button')
             ].find((candidate) => text(candidate) === 'Appliquer');
             if (!button) throw new Error('bouton Appliquer absent');
             button.click();

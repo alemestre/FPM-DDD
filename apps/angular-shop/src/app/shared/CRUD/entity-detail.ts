@@ -12,19 +12,19 @@ import { apiErrorMessage } from '../utils/tools';
 @Directive()
 export abstract class EntityDetail<
     Entity extends GenericEntity,
-    Body = Partial<Entity>,
+    Body = Partial<Entity>
 > extends Crud<Entity, Body> {
     protected readonly confirmDialog = inject(ConfirmDialogService);
     protected readonly router = inject(Router);
     protected readonly route = inject(ActivatedRoute);
 
     protected readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id'))), {
-        initialValue: null,
+        initialValue: null
     });
     /** Fournie par la sous-classe, en général `entityService.entityResource(this.id)`. */
     protected abstract readonly entityResource: HttpResourceRef<Entity | undefined>;
     protected readonly entity = computed(() =>
-        this.entityResource.hasValue() ? this.entityResource.value() : undefined,
+        this.entityResource.hasValue() ? this.entityResource.value() : undefined
     );
     /** 404, ou 400 pour un id qui n'est pas un UUID : l'entité n'existe pas. */
     protected readonly notFound = computed(() => {

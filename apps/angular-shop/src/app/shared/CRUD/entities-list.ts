@@ -6,7 +6,7 @@ import {
     TableColumns,
     TableHeaders,
     TableOptions,
-    TableSort,
+    TableSort
 } from '../../components/table/types';
 import { TableFiltersDesc, TableFiltersOptions } from '../../components/table/types.filter';
 import { ConfirmDialogService } from '../confirm-dialog/confirm-dialog';
@@ -19,7 +19,7 @@ import {
     Injector,
     OnInit,
     runInInjectionContext,
-    signal,
+    signal
 } from '@angular/core';
 import type { GenericEntity } from '@fpm/contracts';
 import type { HttpResourceRef } from '@angular/common/http';
@@ -54,7 +54,7 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
     /** Créée dans `ngOnInit` : `entityService`, champ de la sous-classe, n'existe pas encore avant. */
     protected entitiesResource!: HttpResourceRef<Entity[] | undefined>;
     protected readonly entities = computed(() =>
-        this.entitiesResource.hasValue() ? this.entitiesResource.value() : [],
+        this.entitiesResource.hasValue() ? this.entitiesResource.value() : []
     );
     protected readonly error = computed(() => this.entitiesResource.error() !== undefined);
     protected readonly isLoading = computed(() => this.entitiesResource.isLoading());
@@ -93,7 +93,7 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
 
     ngOnInit(): void {
         this.entitiesResource = runInInjectionContext(this.injector, () =>
-            this.entityService.entitiesResource(this._query),
+            this.entityService.entitiesResource(this._query)
         );
     }
 
@@ -104,7 +104,7 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
             body: this._tableBody(),
             currentPage: this._currentPage(),
             currentPerPage: this._currentPerPage(),
-            currentSort: this._currentSort(),
+            currentSort: this._currentSort()
         };
         return { table, filters: this._getFilters() };
     });
@@ -117,7 +117,7 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
 
     protected readonly actionsColumn = {
         editable: true,
-        deletable: false,
+        deletable: false
     };
 
     private readonly _xFullColumns = (entity: Entity): TableColumns => {
@@ -127,8 +127,8 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
             {
                 type: 'link-icon',
                 href: entity.id,
-                icon: { name: 'bi-eye', label: `Voir ${this.labelOf(entity)}` },
-            },
+                icon: { name: 'bi-eye', label: `Voir ${this.labelOf(entity)}` }
+            }
         ];
 
         const { editable, deletable } = this.actionsColumn;
@@ -137,7 +137,7 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
             actions.push({
                 type: 'link-icon',
                 href: `${entity.id}/modifier`,
-                icon: { name: 'bi-pencil', label: `Modifier ${this.labelOf(entity)}` },
+                icon: { name: 'bi-pencil', label: `Modifier ${this.labelOf(entity)}` }
             });
         }
 
@@ -146,7 +146,7 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
             actions.push({
                 type: 'action-icon',
                 onClick: () => this.delete(entity),
-                icon: { name: 'bi-trash', label: `Supprimer ${this.labelOf(entity)}` },
+                icon: { name: 'bi-trash', label: `Supprimer ${this.labelOf(entity)}` }
             });
         }
 
@@ -156,7 +156,7 @@ export abstract class EntitiesList<Entity extends GenericEntity, Body = Partial<
     private readonly _tableBody = (): TableBody => {
         const rows = this.pageEntities().map((entity) => ({
             id: entity.id,
-            columns: this._xFullColumns(entity),
+            columns: this._xFullColumns(entity)
         }));
         return { rows, totalCount: this.totalCount() };
     };

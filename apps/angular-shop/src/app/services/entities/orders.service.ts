@@ -6,11 +6,7 @@ import { CONSTANTS } from '../../shared/constant';
 import { map, Observable } from 'rxjs';
 
 /** Commandes pas encore retirées ni annulées. */
-export const CURRENT_ORDER_STATUSES: readonly OrderStatusDto[] = [
-    'PENDING',
-    'PREPARING',
-    'READY',
-];
+export const CURRENT_ORDER_STATUSES: readonly OrderStatusDto[] = ['PENDING', 'PREPARING', 'READY'];
 
 export const isCurrentOrder = (order: Pick<OrderResponseDto, 'status'>): boolean =>
     CURRENT_ORDER_STATUSES.includes(order.status);
@@ -46,7 +42,7 @@ export interface PlaceGuestOrderPayload extends PlaceOrderPayload {
 
 /** Les prix ne sont jamais envoyés : l'API les lit dans le catalogue. */
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class OrdersService {
     private readonly httpClient = inject(HttpClient);
@@ -63,7 +59,7 @@ export class OrdersService {
     private post(endpoint: string, payload: PlaceOrderPayload) {
         return this.httpClient
             .post<ApiResponseDto<OrderResponseDto>>(`${this.apiUrl}/${endpoint}`, payload, {
-                withCredentials: true,
+                withCredentials: true
             })
             .pipe(map((response) => response.data));
     }
@@ -75,19 +71,19 @@ export class OrdersService {
     myOrdersResource() {
         return httpResource<ApiResponseDto<OrderResponseDto[]>>(() => ({
             url: `${this.apiUrl}/${CONSTANTS.API_END_POINTS.ORDERS}`,
-            withCredentials: true,
+            withCredentials: true
         }));
     }
 
-  myOrderResource(orderId: Signal<string | null>) {
-    return httpResource<ApiResponseDto<OrderResponseDto>>(() => {
-      const id = orderId();
-      return id
-        ? {
-          url: `${this.apiUrl}/${CONSTANTS.API_END_POINTS.ORDERS}/${encodeURIComponent(id)}`,
-          withCredentials: true
-        }
-        : undefined;
-    });
-  }
+    myOrderResource(orderId: Signal<string | null>) {
+        return httpResource<ApiResponseDto<OrderResponseDto>>(() => {
+            const id = orderId();
+            return id
+                ? {
+                      url: `${this.apiUrl}/${CONSTANTS.API_END_POINTS.ORDERS}/${encodeURIComponent(id)}`,
+                      withCredentials: true
+                  }
+                : undefined;
+        });
+    }
 }

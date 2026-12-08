@@ -26,7 +26,7 @@ const product = (id = P1) => ({
     content: null,
     referencePrice: { amount: 2.5, unit: 'kg' },
     isAvailable: true,
-    producer: { id: PRODUCER_ID, name: 'Moulin des Lilas' },
+    producer: { id: PRODUCER_ID, name: 'Moulin des Lilas' }
 });
 
 const body: ProductRequestDto = {
@@ -37,7 +37,7 @@ const body: ProductRequestDto = {
     minStock: 1,
     producerId: PRODUCER_ID,
     categoryId: CAT_1,
-    image: 'https://example.com/farine.jpg',
+    image: 'https://example.com/farine.jpg'
 };
 
 describe('AdminProductService', () => {
@@ -46,7 +46,7 @@ describe('AdminProductService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [provideHttpClient(), provideHttpClientTesting()],
+            providers: [provideHttpClient(), provideHttpClientTesting()]
         });
         service = TestBed.inject(AdminProductService);
         http = TestBed.inject(HttpTestingController);
@@ -58,7 +58,7 @@ describe('AdminProductService', () => {
 
     it('entitiesResource demande /admin/products avec la query, avec le cookie de session', async () => {
         const resource = TestBed.runInInjectionContext(() =>
-            service.entitiesResource(signal({ categoryId: CAT_1 })),
+            service.entitiesResource(signal({ categoryId: CAT_1 }))
         );
         TestBed.tick();
 
@@ -73,7 +73,7 @@ describe('AdminProductService', () => {
 
     it('entityResourceById demande /admin/products/:id', async () => {
         const resource = TestBed.runInInjectionContext(() =>
-            service.entityResourceById(signal(P1)),
+            service.entityResourceById(signal(P1))
         );
         TestBed.tick();
 
@@ -101,7 +101,7 @@ describe('AdminProductService', () => {
 
         http.expectOne(URL).flush({
             success: true,
-            data: { ...withoutProducer, producerId: producer.id },
+            data: { ...withoutProducer, producerId: producer.id }
         });
 
         await expect(created).rejects.toThrow();

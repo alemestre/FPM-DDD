@@ -19,18 +19,18 @@ export const FERME_DU_BOIS: ProducerResponseDto = {
     addressLine2: '',
     postalCode: '29200',
     city: 'Brest',
-    isActive: true,
+    isActive: true
 };
 
 // Fichier compilé avec l'app (il n'est pas en .spec.ts) : pas de `vi` ici, les specs passent leurs mocks.
 export const producerPageProviders = (
     confirmDialog: Pick<ConfirmDialogService, 'confirm'>,
-    notifications: Pick<NotificationService, 'showSuccess' | 'showError'>,
+    notifications: Pick<NotificationService, 'showSuccess' | 'showError'>
 ) => [
     provideHttpClient(),
     provideHttpClientTesting(),
     { provide: ConfirmDialogService, useValue: confirmDialog },
-    { provide: NotificationService, useValue: notifications },
+    { provide: NotificationService, useValue: notifications }
 ];
 
 export const settle = () => TestBed.inject(ApplicationRef).whenStable();

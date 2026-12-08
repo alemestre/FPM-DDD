@@ -12,7 +12,7 @@ export function filtersToQuery(filters: Filters): MaybeUndefined<JsonObject> {
         filters.map((filter) =>
             filter.operator === 'equal'
                 ? [filter.name, filter.value]
-                : [filter.name, { min: filter.min, max: filter.max }],
-        ),
+                : [filter.name, { min: filter.min, max: filter.max }]
+        )
     );
 }

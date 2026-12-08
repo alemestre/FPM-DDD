@@ -1,4 +1,7 @@
-<a class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1 mb-3" routerLink="..">
+<a
+    class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1 mb-3"
+    routerLink=".."
+>
     <i class="bi bi-arrow-left" aria-hidden="true"></i>
     Retour aux producteurs
 </a>
@@ -18,7 +21,13 @@
 <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
     <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
     Le producteur n’a pas pu être chargé.
-    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" (click)="entityResource.reload()">Réessayer</button>
+    <button
+        type="button"
+        class="btn btn-sm btn-outline-danger ms-auto"
+        (click)="entityResource.reload()"
+    >
+        Réessayer
+    </button>
 </div>
 } @else if (entity(); as entity) {
 <div class="card rounded-4 border-0 shadow-sm">
@@ -26,7 +35,10 @@
         <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
             <h1 class="fs-4 fw-semibold mb-0">{{ entity.name }}</h1>
             <div class="d-flex gap-2">
-                <a class="btn btn-outline-primary d-flex align-items-center gap-2" routerLink="modifier">
+                <a
+                    class="btn btn-outline-primary d-flex align-items-center gap-2"
+                    routerLink="modifier"
+                >
                     <i class="bi bi-pencil" aria-hidden="true"></i>
                     Modifier
                 </a>
@@ -45,10 +57,8 @@
             <dt class="col-sm-3 text-secondary fw-medium">Adresse</dt>
             <dd class="col-sm-9">
                 {{ entity.addressLine1 }}<br />
-                @if (entity.addressLine2) {
-                {{ entity.addressLine2 }}<br />
-                }
-                {{ entity.postalCode }} {{ entity.city }}
+                @if (entity.addressLine2) { {{ entity.addressLine2 }}<br />
+                } {{ entity.postalCode }} {{ entity.city }}
             </dd>
             <dt class="col-sm-3 text-secondary fw-medium">Statut</dt>
             <dd class="col-sm-9 mb-0">

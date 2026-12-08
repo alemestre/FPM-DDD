@@ -10,7 +10,10 @@ describe('authInterceptor', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()],
+            providers: [
+                provideHttpClient(withInterceptors([authInterceptor])),
+                provideHttpClientTesting()
+            ]
         });
         http = TestBed.inject(HttpClient);
         httpTesting = TestBed.inject(HttpTestingController);
@@ -27,13 +30,15 @@ describe('authInterceptor', () => {
 
             await expect(request).rejects.toMatchObject({ status: 401 });
             httpTesting.expectNone('/api/revoke-token');
-        },
+        }
     );
 
     it('tente de rafraîchir le jeton sur le 401 d’un autre appel', async () => {
         const request = firstValueFrom(http.get('/api/orders'));
 
-        httpTesting.expectOne('/api/orders').flush(null, { status: 401, statusText: 'Unauthorized' });
+        httpTesting
+            .expectOne('/api/orders')
+            .flush(null, { status: 401, statusText: 'Unauthorized' });
         httpTesting.expectOne('/api/revoke-token').flush({});
         httpTesting.expectOne('/api/orders').flush({ ok: true });
 

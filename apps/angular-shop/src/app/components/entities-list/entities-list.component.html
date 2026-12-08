@@ -1,47 +1,49 @@
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-  <h1 class="fs-4 fw-semibold mb-0">Catégories</h1>
-  <a class="btn btn-primary d-flex align-items-center gap-2" routerLink="nouveau">
-    <i class="bi bi-plus-lg" aria-hidden="true"></i>
-    {{ newEntityLabel() }}
-  </a>
+    <h1 class="fs-4 fw-semibold mb-0">{{ title() }}</h1>
+    @if (creatable()) {
+        <a class="btn btn-primary d-flex align-items-center gap-2" routerLink="nouveau">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            {{ newEntityLabel() }}
+        </a>
+    }
 </div>
 
 <div class="card rounded-4 border-0 shadow-sm">
-  <div class="card-body p-0">
-    @if (isLoading()) {
-      <div class="d-flex justify-content-center p-5">
-        <app-spinner-center [text]="'Chargement des ' + entityName() + 's'"/>
-      </div>
-    } @else {
-      @if (error()) {
-        <div class="alert alert-danger d-flex align-items-center gap-2 m-3" role="alert">
-          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-          Erreur lors du chargement des {{ entityName() }}s.
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-danger ms-auto"
-            (click)="onReload()"
-          >
-            Réessayer
-          </button>
-        </div>
-      } @else {
-        @if (totalCount() === 0) {
-          <div class="text-center text-secondary p-5">
-            <i class="bi bi-tags fs-1 d-block mb-2" aria-hidden="true"></i>
-            {{ noRecordMessage() }}
-          </div>
+    <div class="card-body p-0">
+        @if (isLoading()) {
+            <div class="d-flex justify-content-center p-5">
+                <app-spinner-center [text]="'Chargement des ' + entityName() + 's'" />
+            </div>
         } @else {
-          <app-table
-            [options]="tableOptions()"
-            (reload)="onReload()"
-            (pageChange)="onPageChange($event)"
-            (applyFilters)="onApplyFilters($event)"
-            (perPageChange)="onPerPageChange($event)"
-            (sortChange)="onSortChange($event)"
-          />
+            @if (error()) {
+                <div class="alert alert-danger d-flex align-items-center gap-2 m-3" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                    Erreur lors du chargement des {{ entityName() }}s.
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger ms-auto"
+                        (click)="onReload()"
+                    >
+                        Réessayer
+                    </button>
+                </div>
+            } @else {
+                @if (totalCount() === 0) {
+                    <div class="text-center text-secondary p-5">
+                        <i class="bi fs-1 d-block mb-2" [class]="icon()" aria-hidden="true"></i>
+                        {{ noRecordMessage() }}
+                    </div>
+                } @else {
+                    <app-table
+                        [options]="tableOptions()"
+                        (reload)="onReload()"
+                        (pageChange)="onPageChange($event)"
+                        (applyFilters)="onApplyFilters($event)"
+                        (perPageChange)="onPerPageChange($event)"
+                        (sortChange)="onSortChange($event)"
+                    />
+                }
+            }
         }
-      }
-    }
-  </div>
+    </div>
 </div>

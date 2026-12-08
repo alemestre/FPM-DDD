@@ -27,8 +27,8 @@ describe('TopBar', () => {
             providers: [
                 provideRouter([{ path: '**', children: [] }]),
                 { provide: AuthService, useValue: authService },
-                { provide: CartService, useValue: { totalItems } },
-            ],
+                { provide: CartService, useValue: { totalItems } }
+            ]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TopBar);
@@ -83,7 +83,7 @@ describe('TopBar', () => {
         await fixture.whenStable();
 
         const logout = Array.from(
-            element.querySelectorAll<HTMLButtonElement>('.app-profile button'),
+            element.querySelectorAll<HTMLButtonElement>('.app-profile button')
         ).find((button) => button.textContent?.includes('Se déconnecter'));
         if (!logout) throw new Error('Logout button not found');
         await clickAndWait(logout);

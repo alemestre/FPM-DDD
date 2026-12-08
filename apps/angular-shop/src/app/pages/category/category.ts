@@ -10,7 +10,7 @@ import { map } from 'rxjs';
 @Component({
     selector: 'app-category',
     imports: [CategoryProducts],
-    templateUrl: './category.html',
+    templateUrl: './category.html'
 })
 export class Category {
     private readonly notificationService = inject(NotificationService);
@@ -20,20 +20,20 @@ export class Category {
     private readonly slug = toSignal(
         this.route.paramMap.pipe(map((params) => params.get('slug'))),
         {
-            initialValue: null,
-        },
+            initialValue: null
+        }
     );
 
     private readonly categoryResource = this.categoriesService.categoryBySlugResource(this.slug);
 
     readonly category = computed<CategoryDTO | null>(() =>
-        this.categoryResource.hasValue() ? this.categoryResource.value() : null,
+        this.categoryResource.hasValue() ? this.categoryResource.value() : null
     );
 
     readonly isLoading = computed(() => this.categoryResource.isLoading());
 
     readonly error = computed(() =>
-        this.categoryResource.error() ? 'Une erreur est survenue.' : null,
+        this.categoryResource.error() ? 'Une erreur est survenue.' : null
     );
 
     constructor() {

@@ -8,7 +8,7 @@ describe('About', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [About],
+            imports: [About]
         }).compileComponents();
 
         TestBed.inject(NgbCarouselConfig).animation = false;
@@ -47,12 +47,12 @@ describe('About', () => {
         const element = fixture.nativeElement as HTMLElement;
 
         expect(element.querySelector('a[href="tel:+33667255287"]')?.textContent?.trim()).toBe(
-            '06 67 25 52 87',
+            '06 67 25 52 87'
         );
         expect(
             element
                 .querySelector('a[href="mailto:lafermedupetitmarais@gmail.com"]')
-                ?.textContent?.trim(),
+                ?.textContent?.trim()
         ).toBe('lafermedupetitmarais@gmail.com');
     });
 
@@ -63,7 +63,7 @@ describe('About', () => {
         await fixture.whenStable();
 
         expect(element.querySelector('.carousel-item.active h3')?.textContent).toBe(
-            'Nos fruits et légumes',
+            'Nos fruits et légumes'
         );
     });
 });

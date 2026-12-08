@@ -10,7 +10,7 @@ import { EntityService } from './abstract-entity.service';
  */
 export abstract class AdminEntityService<
     Entity extends GenericEntity,
-    Body = Partial<Entity>,
+    Body = Partial<Entity>
 > extends EntityService<Entity> {
     protected override get _backendPrefixNodes(): string[] {
         return ['admin'];
@@ -33,7 +33,7 @@ export abstract class AdminEntityService<
     /** 204 ; 409 si l'entité est encore utilisée ailleurs. */
     deleteEntity(id: string): Observable<void> {
         return this.httpClient.delete<void>(this.buildRequestBackendUrl(id), {
-            withCredentials: true,
+            withCredentials: true
         });
     }
 }

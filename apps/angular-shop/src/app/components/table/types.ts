@@ -74,7 +74,7 @@ export type TableColumnActionIcon = TableColumnAction & {
     readonly icon: Icon;
 };
 
-export type TableColumnActions = (TableColumnActionIcon | TableColumnLinkIcon)[]
+export type TableColumnActions = (TableColumnActionIcon | TableColumnLinkIcon)[];
 
 export type TableColumnActionsIcon = {
     readonly type: 'actions-icon';

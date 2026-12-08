@@ -8,7 +8,7 @@ import type { ProducerResponseDto } from '@fpm/contracts';
 import { AdminProducerDetail } from './admin-producer-detail';
 
 const createConfirmDialog = () => ({
-    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true),
+    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true)
 });
 const createNotifications = () => ({ showSuccess: vi.fn(), showError: vi.fn() });
 
@@ -23,10 +23,10 @@ describe('AdminProducerDetail', () => {
             providers: [
                 provideRouter([
                     { path: 'admin/producteurs', children: [] },
-                    { path: 'admin/producteurs/:id', component: AdminProducerDetail },
+                    { path: 'admin/producteurs/:id', component: AdminProducerDetail }
                 ]),
-                ...producerPageProviders(createConfirmDialog(), notifications),
-            ],
+                ...producerPageProviders(createConfirmDialog(), notifications)
+            ]
         });
         http = TestBed.inject(HttpTestingController);
         harness = await RouterTestingHarness.create();
@@ -36,15 +36,15 @@ describe('AdminProducerDetail', () => {
 
     const open = async (
         response: { status: 200; producer?: ProducerResponseDto } | { status: number } = {
-            status: 200,
-        },
+            status: 200
+        }
     ) => {
         await harness.navigateByUrl(`/admin/producteurs/${FERME_DU_BOIS.id}`);
         const request = http.expectOne(`${ADMIN_PRODUCERS_URL}/${FERME_DU_BOIS.id}`);
         if (response.status === 200) {
             request.flush({
                 success: true,
-                data: ('producer' in response && response.producer) || FERME_DU_BOIS,
+                data: ('producer' in response && response.producer) || FERME_DU_BOIS
             });
         } else {
             request.flush({ message: 'Erreur' }, { status: response.status, statusText: 'Erreur' });
@@ -58,8 +58,8 @@ describe('AdminProducerDetail', () => {
         Object.fromEntries(
             [...element.querySelectorAll('dt')].map((term) => [
                 term.textContent?.trim(),
-                term.nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim(),
-            ]),
+                term.nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim()
+            ])
         );
 
     it('affiche tous les champs du producteur', async () => {
@@ -72,7 +72,7 @@ describe('AdminProducerDetail', () => {
             'E-mail': 'contact@fermedubois.fr',
             Téléphone: '06 12 34 56 78',
             Adresse: '12 chemin des Prés 29200 Brest',
-            Statut: 'Actif',
+            Statut: 'Actif'
         });
         expect(element.querySelector('a[href="mailto:contact@fermedubois.fr"]')).not.toBeNull();
         expect(element.querySelector('a[href="tel:06 12 34 56 78"]')).not.toBeNull();
@@ -81,7 +81,7 @@ describe('AdminProducerDetail', () => {
     it("affiche le complément d'adresse et le statut inactif", async () => {
         const element = await open({
             status: 200,
-            producer: { ...FERME_DU_BOIS, addressLine2: 'Lieu-dit Kerbras', isActive: false },
+            producer: { ...FERME_DU_BOIS, addressLine2: 'Lieu-dit Kerbras', isActive: false }
         });
 
         expect(details(element)['Adresse']).toBe('12 chemin des Prés Lieu-dit Kerbras 29200 Brest');
@@ -98,7 +98,7 @@ describe('AdminProducerDetail', () => {
         const element = await open({ status: 500 });
 
         expect(element.querySelector('.alert-danger')?.textContent).toContain(
-            'Le producteur n’a pas pu être chargé.',
+            'Le producteur n’a pas pu être chargé.'
         );
     });
 
@@ -106,7 +106,9 @@ describe('AdminProducerDetail', () => {
         const element = await open();
 
         expect(
-            [...element.querySelectorAll('button')].some((button) => button.textContent?.includes('Supprimer')),
+            [...element.querySelectorAll('button')].some((button) =>
+                button.textContent?.includes('Supprimer')
+            )
         ).toBe(false);
     });
 });

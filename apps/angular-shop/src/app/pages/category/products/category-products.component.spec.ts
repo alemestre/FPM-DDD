@@ -9,10 +9,18 @@ import { TestBed } from '@angular/core/testing';
 const FRUITS: CategoryResponseDto = {
     id: 'c0000000-0000-4000-8000-000000000001',
     name: 'Fruits & Légumes',
-    slug: 'fruits-legumes',
+    slug: 'fruits-legumes'
 };
-const VIANDES: CategoryResponseDto = { id: 'c0000000-0000-4000-8000-000000000002', name: 'Viandes', slug: 'viandes' };
-const VIDE: CategoryResponseDto = { id: 'c0000000-0000-4000-8000-000000000003', name: 'Vide', slug: 'vide' };
+const VIANDES: CategoryResponseDto = {
+    id: 'c0000000-0000-4000-8000-000000000002',
+    name: 'Viandes',
+    slug: 'viandes'
+};
+const VIDE: CategoryResponseDto = {
+    id: 'c0000000-0000-4000-8000-000000000003',
+    name: 'Vide',
+    slug: 'vide'
+};
 
 const product = (id: string, categoryId: string): ProductWithProducerResponseDto => ({
     id,
@@ -27,13 +35,18 @@ const product = (id: string, categoryId: string): ProductWithProducerResponseDto
     content: null,
     referencePrice: { amount: 2.5, unit: 'kg' },
     isAvailable: true,
-    image: 'https://example.com/produit.jpg',
+    image: 'https://example.com/produit.jpg'
 });
 
 describe('Products', () => {
     const productsByCategory: Record<string, ProductWithProducerResponseDto[]> = {
-        'c0000000-0000-4000-8000-000000000001': [product('a0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001'), product('a0000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000001')],
-        'c0000000-0000-4000-8000-000000000002': [product('a0000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000002')],
+        'c0000000-0000-4000-8000-000000000001': [
+            product('a0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001'),
+            product('a0000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000001')
+        ],
+        'c0000000-0000-4000-8000-000000000002': [
+            product('a0000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000002')
+        ]
     };
     const notificationService = { showError: vi.fn() };
     let http: HttpTestingController;
@@ -44,7 +57,7 @@ describe('Products', () => {
             .expectOne(
                 (req) =>
                     req.url === `${environment.apiUrl}/products` &&
-                    req.params.get('categoryId') === categoryId,
+                    req.params.get('categoryId') === categoryId
             )
             .flush({ success: true, data: productsByCategory[categoryId] ?? [] });
 
@@ -54,8 +67,8 @@ describe('Products', () => {
             providers: [
                 provideHttpClient(),
                 provideHttpClientTesting(),
-                { provide: NotificationService, useValue: notificationService },
-            ],
+                { provide: NotificationService, useValue: notificationService }
+            ]
         });
         http = TestBed.inject(HttpTestingController);
         const fixture = TestBed.createComponent(CategoryProducts);
@@ -76,7 +89,10 @@ describe('Products', () => {
         flushProducts('c0000000-0000-4000-8000-000000000001');
         await fixture.whenStable();
 
-        expect(component.products().map((p) => p.id)).toEqual(['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002']);
+        expect(component.products().map((p) => p.id)).toEqual([
+            'a0000000-0000-4000-8000-000000000001',
+            'a0000000-0000-4000-8000-000000000002'
+        ]);
         expect(component.hasProducts()).toBe(true);
         expect(component.isLoading()).toBe(false);
     });
@@ -91,7 +107,9 @@ describe('Products', () => {
         flushProducts('c0000000-0000-4000-8000-000000000002');
         await fixture.whenStable();
 
-        expect(fixture.componentInstance.products().map((p) => p.id)).toEqual(['a0000000-0000-4000-8000-000000000003']);
+        expect(fixture.componentInstance.products().map((p) => p.id)).toEqual([
+            'a0000000-0000-4000-8000-000000000003'
+        ]);
     });
 
     it("n'a aucun produit si la catégorie est vide", async () => {
@@ -105,9 +123,10 @@ describe('Products', () => {
 
     it("affiche une erreur si l'API échoue", async () => {
         const fixture = createComponent(FRUITS);
-        http
-            .expectOne((req) => req.url === `${environment.apiUrl}/products`)
-            .flush('boom', { status: 500, statusText: 'Server Error' });
+        http.expectOne((req) => req.url === `${environment.apiUrl}/products`).flush('boom', {
+            status: 500,
+            statusText: 'Server Error'
+        });
         await fixture.whenStable();
 
         expect(fixture.componentInstance.products()).toEqual([]);

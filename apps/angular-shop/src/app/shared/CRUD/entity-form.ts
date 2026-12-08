@@ -20,14 +20,14 @@ import { apiErrorMessage } from '../utils/tools';
 export abstract class EntityForm<
     Entity extends GenericEntity,
     Body extends object,
-    Model extends object = Body,
+    Model extends object = Body
 > extends Crud<Entity, Body> {
     protected readonly route = inject(ActivatedRoute);
     protected readonly router = inject(Router);
 
     /** `null` en ajout. */
     protected readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id'))), {
-        initialValue: null,
+        initialValue: null
     });
     protected readonly isEdit = computed(() => this.id() !== null);
     /** Fournie par la sous-classe, en général `entityService.entityResource(this.id)`. */
@@ -56,7 +56,7 @@ export abstract class EntityForm<
     // Paresseux : n'est lu qu'au rendu, une fois les champs de la sous-classe initialisés.
     // `value()` lève une erreur quand la ressource est en erreur (404…) : on teste `hasValue()` d'abord.
     private readonly model = linkedSignal(() =>
-        this.toModel(this.entityResource.hasValue() ? this.entityResource.value() : undefined),
+        this.toModel(this.entityResource.hasValue() ? this.entityResource.value() : undefined)
     );
 
     protected readonly form = form(this.model, (path) => this.applySchema(path), {
@@ -70,24 +70,24 @@ export abstract class EntityForm<
                     const entity = await firstValueFrom(
                         id
                             ? this.entityService.updateEntity(id, this.toUpdateBody(model))
-                            : this.entityService.createEntity(this.toBody(model)),
+                            : this.entityService.createEntity(this.toBody(model))
                     );
                     this.notificationService.showSuccess(
-                        `${upperFirst(this.entityName)} ${id ? 'modifié' : 'créé'}${this.genderSuffix}`,
+                        `${upperFirst(this.entityName)} ${id ? 'modifié' : 'créé'}${this.genderSuffix}`
                     );
                     await this.router.navigateByUrl(
-                        `/admin/${this.entitySpecs.basePath}/${entity.id}`,
+                        `/admin/${this.entitySpecs.basePath}/${entity.id}`
                     );
                 } catch (error) {
                     this.submitError.set(
                         apiErrorMessage(
                             error,
-                            `${upperFirst(this.theEntity)} n’a pas pu être enregistré${this.genderSuffix}.`,
-                        ),
+                            `${upperFirst(this.theEntity)} n’a pas pu être enregistré${this.genderSuffix}.`
+                        )
                     );
                 }
                 return undefined;
-            },
-        },
+            }
+        }
     });
 }

@@ -8,7 +8,7 @@ import { RouterLink } from '@angular/router';
     selector: 'app-customer-orders',
     imports: [RouterLink, OrderCard],
     templateUrl: './customer-orders.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CustomerOrders {
     /** Déjà triées par l'API, les plus récentes en premier. */
@@ -20,6 +20,6 @@ export class CustomerOrders {
 
     protected readonly currentOrders = computed(() => this.orders().filter(isCurrentOrder));
     protected readonly pastOrders = computed(() =>
-        this.orders().filter((order) => !isCurrentOrder(order)),
+        this.orders().filter((order) => !isCurrentOrder(order))
     );
 }

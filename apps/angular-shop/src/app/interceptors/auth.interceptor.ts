@@ -10,26 +10,30 @@ import { AuthService } from '../services/auth.service';
  */
 const AUTH_ENDPOINTS = ['/login', '/logout', '/me', '/revoke-token'];
 
-const isAuthEndpoint = (url: string): boolean => AUTH_ENDPOINTS.some((endpoint) => url.endsWith(endpoint));
+const isAuthEndpoint = (url: string): boolean =>
+    AUTH_ENDPOINTS.some((endpoint) => url.endsWith(endpoint));
 
-export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> {
-  const authService = inject(AuthService);
+export function authInterceptor(
+    req: HttpRequest<unknown>,
+    next: HttpHandlerFn
+): Observable<HttpEvent<unknown>> {
+    const authService = inject(AuthService);
 
-  return next(req).pipe(
-    catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !isAuthEndpoint(req.url)) {
-        return authService.revokeToken().pipe(
-          switchMap(() => {
-            return next(req);
-          }),
-          catchError((refreshError) => {
-            // Si le rafraîchissement échoue, déconnectez l'utilisateur
-            authService.endSession();
-            return throwError(() => refreshError);
-          })
-        );
-      }
-      return throwError(() => error);
-    })
-  );
+    return next(req).pipe(
+        catchError((error: HttpErrorResponse) => {
+            if (error.status === 401 && !isAuthEndpoint(req.url)) {
+                return authService.revokeToken().pipe(
+                    switchMap(() => {
+                        return next(req);
+                    }),
+                    catchError((refreshError) => {
+                        // Si le rafraîchissement échoue, déconnectez l'utilisateur
+                        authService.endSession();
+                        return throwError(() => refreshError);
+                    })
+                );
+            }
+            return throwError(() => error);
+        })
+    );
 }

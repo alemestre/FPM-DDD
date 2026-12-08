@@ -77,7 +77,7 @@ export abstract class EntityService<Entity extends GenericEntity> {
      */
     protected _createEntitiesResource({
         nodes = [],
-        query,
+        query
     }: { nodes?: ResourceNodes; query?: ResourceQuery } = {}) {
         const validator = this._validateEntities;
         return this._requestBackendService.getResource(validator, () => {
@@ -97,19 +97,19 @@ export abstract class EntityService<Entity extends GenericEntity> {
         return this._requestBackendService.get$<R>(
             validator,
             [...this._backendNodes, ...[nodes].flat()],
-            query,
+            query
         );
     }
 
     getWithHeaders$<R>(
         validator: RequestValidator<R>,
         nodes: MaybeArray<string> = [],
-        query?: Query,
+        query?: Query
     ) {
         return this._requestBackendService.getWithHeaders$<R>(
             validator,
             [...this._backendNodes, ...[nodes].flat()],
-            query,
+            query
         );
     }
 }

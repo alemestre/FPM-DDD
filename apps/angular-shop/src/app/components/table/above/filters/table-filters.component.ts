@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
 @Component({
     selector: 'app-table-filters',
     imports: [CommonModule, NgbDropdown, NgbDropdownMenu, NgbDropdownToggle],
-    templateUrl: './table-filters.component.html',
+    templateUrl: './table-filters.component.html'
 })
 export class TableFiltersComponent implements OnInit {
     // ====================================================================================================== inputs //
@@ -21,8 +21,7 @@ export class TableFiltersComponent implements OnInit {
 
     ngOnInit() {
         const mapFilters = new Map<string, Filter>();
-        for (const filter of this.options().filtersActive)
-          mapFilters.set(filter.name, filter);
+        for (const filter of this.options().filtersActive) mapFilters.set(filter.name, filter);
         this._activeMapFilters.set(mapFilters);
     }
 

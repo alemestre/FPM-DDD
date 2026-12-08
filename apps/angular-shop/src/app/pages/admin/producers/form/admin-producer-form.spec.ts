@@ -9,7 +9,7 @@ import { AdminProducerForm } from './admin-producer-form';
 import { omit } from 'lodash';
 
 const createConfirmDialog = () => ({
-    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true),
+    confirm: vi.fn<ConfirmDialogService['confirm']>(async () => true)
 });
 const createNotifications = () => ({ showSuccess: vi.fn(), showError: vi.fn() });
 
@@ -22,7 +22,7 @@ const TEXT_FIELDS = {
     addressLine1: 'producer-address-line1',
     addressLine2: 'producer-address-line2',
     postalCode: 'producer-postal-code',
-    city: 'producer-city',
+    city: 'producer-city'
 } as const;
 type TextField = keyof typeof TEXT_FIELDS;
 
@@ -40,10 +40,10 @@ describe('AdminProducerForm', () => {
                 provideRouter([
                     { path: 'admin/producteurs/nouveau', component: AdminProducerForm },
                     { path: 'admin/producteurs/:id/modifier', component: AdminProducerForm },
-                    { path: 'admin/producteurs/:id', children: [] },
+                    { path: 'admin/producteurs/:id', children: [] }
                 ]),
-                ...producerPageProviders(createConfirmDialog(), notifications),
-            ],
+                ...producerPageProviders(createConfirmDialog(), notifications)
+            ]
         });
         http = TestBed.inject(HttpTestingController);
         harness = await RouterTestingHarness.create();
@@ -67,7 +67,11 @@ describe('AdminProducerForm', () => {
         await settle();
     };
     const fillValid = () =>
-    fill(Object.fromEntries((Object.keys(TEXT_FIELDS) as TextField[]).map((field) => [field, VALID_BODY[field]])));
+        fill(
+            Object.fromEntries(
+                (Object.keys(TEXT_FIELDS) as TextField[]).map((field) => [field, VALID_BODY[field]])
+            )
+        );
     const submit = async () => {
         element().querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
         await settle();
@@ -100,7 +104,7 @@ describe('AdminProducerForm', () => {
             await settle();
 
             await vi.waitFor(() =>
-                expect(currentUrl()).toBe(`/admin/producteurs/${FERME_DU_BOIS.id}`),
+                expect(currentUrl()).toBe(`/admin/producteurs/${FERME_DU_BOIS.id}`)
             );
             expect(notifications.showSuccess).toHaveBeenCalledWith('Producteur créé');
         });
@@ -137,7 +141,7 @@ describe('AdminProducerForm', () => {
                 email: 'pas-un-email',
                 phone: '12 34',
                 vatNumber: 'BE0123456789',
-                postalCode: '2920',
+                postalCode: '2920'
             });
             await submit();
 
@@ -153,7 +157,7 @@ describe('AdminProducerForm', () => {
             ['phone', '+33 6 12 34 56 78'],
             ['phone', '06.12.34.56.78'],
             ['vatNumber', 'fr 40 303 265 045'],
-            ['postalCode', '29 200'],
+            ['postalCode', '29 200']
         ] as [TextField, string][])('accepte %s = « %s »', async (field, value) => {
             await fillValid();
             await fill({ [field]: value });
@@ -172,14 +176,14 @@ describe('AdminProducerForm', () => {
 
             http.expectOne(ADMIN_PRODUCERS_URL).flush(
                 { message: 'Le numéro de TVA est invalide' },
-                { status: 400, statusText: 'Bad Request' },
+                { status: 400, statusText: 'Bad Request' }
             );
             await settle();
 
             await vi.waitFor(() =>
                 expect(element().querySelector('.alert-danger')?.textContent).toContain(
-                    'Le numéro de TVA est invalide',
-                ),
+                    'Le numéro de TVA est invalide'
+                )
             );
             expect(currentUrl()).toBe('/admin/producteurs/nouveau');
         });
@@ -192,7 +196,7 @@ describe('AdminProducerForm', () => {
             await harness.navigateByUrl(`/admin/producteurs/${FERME_DU_BOIS.id}/modifier`);
             http.expectOne(`${ADMIN_PRODUCERS_URL}/${FERME_DU_BOIS.id}`).flush({
                 success: true,
-                data: INACTIVE,
+                data: INACTIVE
             });
             await settle();
         });
@@ -217,16 +221,16 @@ describe('AdminProducerForm', () => {
                 ...omit(INACTIVE, 'id'),
                 city: 'Quimper',
                 postalCode: '29000',
-                isActive: true,
+                isActive: true
             });
             request.flush({
                 success: true,
-                data: { ...INACTIVE, city: 'Quimper', postalCode: '29000', isActive: true },
+                data: { ...INACTIVE, city: 'Quimper', postalCode: '29000', isActive: true }
             });
             await settle();
 
             await vi.waitFor(() =>
-                expect(currentUrl()).toBe(`/admin/producteurs/${FERME_DU_BOIS.id}`),
+                expect(currentUrl()).toBe(`/admin/producteurs/${FERME_DU_BOIS.id}`)
             );
             expect(notifications.showSuccess).toHaveBeenCalledWith('Producteur modifié');
         });
@@ -237,7 +241,7 @@ describe('AdminProducerForm', () => {
             await harness.navigateByUrl(`/admin/producteurs/${FERME_DU_BOIS.id}/modifier`);
             http.expectOne(`${ADMIN_PRODUCERS_URL}/${FERME_DU_BOIS.id}`).flush(
                 { message: 'Not Found' },
-                { status: 404, statusText: 'Not Found' },
+                { status: 404, statusText: 'Not Found' }
             );
             await settle();
 

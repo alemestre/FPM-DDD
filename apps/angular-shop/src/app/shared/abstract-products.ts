@@ -14,7 +14,7 @@ export abstract class Products {
     protected abstract readonly productsResource: HttpResourceRef<Product[] | undefined>;
 
     readonly products = computed<Product[]>(() =>
-        this.productsResource.hasValue() ? this.productsResource.value() : [],
+        this.productsResource.hasValue() ? this.productsResource.value() : []
     );
 
     readonly productsCount = computed(() => this.products().length);
@@ -24,7 +24,7 @@ export abstract class Products {
     readonly isLoading = computed(() => this.productsResource.isLoading());
 
     readonly error = computed(() =>
-        this.productsResource.error() ? 'Une erreur est survenue.' : null,
+        this.productsResource.error() ? 'Une erreur est survenue.' : null
     );
 
     onAddToCart({ product, quantity }: { product: Product; quantity: number }) {

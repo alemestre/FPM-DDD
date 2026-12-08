@@ -14,7 +14,9 @@ describe('checkout : choix de la page selon la session', () => {
     const isGuest = signal(false);
 
     const match = () =>
-        TestBed.runInInjectionContext(() => checkoutMatch({} as Route, [] as UrlSegment[], {} as never));
+        TestBed.runInInjectionContext(() =>
+            checkoutMatch({} as Route, [] as UrlSegment[], {} as never)
+        );
 
     beforeEach(() => {
         isConnected.set(false);
@@ -23,8 +25,8 @@ describe('checkout : choix de la page selon la session', () => {
             providers: [
                 provideRouter([]),
                 { provide: AuthService, useValue: { isConnected } },
-                { provide: CheckoutSessionService, useValue: { isGuest } },
-            ],
+                { provide: CheckoutSessionService, useValue: { isGuest } }
+            ]
         });
     });
 
@@ -40,7 +42,8 @@ describe('checkout : choix de la page selon la session', () => {
     });
 
     it("renvoie le client connecté de l'identification vers le checkout", () => {
-        const guard = () => TestBed.runInInjectionContext(() => identificationGuard({} as never, {} as never));
+        const guard = () =>
+            TestBed.runInInjectionContext(() => identificationGuard({} as never, {} as never));
 
         expect(guard()).toBe(true);
 
@@ -54,15 +57,15 @@ describe('checkout : choix de la page selon la session', () => {
             routes.map(({ loadComponent, component, children, ...route }) => ({
                 ...route,
                 ...(loadComponent || component ? { component: Stub } : {}),
-                ...(children ? { children: stubbed(children) } : {}),
+                ...(children ? { children: stubbed(children) } : {})
             }));
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({
             providers: [
                 provideRouter(stubbed(appRoutes)),
                 { provide: AuthService, useValue: { isConnected } },
-                { provide: CheckoutSessionService, useValue: { isGuest } },
-            ],
+                { provide: CheckoutSessionService, useValue: { isGuest } }
+            ]
         });
         const router = TestBed.inject(Router);
 
