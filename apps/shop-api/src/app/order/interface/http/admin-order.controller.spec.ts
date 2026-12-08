@@ -90,6 +90,7 @@ class InMemoryOrderRepository extends OrderRepository {
     findByCustomerId = jest.fn();
     findOrderableProducts = jest.fn();
     findCustomerContact = jest.fn();
+    findAdministratorRecipients = jest.fn();
 }
 
 describe('AdminOrderController (HTTP)', () => {

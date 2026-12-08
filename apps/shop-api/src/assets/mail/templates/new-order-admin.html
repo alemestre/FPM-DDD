@@ -1,0 +1,61 @@
+{{! Variables : firstName, orderNumber, customer{fullName, email, phone}, lines[productName,
+quantity, total], total, estimatedPickupDate, url }}
+<p>Bonjour {{ firstName }},</p>
+<p>Une nouvelle commande vient d'être passée : <strong>n° {{ orderNumber }}</strong>.</p>
+
+<p>
+    <strong>{{ customer.fullName }}</strong><br />
+    <a href="mailto:{{ customer.email }}">{{ customer.email }}</a><br />
+    {{ customer.phone }}
+</p>
+
+<table style="width: 100%; border-collapse: collapse; margin: 16px 0">
+    <thead>
+        <tr>
+            <th style="text-align: left; padding: 6px 0; border-bottom: 1px solid #dee2e6">
+                Produit
+            </th>
+            <th style="text-align: center; padding: 6px 0; border-bottom: 1px solid #dee2e6">
+                Qté
+            </th>
+            <th style="text-align: right; padding: 6px 0; border-bottom: 1px solid #dee2e6">
+                Total TTC
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each lines}}
+        <tr>
+            <td style="padding: 6px 0">{{ productName }}</td>
+            <td style="text-align: center; padding: 6px 0">{{ quantity }}</td>
+            <td style="text-align: right; padding: 6px 0">{{ total }}</td>
+        </tr>
+        {{/each}}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="2" style="padding: 6px 0; border-top: 1px solid #dee2e6">
+                <strong>Total TTC</strong>
+            </td>
+            <td style="text-align: right; padding: 6px 0; border-top: 1px solid #dee2e6">
+                <strong>{{ total }}</strong>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+<p>Date de disponibilité indicative : <strong>{{ estimatedPickupDate }}</strong>.</p>
+<p>
+    <a
+        href="{{ url }}"
+        style="
+            display: inline-block;
+            padding: 12px 20px;
+            background-color: #8c2f39;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 6px;
+        "
+        >Voir la commande</a
+    >
+</p>

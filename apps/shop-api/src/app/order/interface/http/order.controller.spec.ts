@@ -3,11 +3,16 @@ import { ApiResponseInterceptor } from '../../../shared/interface/http/api-respo
 import { JwtCookieAuthGuard } from '../../../auth/interface/http/guards/jwt-cookie-auth.guard';
 import { JwtCookieStrategy } from '../../../auth/interface/http/strategies/jwt-cookie.strategy';
 import { OrderConfirmationSender } from '../../application/ports/order-confirmation-sender';
+import { NewOrderAdminNotifier } from '../../application/ports/new-order-admin-notifier';
 import { ListOrdersUseCase } from '../../application/use-cases/list-orders.use-case';
 import { GetOrderUseCase } from '../../application/use-cases/get-order.use-case';
 import { PlaceOrderUseCase } from '../../application/use-cases/place-order.use-case';
 import { ACCESS_TOKEN_COOKIE } from '../../../auth/interface/http/auth.constants';
-import type { OrderableProduct, OrderCustomerContact } from '../../domain/order.repository';
+import type {
+    OrderableProduct,
+    OrderAdministratorRecipient,
+    OrderCustomerContact
+} from '../../domain/order.repository';
 import { OrderNumber } from '../../domain/order-number.value-object';
 import { OrderRepository } from '../../domain/order.repository';
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
@@ -110,6 +115,10 @@ class InMemoryOrderRepository extends OrderRepository {
     async findCustomerContact(customerId: string): Promise<OrderCustomerContact | null> {
         return this.contacts.get(customerId) ?? null;
     }
+
+    async findAdministratorRecipients(): Promise<OrderAdministratorRecipient[]> {
+        return [];
+    }
 }
 
 describe('OrderController (HTTP)', () => {
@@ -161,6 +170,7 @@ describe('OrderController (HTTP)', () => {
                 GetOrderUseCase,
                 { provide: OrderRepository, useClass: InMemoryOrderRepository },
                 { provide: OrderConfirmationSender, useValue: sender },
+                { provide: NewOrderAdminNotifier, useValue: { notify: jest.fn() } },
                 { provide: APP_PIPE, useClass: ZodValidationPipe },
                 { provide: APP_INTERCEPTOR, useClass: ApiResponseInterceptor },
                 { provide: APP_FILTER, useClass: DomainValidationErrorFilter }

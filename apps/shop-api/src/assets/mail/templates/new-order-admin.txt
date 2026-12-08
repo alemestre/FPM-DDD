@@ -1,0 +1,15 @@
+Bonjour {{ firstName }},
+
+Une nouvelle commande vient d'être passée : n° {{ orderNumber }}.
+
+Client : {{ customer.fullName }}
+E-mail : {{ customer.email }}
+Téléphone : {{ customer.phone }}
+
+{{#each lines}}- {{ productName }} x {{ quantity }} : {{ total }}
+{{/each}}
+Total TTC : {{ total }}
+
+Date de disponibilité indicative : {{ estimatedPickupDate }}.
+
+Voir la commande : {{ url }}

@@ -1,4 +1,7 @@
 import { NestMailOrderConfirmationSender } from './infrastructure/nest-mail-order-confirmation.sender';
+import { NestMailNewOrderAdminNotifier } from './infrastructure/nest-mail-new-order-admin.notifier';
+import { NewOrderAdminNotifier } from './application/ports/new-order-admin-notifier';
+import { NewOrderAdminMail } from './infrastructure/mail/new-order-admin.mail';
 import { OrderConfirmationSender } from './application/ports/order-confirmation-sender';
 import { ListOrdersUseCase } from './application/use-cases/list-orders.use-case';
 import { GetOrderUseCase } from './application/use-cases/get-order.use-case';
@@ -36,8 +39,10 @@ import { Module } from '@nestjs/common';
         CancelOrderUseCase,
         AdjustOrderLineUseCase,
         OrderRegisteredMail,
+        NewOrderAdminMail,
         { provide: OrderRepository, useClass: PrismaOrderRepository },
-        { provide: OrderConfirmationSender, useClass: NestMailOrderConfirmationSender }
+        { provide: OrderConfirmationSender, useClass: NestMailOrderConfirmationSender },
+        { provide: NewOrderAdminNotifier, useClass: NestMailNewOrderAdminNotifier }
     ]
 })
 export class OrderModule {}

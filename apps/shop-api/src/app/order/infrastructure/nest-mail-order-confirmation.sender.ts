@@ -1,19 +1,9 @@
 import { OrderConfirmationSender } from '../application/ports/order-confirmation-sender';
 import { OrderRegisteredMail } from './mail/order-registered.mail';
+import { EURO, PICKUP_DATE } from './mail/format';
 import type { Order } from '../domain/order.entity';
 import { Injectable, Logger } from '@nestjs/common';
 import { MailError, Mailer } from '@nestjs/mail';
-
-const EURO = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
-
-/** The pickup date is a calendar day stored at 00:00 UTC: it is printed in UTC to keep that day. */
-const PICKUP_DATE = new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC'
-});
 
 /**
  * Sends the "order registered" email through @nestjs/mail, which already retries

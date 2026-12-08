@@ -52,7 +52,8 @@ describe('GetOrderByIdUseCase', () => {
             update: jest.fn(),
             findById: jest.fn(),
             findOrderableProducts: jest.fn(),
-            findCustomerContact: jest.fn()
+            findCustomerContact: jest.fn(),
+            findAdministratorRecipients: jest.fn()
         };
         useCase = new GetOrderByIdUseCase(repository);
     });

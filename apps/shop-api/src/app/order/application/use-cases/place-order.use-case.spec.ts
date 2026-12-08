@@ -1,5 +1,6 @@
 import { DomainValidationError } from '../../../shared/domain/errors/domain-validation.error';
 import type { OrderConfirmationSender } from '../ports/order-confirmation-sender';
+import type { NewOrderAdminNotifier } from '../ports/new-order-admin-notifier';
 import type { OrderableProduct, OrderRepository } from '../../domain/order.repository';
 import { OrderNumber } from '../../domain/order-number.value-object';
 import type { Order } from '../../domain/order.entity';
@@ -38,10 +39,15 @@ const guestContact = {
     phone: '0698765432'
 };
 const orderedAt = new Date('2026-11-19T10:00:00Z');
+const administrators = [
+    { firstName: 'Alice', lastName: 'Martin', email: 'alice@example.fr' },
+    { firstName: 'Bruno', lastName: 'Le Gall', email: 'bruno@example.fr' }
+];
 
 describe('PlaceOrderUseCase', () => {
     let repository: jest.Mocked<OrderRepository>;
     let sender: jest.Mocked<OrderConfirmationSender>;
+    let adminNotifier: jest.Mocked<NewOrderAdminNotifier>;
     let useCase: PlaceOrderUseCase;
 
     beforeEach(() => {
@@ -60,10 +66,12 @@ describe('PlaceOrderUseCase', () => {
                 lastName: 'Durand',
                 email: 'marie@example.fr',
                 phone: '+33612345678'
-            })
+            }),
+            findAdministratorRecipients: jest.fn().mockResolvedValue(administrators)
         };
         sender = { send: jest.fn().mockResolvedValue(undefined) };
-        useCase = new PlaceOrderUseCase(repository, sender);
+        adminNotifier = { notify: jest.fn().mockResolvedValue(undefined) };
+        useCase = new PlaceOrderUseCase(repository, sender, adminNotifier);
     });
 
     describe('client connecté', () => {
@@ -173,6 +181,41 @@ describe('PlaceOrderUseCase', () => {
         );
     });
 
+    it('prévient les administrateurs de la commande enregistrée', async () => {
+        const order = await useCase.execute(
+            {
+                contact: guestContact,
+                items: [{ productId: FLOUR_ID, quantity: 1 }],
+                billingAddress
+            },
+            orderedAt
+        );
+
+        expect(adminNotifier.notify).toHaveBeenCalledWith(order, administrators);
+        expect(adminNotifier.notify.mock.invocationCallOrder[0]).toBeGreaterThan(
+            repository.save.mock.invocationCallOrder[0]
+        );
+    });
+
+    it("n'enregistre rien si les administrateurs ne peuvent pas être lus", async () => {
+        const failure = new Error('base indisponible');
+        repository.findAdministratorRecipients.mockRejectedValue(failure);
+
+        await expect(
+            useCase.execute(
+                {
+                    contact: guestContact,
+                    items: [{ productId: FLOUR_ID, quantity: 1 }],
+                    billingAddress
+                },
+                orderedAt
+            )
+        ).rejects.toBe(failure);
+        expect(repository.save).not.toHaveBeenCalled();
+        expect(sender.send).not.toHaveBeenCalled();
+        expect(adminNotifier.notify).not.toHaveBeenCalled();
+    });
+
     it.each([
         ['inconnu', []],
         ['indisponible', [{ ...flour, isAvailable: false }]]
@@ -191,6 +234,7 @@ describe('PlaceOrderUseCase', () => {
         ).rejects.toBeInstanceOf(DomainValidationError);
         expect(repository.save).not.toHaveBeenCalled();
         expect(sender.send).not.toHaveBeenCalled();
+        expect(adminNotifier.notify).not.toHaveBeenCalled();
     });
 
     it('refuse une adresse de facturation invalide', async () => {

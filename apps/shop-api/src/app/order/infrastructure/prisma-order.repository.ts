@@ -1,4 +1,8 @@
-import type { OrderableProduct, OrderCustomerContact } from '../domain/order.repository';
+import type {
+    OrderableProduct,
+    OrderAdministratorRecipient,
+    OrderCustomerContact
+} from '../domain/order.repository';
 import { PostalAddress } from '../../shared/domain/value-objects/postal-address.value-object';
 import { OrderContact } from '../domain/order-contact.value-object';
 import { OrderNumber } from '../domain/order-number.value-object';
@@ -145,6 +149,13 @@ export class PrismaOrderRepository extends OrderRepository {
         });
 
         return row ? { ...row.user, phone: row.phone } : null;
+    }
+
+    async findAdministratorRecipients(): Promise<OrderAdministratorRecipient[]> {
+        return this.prisma.user.findMany({
+            where: { role: 'ADMIN', isActive: true, emailVerified: true },
+            select: { firstName: true, lastName: true, email: true }
+        });
     }
 
     async findByCustomerId(

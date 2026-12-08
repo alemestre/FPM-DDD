@@ -26,7 +26,8 @@ const createPrismaMock = () => {
         $transaction: jest.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)),
         product: { findMany: jest.fn() },
         order: { findMany: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
-        customer: { findUnique: jest.fn() }
+        customer: { findUnique: jest.fn() },
+        user: { findMany: jest.fn() }
     };
 };
 
@@ -164,6 +165,19 @@ describe('PrismaOrderRepository', () => {
             prisma.customer.findUnique.mockResolvedValue(null);
 
             await expect(repository.findCustomerContact(CUSTOMER_ID)).resolves.toBeNull();
+        });
+    });
+
+    describe('findAdministratorRecipients', () => {
+        it("lit les administrateurs actifs dont l'invitation est acceptée", async () => {
+            const alice = { firstName: 'Alice', lastName: 'Martin', email: 'alice@example.fr' };
+            prisma.user.findMany.mockResolvedValue([alice]);
+
+            await expect(repository.findAdministratorRecipients()).resolves.toEqual([alice]);
+            expect(prisma.user.findMany).toHaveBeenCalledWith({
+                where: { role: 'ADMIN', isActive: true, emailVerified: true },
+                select: { firstName: true, lastName: true, email: true }
+            });
         });
     });
 

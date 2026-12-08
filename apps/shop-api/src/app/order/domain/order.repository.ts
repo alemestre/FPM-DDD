@@ -20,6 +20,13 @@ export interface OrderCustomerContact {
     readonly phone: string;
 }
 
+/** An administrator told of each new order. */
+export interface OrderAdministratorRecipient {
+    readonly firstName: string;
+    readonly lastName: string;
+    readonly email: string;
+}
+
 /**
  * Persistence port for the Order aggregate.
  *
@@ -65,4 +72,10 @@ export abstract class OrderRepository {
 
     /** @returns The contact details, or `null` if the user has no customer profile. */
     abstract findCustomerContact(customerId: string): Promise<OrderCustomerContact | null>;
+
+    /**
+     * @returns The administrators to tell of a new order: active, with their invitation accepted
+     * (verified email). Empty if there are none.
+     */
+    abstract findAdministratorRecipients(): Promise<OrderAdministratorRecipient[]>;
 }

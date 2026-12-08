@@ -2,7 +2,11 @@ import { PostalAddress } from '../../../shared/domain/value-objects/postal-addre
 import { OrderContact } from '../../domain/order-contact.value-object';
 import { OrderNumber } from '../../domain/order-number.value-object';
 import { OrderLine } from '../../domain/order-line.value-object';
-import type { OrderableProduct, OrderCustomerContact } from '../../domain/order.repository';
+import type {
+    OrderableProduct,
+    OrderAdministratorRecipient,
+    OrderCustomerContact
+} from '../../domain/order.repository';
 import { OrderRepository } from '../../domain/order.repository';
 import type { OrderStatus } from '../../domain/order-status';
 import { Order } from '../../domain/order.entity';
@@ -89,5 +93,9 @@ export class InMemoryOrderRepository extends OrderRepository {
 
     async findCustomerContact(): Promise<OrderCustomerContact | null> {
         return null;
+    }
+
+    async findAdministratorRecipients(): Promise<OrderAdministratorRecipient[]> {
+        return [];
     }
 }
