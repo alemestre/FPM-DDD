@@ -7,14 +7,14 @@ import {
     createProductRepositoryMock,
     CUSTOMER_ID,
     quantities,
-    withProducer,
+    withProducer
 } from './cart-use-case.test-helpers';
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { NotFoundException } from '@nestjs/common';
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 describe('AddCartItemUseCase', () => {
@@ -55,7 +55,7 @@ describe('AddCartItemUseCase', () => {
         carts.findByCustomerId.mockResolvedValue(cartWith([CARROTS_ID, 3]));
 
         await expect(useCase.execute(CUSTOMER_ID, CARROTS_ID, 2)).rejects.toThrow(
-            new DomainValidationError('Stock insuffisant pour "Carottes" : 4 disponible(s)'),
+            new DomainValidationError('Stock insuffisant pour "Carottes" : 4 disponible(s)')
         );
         expect(carts.save).not.toHaveBeenCalled();
     });
@@ -64,7 +64,7 @@ describe('AddCartItemUseCase', () => {
         products.findById.mockResolvedValue(null);
 
         await expect(useCase.execute(CUSTOMER_ID, CARROTS_ID, 1)).rejects.toThrow(
-            DomainValidationError,
+            DomainValidationError
         );
         expect(carts.save).not.toHaveBeenCalled();
     });
@@ -73,15 +73,15 @@ describe('AddCartItemUseCase', () => {
         products.findById.mockResolvedValue(carrots({ isAvailable: false }));
 
         await expect(useCase.execute(CUSTOMER_ID, CARROTS_ID, 1)).rejects.toThrow(
-            new DomainValidationError('Le produit "Carottes" n\'est plus disponible'),
+            new DomainValidationError('Le produit "Carottes" n\'est plus disponible')
         );
     });
 
-    it("répond 404 à un utilisateur sans profil client", async () => {
+    it('répond 404 à un utilisateur sans profil client', async () => {
         carts.customerExists.mockResolvedValue(false);
 
         await expect(useCase.execute(CUSTOMER_ID, CARROTS_ID, 1)).rejects.toThrow(
-            NotFoundException,
+            NotFoundException
         );
         expect(carts.save).not.toHaveBeenCalled();
     });

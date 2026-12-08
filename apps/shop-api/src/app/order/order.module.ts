@@ -37,7 +37,7 @@ import { Module } from '@nestjs/common';
         AdjustOrderLineUseCase,
         OrderRegisteredMail,
         { provide: OrderRepository, useClass: PrismaOrderRepository },
-        { provide: OrderConfirmationSender, useClass: NestMailOrderConfirmationSender },
-    ],
+        { provide: OrderConfirmationSender, useClass: NestMailOrderConfirmationSender }
+    ]
 })
 export class OrderModule {}

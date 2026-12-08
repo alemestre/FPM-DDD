@@ -6,14 +6,14 @@ import {
     createCartRepositoryMock,
     createProductRepositoryMock,
     CUSTOMER_ID,
-    quantities,
+    quantities
 } from './cart-use-case.test-helpers';
 import { ChangeCartItemQuantityUseCase } from './change-cart-item-quantity.use-case';
 import { NotFoundException } from '@nestjs/common';
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 describe('ChangeCartItemQuantityUseCase', () => {
@@ -40,7 +40,7 @@ describe('ChangeCartItemQuantityUseCase', () => {
         products.findById.mockResolvedValue(carrots({ stock: 2 }));
 
         await expect(useCase.execute(CUSTOMER_ID, CARROTS_ID, 3)).rejects.toThrow(
-            DomainValidationError,
+            DomainValidationError
         );
         expect(carts.save).not.toHaveBeenCalled();
     });
@@ -49,7 +49,7 @@ describe('ChangeCartItemQuantityUseCase', () => {
         carts.findByCustomerId.mockResolvedValue(cartWith());
 
         await expect(useCase.execute(CUSTOMER_ID, CARROTS_ID, 2)).rejects.toThrow(
-            NotFoundException,
+            NotFoundException
         );
         expect(products.findById).not.toHaveBeenCalled();
     });
@@ -58,7 +58,7 @@ describe('ChangeCartItemQuantityUseCase', () => {
         carts.findByCustomerId.mockResolvedValue(null);
 
         await expect(useCase.execute(CUSTOMER_ID, CARROTS_ID, 2)).rejects.toThrow(
-            NotFoundException,
+            NotFoundException
         );
     });
 });

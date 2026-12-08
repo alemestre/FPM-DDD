@@ -3,9 +3,9 @@ import type { Mailable, MailTemplateContent } from '@nestjs/mail';
 import { Injectable } from '@nestjs/common';
 
 export interface VerifyEmailMailData {
-  readonly firstName: string;
-  /** Verification link, with its token. */
-  readonly url: string;
+    readonly firstName: string;
+    /** Verification link, with its token. */
+    readonly url: string;
 }
 
 /**
@@ -15,11 +15,11 @@ export interface VerifyEmailMailData {
  */
 @Injectable()
 export class VerifyEmailMail implements Mailable<VerifyEmailMailData> {
-  render({ firstName, url }: VerifyEmailMailData): MailTemplateContent {
-    return {
-      subject: 'Confirmez votre adresse email',
-      template: 'verify-email',
-      context: { firstName, url, validityHours: EMAIL_VERIFICATION_TTL_SECONDS / 3600 },
-    };
-  }
+    render({ firstName, url }: VerifyEmailMailData): MailTemplateContent {
+        return {
+            subject: 'Confirmez votre adresse email',
+            template: 'verify-email',
+            context: { firstName, url, validityHours: EMAIL_VERIFICATION_TTL_SECONDS / 3600 }
+        };
+    }
 }

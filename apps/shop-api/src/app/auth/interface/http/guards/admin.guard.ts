@@ -12,20 +12,20 @@ import { UserRole } from '@fpm/tools';
  */
 @Injectable()
 export class AdminGuard implements CanActivate {
-  private readonly logger = new Logger(AdminGuard.name);
+    private readonly logger = new Logger(AdminGuard.name);
 
-  constructor(private readonly getCurrentUser: GetCurrentUserUseCase) {}
+    constructor(private readonly getCurrentUser: GetCurrentUserUseCase) {}
 
-  async canActivate(context: ExecutionContext): Promise<boolean> {
-    const userId = context.switchToHttp().getRequest<AuthenticatedRequest>().user;
-    // Deleted or deactivated account: AuthenticationError, i.e. 401.
-    const user = await this.getCurrentUser.execute(userId);
+    async canActivate(context: ExecutionContext): Promise<boolean> {
+        const userId = context.switchToHttp().getRequest<AuthenticatedRequest>().user;
+        // Deleted or deactivated account: AuthenticationError, i.e. 401.
+        const user = await this.getCurrentUser.execute(userId);
 
-    if (user.role !== UserRole.ADMIN) {
-      this.logger.warn(`Accès admin refusé à l'utilisateur ${userId}`);
-      // false becomes a 403 Forbidden.
-      return false;
+        if (user.role !== UserRole.ADMIN) {
+            this.logger.warn(`Accès admin refusé à l'utilisateur ${userId}`);
+            // false becomes a 403 Forbidden.
+            return false;
+        }
+        return true;
     }
-    return true;
-  }
 }

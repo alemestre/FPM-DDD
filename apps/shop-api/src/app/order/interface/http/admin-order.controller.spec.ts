@@ -51,12 +51,12 @@ const orderOf = (id: string, sequence: number, customerId: string | null, status
             firstName: 'Marie',
             lastName: 'Durand',
             email: 'marie@example.fr',
-            phone: '+33612345678',
+            phone: '+33612345678'
         }),
         billingAddress: PostalAddress.create({
             line1: '1 rue des Lilas',
             postalCode: '29000',
-            city: 'Quimper',
+            city: 'Quimper'
         }),
         lines: [
             OrderLine.create({
@@ -64,11 +64,11 @@ const orderOf = (id: string, sequence: number, customerId: string | null, status
                 productName: 'Farine',
                 unitPrice: 2.5,
                 vatRate: 5.5,
-                quantity: 2,
-            }),
+                quantity: 2
+            })
         ],
         orderedAt: new Date(`2026-11-${10 + sequence}T10:00:00Z`),
-        estimatedPickupDate: new Date(`2026-11-${12 + sequence}T00:00:00Z`),
+        estimatedPickupDate: new Date(`2026-11-${12 + sequence}T00:00:00Z`)
     });
 
 /** The admin routes read and update orders: the other methods are never called. */
@@ -103,20 +103,20 @@ describe('AdminOrderController (HTTP)', () => {
     const getCurrentUser = {
         execute: jest.fn(async (userId: string) => ({
             id: userId,
-            role: userId === ADMIN_ID ? UserRole.ADMIN : UserRole.CUSTOMER,
-        })),
+            role: userId === ADMIN_ID ? UserRole.ADMIN : UserRole.CUSTOMER
+        }))
     };
 
     const requestAs = async (
         cookie: string | null,
         method: string,
         path: string,
-        body?: unknown,
+        body?: unknown
     ) => {
         const response = await fetch(`${baseUrl}/admin/orders${path}`, {
             method,
             headers: { 'content-type': 'application/json', ...(cookie && { cookie }) },
-            ...(body !== undefined && { body: JSON.stringify(body) }),
+            ...(body !== undefined && { body: JSON.stringify(body) })
         });
         const text = await response.text();
         return { status: response.status, body: text ? JSON.parse(text) : undefined };
@@ -145,8 +145,8 @@ describe('AdminOrderController (HTTP)', () => {
                 AdjustOrderLineUseCase,
                 { provide: OrderRepository, useClass: InMemoryOrderRepository },
                 { provide: APP_PIPE, useClass: ZodValidationPipe },
-                { provide: APP_FILTER, useClass: DomainValidationErrorFilter },
-            ],
+                { provide: APP_FILTER, useClass: DomainValidationErrorFilter }
+            ]
         }).compile();
 
         app = moduleRef.createNestApplication();
@@ -165,7 +165,7 @@ describe('AdminOrderController (HTTP)', () => {
         repository.orders.length = 0;
         repository.orders.push(
             orderOf(CUSTOMER_ORDER_ID, 1, CUSTOMER_ID, 'PENDING'),
-            orderOf(GUEST_ORDER_ID, 2, null, 'READY'),
+            orderOf(GUEST_ORDER_ID, 2, null, 'READY')
         );
     });
 
@@ -181,7 +181,7 @@ describe('AdminOrderController (HTTP)', () => {
             ['POST', `/${CUSTOMER_ORDER_ID}/ready`],
             ['POST', `/${CUSTOMER_ORDER_ID}/pickup`],
             ['POST', `/${CUSTOMER_ORDER_ID}/cancel`],
-            ['PATCH', `/${CUSTOMER_ORDER_ID}/lines/${FLOUR_ID}`],
+            ['PATCH', `/${CUSTOMER_ORDER_ID}/lines/${FLOUR_ID}`]
         ];
 
         it.each(routes)('%s /admin/orders%s renvoie 401 sans session', async (method, path) => {
@@ -201,13 +201,13 @@ describe('AdminOrderController (HTTP)', () => {
             expect(status).toBe(200);
             expect(body.map(({ id }: { id: string }) => id)).toEqual([
                 GUEST_ORDER_ID,
-                CUSTOMER_ORDER_ID,
+                CUSTOMER_ORDER_ID
             ]);
             expect(body[1]).toMatchObject({
                 number: '2026-11-1',
                 status: 'PENDING',
                 contact: { email: 'marie@example.fr' },
-                items: [{ productName: 'Farine', quantity: 2 }],
+                items: [{ productName: 'Farine', quantity: 2 }]
             });
         });
 
@@ -231,7 +231,7 @@ describe('AdminOrderController (HTTP)', () => {
             expect(body).toMatchObject({
                 id: GUEST_ORDER_ID,
                 number: '2026-11-2',
-                status: 'READY',
+                status: 'READY'
             });
         });
 
@@ -248,7 +248,7 @@ describe('AdminOrderController (HTTP)', () => {
         it.each([
             ['confirm', CUSTOMER_ORDER_ID, 'PREPARING'],
             ['cancel', GUEST_ORDER_ID, 'CANCELLED'],
-            ['pickup', GUEST_ORDER_ID, 'COMPLETED'],
+            ['pickup', GUEST_ORDER_ID, 'COMPLETED']
         ])(
             "POST /:id/%s fait avancer la commande, l'enregistre et la renvoie (200)",
             async (action, id, status) => {
@@ -257,14 +257,14 @@ describe('AdminOrderController (HTTP)', () => {
                 expect(httpStatus).toBe(200);
                 expect(body).toMatchObject({ id, status });
                 expect(repository.update).toHaveBeenCalledWith(expect.objectContaining({ id }));
-            },
+            }
         );
 
         it('POST /:id/ready passe une commande en préparation à prête', async () => {
             await request('POST', `/${CUSTOMER_ORDER_ID}/confirm`);
 
             expect((await request('POST', `/${CUSTOMER_ORDER_ID}/ready`)).body).toMatchObject({
-                status: 'READY',
+                status: 'READY'
             });
         });
 
@@ -273,7 +273,7 @@ describe('AdminOrderController (HTTP)', () => {
 
             expect(status).toBe(409);
             expect(body.message).toBe(
-                'Impossible de valider la commande : la commande est au statut READY',
+                'Impossible de valider la commande : la commande est au statut READY'
             );
             expect(repository.update).not.toHaveBeenCalled();
         });
@@ -282,7 +282,7 @@ describe('AdminOrderController (HTTP)', () => {
             "POST /:id/%s renvoie 404 si la commande n'existe pas",
             async (action) => {
                 expect((await request('POST', `/${UNKNOWN_ID}/${action}`)).status).toBe(404);
-            },
+            }
         );
 
         it("renvoie 400 si l'id n'est pas un UUID", async () => {
@@ -299,7 +299,7 @@ describe('AdminOrderController (HTTP)', () => {
             expect(status).toBe(200);
             expect(body).toMatchObject({
                 isModified: true,
-                items: [{ productId: FLOUR_ID, quantity: 2, confirmedQuantity: 1 }],
+                items: [{ productId: FLOUR_ID, quantity: 2, confirmedQuantity: 1 }]
             });
             expect(repository.update).toHaveBeenCalledTimes(1);
         });
@@ -307,7 +307,7 @@ describe('AdminOrderController (HTTP)', () => {
         it.each([
             ['une quantité négative', { confirmedQuantity: -1 }],
             ['une quantité décimale', { confirmedQuantity: 1.5 }],
-            ['une quantité manquante', {}],
+            ['une quantité manquante', {}]
         ])('renvoie 400 pour %s', async (_case, body) => {
             expect((await request('PATCH', path, body)).status).toBe(400);
         });
@@ -319,7 +319,7 @@ describe('AdminOrderController (HTTP)', () => {
 
         it('renvoie 400 si le produit ne fait pas partie de la commande', async () => {
             const { status } = await request('PATCH', `/${CUSTOMER_ORDER_ID}/lines/${UNKNOWN_ID}`, {
-                confirmedQuantity: 1,
+                confirmedQuantity: 1
             });
 
             expect(status).toBe(400);
@@ -327,7 +327,7 @@ describe('AdminOrderController (HTTP)', () => {
 
         it('renvoie 409 pour une commande déjà prête', async () => {
             const { status } = await request('PATCH', `/${GUEST_ORDER_ID}/lines/${FLOUR_ID}`, {
-                confirmedQuantity: 1,
+                confirmedQuantity: 1
             });
 
             expect(status).toBe(409);

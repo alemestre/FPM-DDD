@@ -12,11 +12,13 @@ import { ListProductsQueryDto } from './dto/list-products-query.dto';
 export class ProductController {
     constructor(
         private readonly listProducts: ListProductsUseCase,
-        private readonly getProduct: GetProductUseCase,
+        private readonly getProduct: GetProductUseCase
     ) {}
 
     @Get()
-    async findAll(@Query() filters: ListProductsQueryDto): Promise<ProductWithProducerResponseDto[]> {
+    async findAll(
+        @Query() filters: ListProductsQueryDto
+    ): Promise<ProductWithProducerResponseDto[]> {
         const products = await this.listProducts.execute(filters);
         return products.map(toProductWithProducerResponse);
     }

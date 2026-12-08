@@ -1,8 +1,4 @@
-import {
-    FileTemplateEngine,
-    type MailModuleOptions,
-    SmtpTransport,
-} from '@nestjs/mail';
+import { FileTemplateEngine, type MailModuleOptions, SmtpTransport } from '@nestjs/mail';
 import { join } from 'node:path';
 import type { ConfigService } from '@nestjs/config';
 
@@ -15,7 +11,6 @@ export const MAIL_TEMPLATES_DIR = join(__dirname, 'assets', 'mail', 'templates')
 /** Template that wraps every mail, see `layout.html`. */
 export const MAIL_LAYOUT = 'layout';
 
-
 /**
  * Builds the @nestjs/mail options from the environment: SMTP when `SMTP_URL`
  * is set, otherwise `.eml` files in DEV_MAIL_DIRECTORY.
@@ -26,6 +21,6 @@ export function createMailOptions(config: ConfigService): MailModuleOptions {
     return {
         transport: new SmtpTransport({ url: smtpUrl }),
         templates: new FileTemplateEngine({ dir: MAIL_TEMPLATES_DIR, layout: MAIL_LAYOUT }),
-        from: config.getOrThrow<string>('MAIL_FROM'),
+        from: config.getOrThrow<string>('MAIL_FROM')
     };
 }

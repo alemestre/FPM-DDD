@@ -10,7 +10,11 @@ export class ChangeCartItemQuantityUseCase extends CartUseCase {
      * @throws {DomainValidationError} If the product is no longer available, or if the
      * quantity is above the maximum or the stock.
      */
-    async execute(customerId: string, productId: string, quantity: number): Promise<CartWithProducts> {
+    async execute(
+        customerId: string,
+        productId: string,
+        quantity: number
+    ): Promise<CartWithProducts> {
         const cart = await this.carts.findByCustomerId(customerId);
         if (!cart?.has(productId)) {
             throw new NotFoundException(`Le produit ${productId} n'est pas dans le panier`);

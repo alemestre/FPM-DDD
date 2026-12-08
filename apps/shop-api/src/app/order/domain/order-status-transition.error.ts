@@ -9,7 +9,7 @@ export class OrderStatusTransitionError extends Error {
     constructor(
         readonly orderId: string,
         readonly status: OrderStatus,
-        action: string,
+        action: string
     ) {
         super(`Impossible de ${action} : la commande est au statut ${status}`);
         this.name = 'OrderStatusTransitionError';

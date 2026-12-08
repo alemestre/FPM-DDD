@@ -11,7 +11,7 @@ describe('ProducerResponseSchema', () => {
         addressLine2: '',
         postalCode: '35000',
         city: 'Rennes',
-        isActive: true,
+        isActive: true
     };
 
     it('accepts a valid payload', () => {

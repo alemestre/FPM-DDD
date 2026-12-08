@@ -16,7 +16,7 @@ export interface ProductContentProps {
 export class ProductContent {
     private constructor(
         public readonly itemCount: number,
-        public readonly itemSize: Measure | null,
+        public readonly itemSize: Measure | null
     ) {}
 
     /**
@@ -26,7 +26,7 @@ export class ProductContent {
     static create({ itemCount, itemSize }: ProductContentProps): ProductContent {
         if (!Number.isSafeInteger(itemCount) || itemCount < 1) {
             throw new DomainValidationError(
-                "Le nombre d'articles doit être un entier supérieur ou égal à 1",
+                "Le nombre d'articles doit être un entier supérieur ou égal à 1"
             );
         }
         if (itemCount === 1 && itemSize === null) {
@@ -35,7 +35,7 @@ export class ProductContent {
 
         return new ProductContent(
             itemCount,
-            itemSize === null ? null : Measure.create(itemSize.amount, itemSize.unit),
+            itemSize === null ? null : Measure.create(itemSize.amount, itemSize.unit)
         );
     }
 

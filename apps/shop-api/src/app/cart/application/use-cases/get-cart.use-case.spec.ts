@@ -5,13 +5,13 @@ import {
     createCartRepositoryMock,
     createProductRepositoryMock,
     CUSTOMER_ID,
-    withProducer,
+    withProducer
 } from './cart-use-case.test-helpers';
 import { GetCartUseCase } from './get-cart.use-case';
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 describe('GetCartUseCase', () => {

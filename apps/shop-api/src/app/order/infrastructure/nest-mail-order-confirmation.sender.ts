@@ -12,7 +12,7 @@ const PICKUP_DATE = new Intl.DateTimeFormat('fr-FR', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    timeZone: 'UTC',
+    timeZone: 'UTC'
 });
 
 /**
@@ -38,7 +38,7 @@ export class NestMailOrderConfirmationSender implements OrderConfirmationSender 
                     lines: order.lines.map((line) => ({
                         productName: line.productName,
                         quantity: line.quantity,
-                        total: EURO.format(line.total),
+                        total: EURO.format(line.total)
                     })),
                     subtotal: EURO.format(order.subtotal),
                     tax: EURO.format(order.tax),
@@ -47,10 +47,10 @@ export class NestMailOrderConfirmationSender implements OrderConfirmationSender 
                         contact.fullName,
                         billingAddress.line1,
                         billingAddress.line2,
-                        `${billingAddress.postalCode} ${billingAddress.city}`,
+                        `${billingAddress.postalCode} ${billingAddress.city}`
                     ].filter((line) => line !== ''),
-                    estimatedPickupDate: PICKUP_DATE.format(order.estimatedPickupDate),
-                },
+                    estimatedPickupDate: PICKUP_DATE.format(order.estimatedPickupDate)
+                }
             });
         } catch (error) {
             if (!(error instanceof MailError)) {
@@ -58,7 +58,7 @@ export class NestMailOrderConfirmationSender implements OrderConfirmationSender 
             }
             this.logger.error(
                 `Échec de l'envoi de la confirmation de la commande ${orderNumber} (${order.id})`,
-                error.stack,
+                error.stack
             );
         }
     }

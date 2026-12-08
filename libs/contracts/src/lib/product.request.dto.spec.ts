@@ -8,7 +8,7 @@ const body = {
     minStock: 5,
     producerId: 'a3bb189e-8bf9-4888-9912-ace4e6543002',
     categoryId: 'b3bb189e-8bf9-4888-9912-ace4e6543002',
-    image: 'https://example.com/images/pommes.jpg',
+    image: 'https://example.com/images/pommes.jpg'
 };
 
 describe('ProductRequestSchema', () => {
@@ -20,7 +20,7 @@ describe('ProductRequestSchema', () => {
         const lot = {
             ...body,
             unit: 'LOT',
-            content: { itemCount: 4, itemSize: { amount: 125, unit: 'g' } },
+            content: { itemCount: 4, itemSize: { amount: 125, unit: 'g' } }
         };
         const dozen = { ...body, unit: 'DOUZAINE', content: { itemCount: 12 } };
 
@@ -33,7 +33,7 @@ describe('ProductRequestSchema', () => {
         { ...body, producerId: 'p-1' },
         { ...body, unit: 'GRAMME' },
         { ...body, content: { itemCount: 1, itemSize: { amount: 1, unit: 'cl' } } },
-        { ...body, name: undefined },
+        { ...body, name: undefined }
     ])('rejects %p', (invalid) => {
         expect(ProductRequestSchema.safeParse(invalid).success).toBe(false);
     });

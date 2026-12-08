@@ -5,7 +5,7 @@ describe('ProductContent', () => {
     it('crée un lot de plusieurs articles mesurés (4 × 125 g)', () => {
         const content = ProductContent.create({
             itemCount: 4,
-            itemSize: { amount: 125, unit: 'g' },
+            itemSize: { amount: 125, unit: 'g' }
         });
 
         expect(content.itemCount).toBe(4);
@@ -19,33 +19,32 @@ describe('ProductContent', () => {
 
     it('crée un seul article mesuré (1 × 750 ml)', () => {
         expect(
-            ProductContent.create({ itemCount: 1, itemSize: { amount: 750, unit: 'ml' } })
-                .itemCount,
+            ProductContent.create({ itemCount: 1, itemSize: { amount: 750, unit: 'ml' } }).itemCount
         ).toBe(1);
     });
 
     it.each([0, -1, 1.5, Number.NaN])('rejette un nombre d’articles de %p', (itemCount) => {
         expect(() =>
-            ProductContent.create({ itemCount, itemSize: { amount: 1, unit: 'g' } }),
+            ProductContent.create({ itemCount, itemSize: { amount: 1, unit: 'g' } })
         ).toThrow(
             new DomainValidationError(
-                "Le nombre d'articles doit être un entier supérieur ou égal à 1",
-            ),
+                "Le nombre d'articles doit être un entier supérieur ou égal à 1"
+            )
         );
     });
 
     it('rejette un seul article sans mesure : le contenu ne dirait rien', () => {
         expect(() => ProductContent.create({ itemCount: 1, itemSize: null })).toThrow(
-            new DomainValidationError("Un contenu d'un seul article doit préciser sa mesure"),
+            new DomainValidationError("Un contenu d'un seul article doit préciser sa mesure")
         );
     });
 
     it('rejette une mesure invalide', () => {
         expect(() =>
-            ProductContent.create({ itemCount: 2, itemSize: { amount: 1, unit: 'pcs' } }),
+            ProductContent.create({ itemCount: 2, itemSize: { amount: 1, unit: 'pcs' } })
         ).toThrow(DomainValidationError);
         expect(() =>
-            ProductContent.create({ itemCount: 2, itemSize: { amount: 0, unit: 'g' } }),
+            ProductContent.create({ itemCount: 2, itemSize: { amount: 0, unit: 'g' } })
         ).toThrow(DomainValidationError);
     });
 
@@ -56,7 +55,7 @@ describe('ProductContent', () => {
 
         it('crée le contenu quand il est fourni', () => {
             expect(ProductContent.fromNullable({ itemCount: 6, itemSize: null })?.itemCount).toBe(
-                6,
+                6
             );
         });
     });
@@ -65,19 +64,19 @@ describe('ProductContent', () => {
         it.each([
             [4, 125, 'g', 0.5, 'kg'],
             [1, 750, 'ml', 0.75, 'l'],
-            [6, 1, 'l', 6, 'l'],
+            [6, 1, 'l', 6, 'l']
         ])('%p × %p %s = %p %s', (itemCount, amount, unit, expectedAmount, expectedUnit) => {
             const content = ProductContent.create({ itemCount, itemSize: { amount, unit } });
 
             expect(content.totalInReferenceUnit()).toEqual({
                 amount: expectedAmount,
-                unit: expectedUnit,
+                unit: expectedUnit
             });
         });
 
         it('renvoie null quand les articles ne sont pas mesurés', () => {
             expect(
-                ProductContent.create({ itemCount: 12, itemSize: null }).totalInReferenceUnit(),
+                ProductContent.create({ itemCount: 12, itemSize: null }).totalInReferenceUnit()
             ).toBeNull();
         });
     });
@@ -86,7 +85,7 @@ describe('ProductContent', () => {
         const lot = (itemCount: number, amount: number | null) =>
             ProductContent.create({
                 itemCount,
-                itemSize: amount === null ? null : { amount, unit: 'g' },
+                itemSize: amount === null ? null : { amount, unit: 'g' }
             });
 
         expect(lot(4, 125).equals(lot(4, 125))).toBe(true);

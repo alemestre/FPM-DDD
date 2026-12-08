@@ -24,12 +24,12 @@ export const orderWithStatus = (status: OrderStatus) =>
             firstName: 'Marie',
             lastName: 'Durand',
             email: 'marie@example.fr',
-            phone: '+33612345678',
+            phone: '+33612345678'
         }),
         billingAddress: PostalAddress.create({
             line1: '1 rue des Lilas',
             postalCode: '29000',
-            city: 'Quimper',
+            city: 'Quimper'
         }),
         lines: [
             OrderLine.create({
@@ -37,18 +37,18 @@ export const orderWithStatus = (status: OrderStatus) =>
                 productName: 'Farine',
                 unitPrice: 2.5,
                 vatRate: 5.5,
-                quantity: 3,
+                quantity: 3
             }),
             OrderLine.create({
                 productId: HONEY_ID,
                 productName: 'Miel',
                 unitPrice: 8,
                 vatRate: 5.5,
-                quantity: 1,
-            }),
+                quantity: 1
+            })
         ],
         orderedAt: new Date('2026-11-19T10:00:00Z'),
-        estimatedPickupDate: new Date('2026-11-21T00:00:00Z'),
+        estimatedPickupDate: new Date('2026-11-21T00:00:00Z')
     });
 
 export class InMemoryOrderRepository extends OrderRepository {
@@ -72,13 +72,13 @@ export class InMemoryOrderRepository extends OrderRepository {
 
     async findAll(statuses?: readonly OrderStatus[]): Promise<Order[]> {
         return [...this.orders.values()].filter(
-            (order) => !statuses || statuses.includes(order.status),
+            (order) => !statuses || statuses.includes(order.status)
         );
     }
 
     async findByCustomerId(
         customerId: string,
-        statuses?: readonly OrderStatus[],
+        statuses?: readonly OrderStatus[]
     ): Promise<Order[]> {
         return (await this.findAll(statuses)).filter((order) => order.isPlacedBy(customerId));
     }

@@ -8,7 +8,7 @@ describe('AdministratorResponseSchema', () => {
         lastName: 'Martin',
         role: 'ADMIN',
         isActive: true,
-        emailVerified: true,
+        emailVerified: true
     };
 
     it('accepts a valid payload', () => {
@@ -16,14 +16,24 @@ describe('AdministratorResponseSchema', () => {
     });
 
     it('requires emailVerified', () => {
-        expect(AdministratorResponseSchema.safeParse({ ...validAdministrator, emailVerified: undefined }).success).toBe(false);
+        expect(
+            AdministratorResponseSchema.safeParse({
+                ...validAdministrator,
+                emailVerified: undefined
+            }).success
+        ).toBe(false);
     });
 
     it('rejects a customer', () => {
-        expect(AdministratorResponseSchema.safeParse({ ...validAdministrator, role: 'CUSTOMER' }).success).toBe(false);
+        expect(
+            AdministratorResponseSchema.safeParse({ ...validAdministrator, role: 'CUSTOMER' })
+                .success
+        ).toBe(false);
     });
 
     it('rejects an invalid e-mail', () => {
-        expect(AdministratorResponseSchema.safeParse({ ...validAdministrator, email: 'admin' }).success).toBe(false);
+        expect(
+            AdministratorResponseSchema.safeParse({ ...validAdministrator, email: 'admin' }).success
+        ).toBe(false);
     });
 });

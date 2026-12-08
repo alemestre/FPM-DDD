@@ -11,10 +11,14 @@ export class AddCartItemUseCase extends CartUseCase {
      * @throws {DomainValidationError} If the product is unknown or unavailable, or if the
      * resulting quantity is above the maximum or the stock.
      */
-    async execute(customerId: string, productId: string, quantity: number): Promise<CartWithProducts> {
+    async execute(
+        customerId: string,
+        productId: string,
+        quantity: number
+    ): Promise<CartWithProducts> {
         const [cart, product] = await Promise.all([
             this.cartOf(customerId),
-            this.findCartProduct(productId),
+            this.findCartProduct(productId)
         ]);
 
         cart.add(product, quantity);

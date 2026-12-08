@@ -11,7 +11,9 @@ describe('VatRate', () => {
     });
 
     it('cite les taux autorisés dans son message', () => {
-        expect(() => VatRate.create(7)).toThrow("Le taux de TVA doit être l'un des suivants : 20 %, 10 %, 5,5 %, 2,1 %");
+        expect(() => VatRate.create(7)).toThrow(
+            "Le taux de TVA doit être l'un des suivants : 20 %, 10 %, 5,5 %, 2,1 %"
+        );
     });
 
     it('compare par valeur', () => {

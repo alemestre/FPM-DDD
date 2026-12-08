@@ -1,7 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
-import type { User } from "../domain/user.entity";
-import { ConfigService } from "@nestjs/config";
-import { MailError, Mailer } from "@nestjs/mail";
+import { Injectable, Logger } from '@nestjs/common';
+import type { User } from '../domain/user.entity';
+import { ConfigService } from '@nestjs/config';
+import { MailError, Mailer } from '@nestjs/mail';
 import { ForgotPasswordEmailSender } from '../application/ports/forgot-password-email-sender';
 import { ForgotPasswordEmail } from './mail/forgot-password.mail';
 
@@ -12,29 +12,35 @@ import { ForgotPasswordEmail } from './mail/forgot-password.mail';
  */
 @Injectable()
 export class NestForgotPasswordEmailSender implements ForgotPasswordEmailSender {
-  private readonly logger = new Logger(NestForgotPasswordEmailSender.name);
+    private readonly logger = new Logger(NestForgotPasswordEmailSender.name);
 
-  private RESET_PASSWORD_PATH = "/reinitialiser-mot-de-passe";
+    private RESET_PASSWORD_PATH = '/reinitialiser-mot-de-passe';
 
-  constructor(
-    private readonly mailer: Mailer,
-    private readonly config: ConfigService
-  ) {}
+    constructor(
+        private readonly mailer: Mailer,
+        private readonly config: ConfigService
+    ) {}
 
-  async send(user: User, token: string) {
-    const url = new URL(this.RESET_PASSWORD_PATH, this.config.getOrThrow<string>("FRONTEND_URL"));
-    url.searchParams.set("token", token);
+    async send(user: User, token: string) {
+        const url = new URL(
+            this.RESET_PASSWORD_PATH,
+            this.config.getOrThrow<string>('FRONTEND_URL')
+        );
+        url.searchParams.set('token', token);
 
-    try {
-      await this.mailer.send(ForgotPasswordEmail, {
-        to: { name: `${user.firstName} ${user.lastName}`, address: user.email },
-        data: { firstName: user.firstName, url: url.toString() }
-      });
-    } catch (error) {
-      if (!(error instanceof MailError)) {
-        throw error;
-      }
-      this.logger.error(`Échec de l'envoi de l'email de réinitialisation de mot de passe ${user.id}`, error.stack);
+        try {
+            await this.mailer.send(ForgotPasswordEmail, {
+                to: { name: `${user.firstName} ${user.lastName}`, address: user.email },
+                data: { firstName: user.firstName, url: url.toString() }
+            });
+        } catch (error) {
+            if (!(error instanceof MailError)) {
+                throw error;
+            }
+            this.logger.error(
+                `Échec de l'envoi de l'email de réinitialisation de mot de passe ${user.id}`,
+                error.stack
+            );
+        }
     }
-  }
 }

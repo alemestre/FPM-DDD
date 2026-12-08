@@ -14,7 +14,7 @@ export class OrderStatusTransitionErrorFilter implements ExceptionFilter<OrderSt
         response.status(HttpStatus.CONFLICT).json({
             statusCode: HttpStatus.CONFLICT,
             error: 'Conflict',
-            message: error.message,
+            message: error.message
         });
     }
 }

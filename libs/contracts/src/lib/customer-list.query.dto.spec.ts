@@ -3,9 +3,11 @@ import { CustomerListQuerySchema } from './customer-list.query.dto';
 describe('CustomerListQuerySchema', () => {
     it.each([
         ['true', true],
-        ['false', false],
+        ['false', false]
     ])('reads emailVerified=%s as %s', (raw, expected) => {
-        expect(CustomerListQuerySchema.parse({ emailVerified: raw })).toEqual({ emailVerified: expected });
+        expect(CustomerListQuerySchema.parse({ emailVerified: raw })).toEqual({
+            emailVerified: expected
+        });
     });
 
     it('leaves emailVerified undefined when absent', () => {
@@ -18,16 +20,18 @@ describe('CustomerListQuerySchema', () => {
 
     it.each([
         ['true', true],
-        ['false', false],
+        ['false', false]
     ])('reads isActive=%s as %s', (raw, expected) => {
         expect(CustomerListQuerySchema.parse({ isActive: raw })).toEqual({ isActive: expected });
     });
 
     it('reads both filters together', () => {
-        expect(CustomerListQuerySchema.parse({ emailVerified: 'true', isActive: 'false' })).toEqual({
-            emailVerified: true,
-            isActive: false,
-        });
+        expect(CustomerListQuerySchema.parse({ emailVerified: 'true', isActive: 'false' })).toEqual(
+            {
+                emailVerified: true,
+                isActive: false
+            }
+        );
     });
 
     it.each(['oui', '1', ''])('rejects isActive=%j', (raw) => {

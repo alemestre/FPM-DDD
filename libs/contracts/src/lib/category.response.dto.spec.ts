@@ -4,7 +4,7 @@ describe('CategoryResponseSchema', () => {
     const validCategory = {
         id: '3f0c9a52-8a6e-4c1b-9d57-2b1e7f4a6c10',
         name: 'Fruits',
-        slug: 'fruits',
+        slug: 'fruits'
     };
 
     it('accepts a valid payload', () => {

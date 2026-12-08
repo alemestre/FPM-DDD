@@ -5,7 +5,7 @@ describe('CustomerProfileRequestSchema', () => {
         firstName: 'Marie',
         lastName: 'Durand',
         phone: '+33612345678',
-        address: { line1: '1 rue des Lilas', postalCode: '29000', city: 'Quimper' },
+        address: { line1: '1 rue des Lilas', postalCode: '29000', city: 'Quimper' }
     };
 
     it('accepts a valid payload, without id nor line2', () => {
@@ -19,6 +19,8 @@ describe('CustomerProfileRequestSchema', () => {
 
     it('rejects an incomplete address', () => {
         const address = { line1: '1 rue des Lilas', city: 'Quimper' };
-        expect(CustomerProfileRequestSchema.safeParse({ ...validProfile, address }).success).toBe(false);
+        expect(CustomerProfileRequestSchema.safeParse({ ...validProfile, address }).success).toBe(
+            false
+        );
     });
 });

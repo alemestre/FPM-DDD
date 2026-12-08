@@ -19,9 +19,9 @@ export class PrismaCartRepository extends CartRepository {
                 customerId: true,
                 cartItems: {
                     select: { productId: true, quantity: true },
-                    orderBy: { createdAt: 'asc' },
-                },
-            },
+                    orderBy: { createdAt: 'asc' }
+                }
+            }
         });
         if (!row) {
             return null;
@@ -30,7 +30,7 @@ export class PrismaCartRepository extends CartRepository {
         return Cart.restore({
             id: row.id,
             customerId: row.customerId,
-            lines: row.cartItems.map((item) => CartLine.create(item.productId, item.quantity)),
+            lines: row.cartItems.map((item) => CartLine.create(item.productId, item.quantity))
         });
     }
 
@@ -45,16 +45,16 @@ export class PrismaCartRepository extends CartRepository {
             await tx.cart.upsert({
                 where: { customerId: cart.customerId },
                 create: { id: cart.id, customerId: cart.customerId },
-                update: {},
+                update: {}
             });
             await tx.cartItem.deleteMany({
-                where: { cartId: cart.id, productId: { notIn: productIds } },
+                where: { cartId: cart.id, productId: { notIn: productIds } }
             });
             for (const line of cart.lines) {
                 await tx.cartItem.upsert({
                     where: { cartId_productId: { cartId: cart.id, productId: line.productId } },
                     create: { cartId: cart.id, productId: line.productId, quantity: line.quantity },
-                    update: { quantity: line.quantity },
+                    update: { quantity: line.quantity }
                 });
             }
         });

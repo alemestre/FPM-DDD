@@ -7,10 +7,13 @@ import { OnlyAdmin } from './only-admin.decorator';
 jest.mock('@nestjs/config', () => ({ ConfigService: class ConfigService {} }));
 
 describe('OnlyAdmin', () => {
-  it("vérifie la session avant le rôle, pour qu'AdminGuard reçoive l'id de l'utilisateur", () => {
-    @OnlyAdmin()
-    class AdminController {}
+    it("vérifie la session avant le rôle, pour qu'AdminGuard reçoive l'id de l'utilisateur", () => {
+        @OnlyAdmin()
+        class AdminController {}
 
-    expect(Reflect.getMetadata(GUARDS_METADATA, AdminController)).toEqual([JwtCookieAuthGuard, AdminGuard]);
-  });
+        expect(Reflect.getMetadata(GUARDS_METADATA, AdminController)).toEqual([
+            JwtCookieAuthGuard,
+            AdminGuard
+        ]);
+    });
 });

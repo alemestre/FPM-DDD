@@ -18,7 +18,7 @@ import {
     Patch,
     Post,
     Query,
-    UseFilters,
+    UseFilters
 } from '@nestjs/common';
 import { AdjustOrderLineDto } from './dto/adjust-order-line.dto';
 import { ListOrdersQueryDto } from './dto/list-orders-query.dto';
@@ -44,7 +44,7 @@ export class AdminOrderController {
         private readonly markOrderReady: MarkOrderReadyUseCase,
         private readonly markOrderPickedUp: MarkOrderPickedUpUseCase,
         private readonly cancelOrder: CancelOrderUseCase,
-        private readonly adjustOrderLine: AdjustOrderLineUseCase,
+        private readonly adjustOrderLine: AdjustOrderLineUseCase
     ) {}
 
     /**
@@ -99,10 +99,10 @@ export class AdminOrderController {
     async adjustLine(
         @Param('id', ParseUUIDPipe) id: string,
         @Param('productId', ParseUUIDPipe) productId: string,
-        @Body() { confirmedQuantity }: AdjustOrderLineDto,
+        @Body() { confirmedQuantity }: AdjustOrderLineDto
     ): Promise<OrderResponseDto> {
         return toOrderResponse(
-            await this.adjustOrderLine.execute(id, productId, confirmedQuantity),
+            await this.adjustOrderLine.execute(id, productId, confirmedQuantity)
         );
     }
 }

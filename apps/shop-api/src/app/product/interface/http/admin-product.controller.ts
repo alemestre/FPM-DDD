@@ -8,7 +8,7 @@ import {
     ParseUUIDPipe,
     Patch,
     Post,
-    Query,
+    Query
 } from '@nestjs/common';
 import { WithdrawProductStockUseCase } from '../../application/use-cases/withdraw-product-stock.use-case';
 import { toProductResponse, toProductWithProducerResponse } from './dto/product.response.mapper';
@@ -38,7 +38,7 @@ export class AdminProductController {
         private readonly getProduct: GetProductUseCase,
         private readonly updateProduct: UpdateProductUseCase,
         private readonly restockProduct: RestockProductUseCase,
-        private readonly withdrawProductStock: WithdrawProductStockUseCase,
+        private readonly withdrawProductStock: WithdrawProductStockUseCase
     ) {}
 
     @Post()
@@ -47,7 +47,9 @@ export class AdminProductController {
     }
 
     @Get()
-    async findAll(@Query() filters: ListProductsQueryDto): Promise<ProductWithProducerResponseDto[]> {
+    async findAll(
+        @Query() filters: ListProductsQueryDto
+    ): Promise<ProductWithProducerResponseDto[]> {
         const products = await this.listProducts.execute(filters);
         return products.map(toProductWithProducerResponse);
     }
@@ -60,7 +62,7 @@ export class AdminProductController {
     @Patch(':id')
     async update(
         @Param('id', ParseUUIDPipe) id: string,
-        @Body() dto: UpdateProductDto,
+        @Body() dto: UpdateProductDto
     ): Promise<ProductWithProducerResponseDto> {
         return toProductWithProducerResponse(await this.updateProduct.execute(id, dto));
     }
@@ -69,7 +71,7 @@ export class AdminProductController {
     @HttpCode(HttpStatus.OK)
     async restock(
         @Param('id', ParseUUIDPipe) id: string,
-        @Body() { quantity }: StockMovementDto,
+        @Body() { quantity }: StockMovementDto
     ): Promise<ProductResponseDto> {
         return toProductResponse(await this.restockProduct.execute(id, quantity));
     }
@@ -78,7 +80,7 @@ export class AdminProductController {
     @HttpCode(HttpStatus.OK)
     async withdraw(
         @Param('id', ParseUUIDPipe) id: string,
-        @Body() { quantity }: StockMovementDto,
+        @Body() { quantity }: StockMovementDto
     ): Promise<ProductResponseDto> {
         return toProductResponse(await this.withdrawProductStock.execute(id, quantity));
     }

@@ -10,7 +10,7 @@ import { ClearCartUseCase } from '../../application/use-cases/clear-cart.use-cas
 import {
     carrots,
     createProductRepositoryMock,
-    withProducer,
+    withProducer
 } from '../../application/use-cases/cart-use-case.test-helpers';
 import { ACCESS_TOKEN_COOKIE } from '../../../auth/interface/http/auth.constants';
 import { ProductRepository } from '../../../product/domain/product.repository';
@@ -31,7 +31,7 @@ jest.mock('@nestjs/config', () => ({ ConfigService: class ConfigService {} }));
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 const CUSTOMER_ID = '3f0c9a52-8a6e-4c1b-9d57-2b1e7f4a6c10';
@@ -54,7 +54,6 @@ class InMemoryCartRepository extends CartRepository {
     async customerExists(customerId: string): Promise<boolean> {
         return customerId === CUSTOMER_ID;
     }
-
 }
 
 describe('CartController (HTTP)', () => {
@@ -70,9 +69,9 @@ describe('CartController (HTTP)', () => {
             method,
             headers: {
                 ...(body !== undefined && { 'content-type': 'application/json' }),
-                ...(cookie && { cookie }),
+                ...(cookie && { cookie })
             },
-            body: body === undefined ? undefined : JSON.stringify(body),
+            body: body === undefined ? undefined : JSON.stringify(body)
         });
         const text = await response.text();
         return { status: response.status, body: text ? JSON.parse(text) : undefined };
@@ -86,7 +85,7 @@ describe('CartController (HTTP)', () => {
             productIds.flatMap((id) => {
                 const product = catalog.get(id);
                 return product ? [withProducer(product)] : [];
-            }),
+            })
         );
 
         const moduleRef = await Test.createTestingModule({
@@ -105,8 +104,8 @@ describe('CartController (HTTP)', () => {
                 { provide: ProductRepository, useValue: products },
                 { provide: APP_PIPE, useClass: ZodValidationPipe },
                 { provide: APP_INTERCEPTOR, useClass: ApiResponseInterceptor },
-                { provide: APP_FILTER, useClass: DomainValidationErrorFilter },
-            ],
+                { provide: APP_FILTER, useClass: DomainValidationErrorFilter }
+            ]
         }).compile();
 
         app = moduleRef.createNestApplication();
@@ -138,7 +137,7 @@ describe('CartController (HTTP)', () => {
         ['POST', '/cart/items', { productId: CARROTS_ID, quantity: 1 }],
         ['PATCH', `/cart/items/${CARROTS_ID}`, { quantity: 1 }],
         ['DELETE', `/cart/items/${CARROTS_ID}`, undefined],
-        ['DELETE', '/cart/items', undefined],
+        ['DELETE', '/cart/items', undefined]
     ])('%s %s répond 401 sans session', async (method, path, body) => {
         expect((await request(method, path, null, body)).status).toBe(401);
     });
@@ -164,10 +163,10 @@ describe('CartController (HTTP)', () => {
                         name: 'Carottes',
                         price: 2.5,
                         stock: 4,
-                        producer: { id: expect.any(String), name: 'Ferme des Lilas' },
+                        producer: { id: expect.any(String), name: 'Ferme des Lilas' }
                     }),
-                    quantity: 2,
-                },
+                    quantity: 2
+                }
             ]);
             expect((await request('GET', '/cart', customerCookie)).body.data.items).toHaveLength(1);
         });
@@ -178,7 +177,9 @@ describe('CartController (HTTP)', () => {
             const { status, body } = await addCarrots(2);
 
             expect(status).toBe(400);
-            expect(JSON.stringify(body)).toContain('Stock insuffisant pour \\"Carottes\\" : 4 disponible(s)');
+            expect(JSON.stringify(body)).toContain(
+                'Stock insuffisant pour \\"Carottes\\" : 4 disponible(s)'
+            );
             const cart = await request('GET', '/cart', customerCookie);
             expect(cart.body.data.items[0].quantity).toBe(3);
         });
@@ -190,7 +191,7 @@ describe('CartController (HTTP)', () => {
         it('répond 400 à un produit inconnu ou indisponible', async () => {
             const unknown = await request('POST', '/cart/items', customerCookie, {
                 productId: UNKNOWN_ID,
-                quantity: 1,
+                quantity: 1
             });
             catalog.set(CARROTS_ID, carrots({ isAvailable: false }));
 
@@ -201,7 +202,7 @@ describe('CartController (HTTP)', () => {
         it('répond 404 à un utilisateur sans profil client', async () => {
             const { status } = await request('POST', '/cart/items', adminCookie, {
                 productId: CARROTS_ID,
-                quantity: 1,
+                quantity: 1
             });
 
             expect(status).toBe(404);
@@ -212,9 +213,14 @@ describe('CartController (HTTP)', () => {
         it('remplace la quantité', async () => {
             await addCarrots(1);
 
-            const { status, body } = await request('PATCH', `/cart/items/${CARROTS_ID}`, customerCookie, {
-                quantity: 4,
-            });
+            const { status, body } = await request(
+                'PATCH',
+                `/cart/items/${CARROTS_ID}`,
+                customerCookie,
+                {
+                    quantity: 4
+                }
+            );
 
             expect(status).toBe(200);
             expect(body.data.items[0].quantity).toBe(4);
@@ -224,7 +230,7 @@ describe('CartController (HTTP)', () => {
             await addCarrots(1);
 
             const { status } = await request('PATCH', `/cart/items/${CARROTS_ID}`, customerCookie, {
-                quantity: 5,
+                quantity: 5
             });
 
             expect(status).toBe(400);
@@ -232,14 +238,16 @@ describe('CartController (HTTP)', () => {
 
         it("répond 404 si le produit n'est pas dans le panier", async () => {
             const { status } = await request('PATCH', `/cart/items/${CARROTS_ID}`, customerCookie, {
-                quantity: 1,
+                quantity: 1
             });
 
             expect(status).toBe(404);
         });
 
         it("répond 400 à un id qui n'est pas un UUID", async () => {
-            const { status } = await request('PATCH', '/cart/items/abc', customerCookie, { quantity: 1 });
+            const { status } = await request('PATCH', '/cart/items/abc', customerCookie, {
+                quantity: 1
+            });
 
             expect(status).toBe(400);
         });
@@ -266,7 +274,9 @@ describe('CartController (HTTP)', () => {
 
             expect(status).toBe(204);
             expect(body).toBeUndefined();
-            expect((await request('GET', '/cart', customerCookie)).body.data).toEqual({ items: [] });
+            expect((await request('GET', '/cart', customerCookie)).body.data).toEqual({
+                items: []
+            });
         });
 
         it('répond 204 même si le panier est inexistant ou déjà vide', async () => {

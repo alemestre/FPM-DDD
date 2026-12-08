@@ -4,7 +4,7 @@ describe('AdministratorListQuerySchema', () => {
     it.each([
         [{}, {}],
         [{ isActive: 'true' }, { isActive: true }],
-        [{ isActive: 'false' }, { isActive: false }],
+        [{ isActive: 'false' }, { isActive: false }]
     ])('lit %p', (query, expected) => {
         expect(AdministratorListQuerySchema.parse(query)).toEqual(expected);
     });

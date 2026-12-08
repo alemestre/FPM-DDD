@@ -8,7 +8,7 @@ import { Order } from '../domain/order.entity';
 jest.mock('../../../prisma/prisma.service', () => ({ PrismaService: class {} }));
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 const CUSTOMER_ID = '3f0c9a52-8a6e-4c1b-9d57-2b1e7f4a6c10';
@@ -19,14 +19,14 @@ const decimal = (value: number) => ({ toNumber: () => value });
 const createPrismaMock = () => {
     const tx = {
         $queryRaw: jest.fn().mockResolvedValue([{ lastValue: 7 }]),
-        order: { create: jest.fn().mockResolvedValue({}) },
+        order: { create: jest.fn().mockResolvedValue({}) }
     };
     return {
         tx,
         $transaction: jest.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)),
         product: { findMany: jest.fn() },
         order: { findMany: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
-        customer: { findUnique: jest.fn() },
+        customer: { findUnique: jest.fn() }
     };
 };
 
@@ -37,13 +37,13 @@ const placeOrder = (orderedAt = new Date('2026-11-19T10:00:00Z')) =>
             firstName: 'Marie',
             lastName: 'Durand',
             email: 'marie@example.fr',
-            phone: '0612345678',
+            phone: '0612345678'
         }),
         billingAddress: PostalAddress.create({
             line1: '1 rue des Lilas',
             line2: 'Bât. B',
             postalCode: '29000',
-            city: 'Quimper',
+            city: 'Quimper'
         }),
         lines: [
             OrderLine.create({
@@ -51,10 +51,10 @@ const placeOrder = (orderedAt = new Date('2026-11-19T10:00:00Z')) =>
                 productName: 'Farine',
                 unitPrice: 2.5,
                 vatRate: 5.5,
-                quantity: 3,
-            }),
+                quantity: 3
+            })
         ],
-        orderedAt,
+        orderedAt
     });
 
 describe('PrismaOrderRepository', () => {
@@ -100,11 +100,11 @@ describe('PrismaOrderRepository', () => {
                                 price: 2.5,
                                 vatRate: 5.5,
                                 quantity: 3,
-                                confirmedQuantity: 3,
-                            },
-                        ],
-                    },
-                },
+                                confirmedQuantity: 3
+                            }
+                        ]
+                    }
+                }
             });
             expect(saved.number?.toString()).toBe('2026-11-7');
         });
@@ -132,16 +132,16 @@ describe('PrismaOrderRepository', () => {
                 name: 'Farine',
                 price: decimal(2.5),
                 vatRate: decimal(5.5),
-                isAvailable: true,
-            },
+                isAvailable: true
+            }
         ]);
 
         await expect(repository.findOrderableProducts([FLOUR_ID])).resolves.toEqual([
-            { id: FLOUR_ID, name: 'Farine', price: 2.5, vatRate: 5.5, isAvailable: true },
+            { id: FLOUR_ID, name: 'Farine', price: 2.5, vatRate: 5.5, isAvailable: true }
         ]);
         expect(prisma.product.findMany).toHaveBeenCalledWith({
             where: { id: { in: [FLOUR_ID] } },
-            select: { id: true, name: true, price: true, vatRate: true, isAvailable: true },
+            select: { id: true, name: true, price: true, vatRate: true, isAvailable: true }
         });
     });
 
@@ -149,14 +149,14 @@ describe('PrismaOrderRepository', () => {
         it("réunit le nom et l'e-mail du compte avec le téléphone du profil", async () => {
             prisma.customer.findUnique.mockResolvedValue({
                 phone: '+33612345678',
-                user: { firstName: 'Marie', lastName: 'Durand', email: 'marie@example.fr' },
+                user: { firstName: 'Marie', lastName: 'Durand', email: 'marie@example.fr' }
             });
 
             await expect(repository.findCustomerContact(CUSTOMER_ID)).resolves.toEqual({
                 firstName: 'Marie',
                 lastName: 'Durand',
                 email: 'marie@example.fr',
-                phone: '+33612345678',
+                phone: '+33612345678'
             });
         });
 
@@ -183,13 +183,13 @@ describe('PrismaOrderRepository', () => {
                         update: [
                             {
                                 where: {
-                                    productId_orderId: { productId: FLOUR_ID, orderId: order.id },
+                                    productId_orderId: { productId: FLOUR_ID, orderId: order.id }
                                 },
-                                data: { confirmedQuantity: 2 },
-                            },
-                        ],
-                    },
-                },
+                                data: { confirmedQuantity: 2 }
+                            }
+                        ]
+                    }
+                }
             });
         });
     });
@@ -206,7 +206,7 @@ describe('PrismaOrderRepository', () => {
             expect(query.select).toMatchObject({
                 number: true,
                 customerId: true,
-                orderItems: expect.any(Object),
+                orderItems: expect.any(Object)
             });
         });
 
@@ -216,7 +216,7 @@ describe('PrismaOrderRepository', () => {
             await repository.findAll(['PENDING', 'PREPARING']);
 
             expect(prisma.order.findMany.mock.calls[0][0].where).toEqual({
-                status: { in: ['PENDING', 'PREPARING'] },
+                status: { in: ['PENDING', 'PREPARING'] }
             });
         });
     });
@@ -244,9 +244,9 @@ describe('PrismaOrderRepository', () => {
                     price: decimal(2.5),
                     vatRate: decimal(5.5),
                     quantity: 3,
-                    confirmedQuantity: 3,
-                },
-            ],
+                    confirmedQuantity: 3
+                }
+            ]
         };
 
         it('lit les commandes du client, les plus récentes en premier, avec leurs lignes', async () => {
@@ -267,9 +267,9 @@ describe('PrismaOrderRepository', () => {
                         price: true,
                         vatRate: true,
                         quantity: true,
-                        confirmedQuantity: true,
-                    },
-                },
+                        confirmedQuantity: true
+                    }
+                }
             });
             expect(query.select).not.toHaveProperty('customer');
         });
@@ -281,7 +281,7 @@ describe('PrismaOrderRepository', () => {
 
             expect(prisma.order.findMany.mock.calls[0][0].where).toEqual({
                 customerId: CUSTOMER_ID,
-                status: { in: ['PENDING', 'READY'] },
+                status: { in: ['PENDING', 'READY'] }
             });
         });
 
@@ -303,7 +303,7 @@ describe('PrismaOrderRepository', () => {
                 line1: '1 rue des Lilas',
                 line2: 'Bât. B',
                 postalCode: '29000',
-                city: 'Quimper',
+                city: 'Quimper'
             });
             expect(order.lines).toHaveLength(1);
             expect(order.lines[0]).toMatchObject({
@@ -311,7 +311,7 @@ describe('PrismaOrderRepository', () => {
                 productName: 'Farine',
                 unitPrice: 2.5,
                 vatRate: 5.5,
-                quantity: 3,
+                quantity: 3
             });
             expect(order.subtotal).toBe(7.5);
             expect(order.tax).toBe(0.41);
@@ -320,7 +320,7 @@ describe('PrismaOrderRepository', () => {
 
         it('reconstitue une ligne dont la boutique a changé la quantité', async () => {
             prisma.order.findMany.mockResolvedValue([
-                { ...row, orderItems: [{ ...row.orderItems[0], confirmedQuantity: 1 }] },
+                { ...row, orderItems: [{ ...row.orderItems[0], confirmedQuantity: 1 }] }
             ]);
 
             const [order] = await repository.findByCustomerId(CUSTOMER_ID);
@@ -361,9 +361,9 @@ describe('PrismaOrderRepository', () => {
                         price: decimal(2.5),
                         vatRate: decimal(5.5),
                         quantity: 3,
-                        confirmedQuantity: 3,
-                    },
-                ],
+                        confirmedQuantity: 3
+                    }
+                ]
             });
 
             const order = await repository.findById('12345678-1234-4123-8123-123456789abc');

@@ -9,7 +9,7 @@ export const ListOrdersQuerySchema = z.object({
     status: z
         .union([orderStatusSchema, z.array(orderStatusSchema).nonempty()])
         .transform((value) => (Array.isArray(value) ? value : [value]))
-        .optional(),
+        .optional()
 });
 
 export class ListOrdersQueryDto extends createZodDto(ListOrdersQuerySchema) {}

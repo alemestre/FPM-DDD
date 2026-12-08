@@ -9,9 +9,9 @@ export const PlaceGuestOrderSchema = z.strictObject({
         firstName: z.string().trim().min(1).max(100),
         lastName: z.string().trim().min(1).max(100),
         email: z.string().trim().min(1),
-        phone: z.string().trim().min(1),
+        phone: z.string().trim().min(1)
     }),
-    billingAddress: BillingAddressSchema,
+    billingAddress: BillingAddressSchema
 });
 
 export class PlaceGuestOrderDto extends createZodDto(PlaceGuestOrderSchema) {}

@@ -2,13 +2,13 @@ import {
     CARROTS_ID,
     cartWith,
     createCartRepositoryMock,
-    CUSTOMER_ID,
+    CUSTOMER_ID
 } from './cart-use-case.test-helpers';
 import { ClearCartUseCase } from './clear-cart.use-case';
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 const APPLES_ID = 'f3bb189e-8bf9-4888-9912-ace4e6543002';

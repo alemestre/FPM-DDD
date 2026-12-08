@@ -14,7 +14,7 @@ describe('ProductResponseSchema', () => {
         unit: 'KG',
         content: null,
         referencePrice: { amount: 2.5, unit: 'kg' },
-        isAvailable: true,
+        isAvailable: true
     };
 
     it('accepts a valid payload', () => {
@@ -30,7 +30,7 @@ describe('ProductResponseSchema', () => {
     it('rejects a category id that is not a UUID', () => {
         const result = ProductResponseSchema.safeParse({
             ...validProduct,
-            categoryId: 'not-a-uuid',
+            categoryId: 'not-a-uuid'
         });
 
         expect(result.success).toBe(false);
@@ -44,12 +44,17 @@ describe('ProductResponseSchema', () => {
     });
 
     it('rejects an image that is not a URL', () => {
-        expect(ProductResponseSchema.safeParse({ ...validProduct, image: 'pomme.jpg' }).success).toBe(false);
+        expect(
+            ProductResponseSchema.safeParse({ ...validProduct, image: 'pomme.jpg' }).success
+        ).toBe(false);
     });
 
-    it.each(['KG', 'BOTTE', 'PIECE', 'DOUZAINE', 'BOUTEILLE', 'LOT'])('accepts the unit %s', (unit) => {
-        expect(ProductResponseSchema.safeParse({ ...validProduct, unit }).success).toBe(true);
-    });
+    it.each(['KG', 'BOTTE', 'PIECE', 'DOUZAINE', 'BOUTEILLE', 'LOT'])(
+        'accepts the unit %s',
+        (unit) => {
+            expect(ProductResponseSchema.safeParse({ ...validProduct, unit }).success).toBe(true);
+        }
+    );
 
     it.each(['LITRE', 'CONDITIONNEMENT'])('rejects the removed %s unit', (unit) => {
         const result = ProductResponseSchema.safeParse({ ...validProduct, unit });
@@ -66,7 +71,7 @@ describe('ProductResponseSchema', () => {
     it.each([
         ['4 × 125 g', { itemCount: 4, itemSize: { amount: 125, unit: 'g' } }],
         ['1 × 0.75 l', { itemCount: 1, itemSize: { amount: 0.75, unit: 'l' } }],
-        ['12 items without size', { itemCount: 12, itemSize: null }],
+        ['12 items without size', { itemCount: 12, itemSize: null }]
     ])('accepts the content %s', (_label, content) => {
         expect(ProductResponseSchema.safeParse({ ...validProduct, content }).success).toBe(true);
     });
@@ -83,25 +88,28 @@ describe('ProductResponseSchema', () => {
         ['a measure of 0', { itemCount: 1, itemSize: { amount: 0, unit: 'g' } }],
         ['the removed pcs unit', { itemCount: 1, itemSize: { amount: 1, unit: 'pcs' } }],
         ['an unknown measure unit', { itemCount: 1, itemSize: { amount: 1, unit: 'cl' } }],
-        ['a missing item size (null is required when there is none)', { itemCount: 12 }],
+        ['a missing item size (null is required when there is none)', { itemCount: 12 }]
     ])('rejects a content with %s', (_label, content) => {
         expect(ProductResponseSchema.safeParse({ ...validProduct, content }).success).toBe(false);
     });
 
-    it.each([
-        { amount: 6, unit: 'kg' },
-        { amount: 12, unit: 'l' },
-        null,
-    ])('accepts the reference price %p', (referencePrice) => {
-        expect(ProductResponseSchema.safeParse({ ...validProduct, referencePrice }).success).toBe(true);
-    });
+    it.each([{ amount: 6, unit: 'kg' }, { amount: 12, unit: 'l' }, null])(
+        'accepts the reference price %p',
+        (referencePrice) => {
+            expect(
+                ProductResponseSchema.safeParse({ ...validProduct, referencePrice }).success
+            ).toBe(true);
+        }
+    );
 
     it.each([
         ['an unknown unit', { amount: 6, unit: 'g' }],
         ['a negative amount', { amount: -1, unit: 'kg' }],
-        ['a missing value (null is required when there is none)', undefined],
+        ['a missing value (null is required when there is none)', undefined]
     ])('rejects a reference price with %s', (_label, referencePrice) => {
-        expect(ProductResponseSchema.safeParse({ ...validProduct, referencePrice }).success).toBe(false);
+        expect(ProductResponseSchema.safeParse({ ...validProduct, referencePrice }).success).toBe(
+            false
+        );
     });
 
     it('rejects the removed contentQuantity / quantityUnit fields as a replacement for content', () => {
@@ -109,7 +117,11 @@ describe('ProductResponseSchema', () => {
 
         expect(content).toBeNull();
         expect(
-            ProductResponseSchema.safeParse({ ...withoutContent, contentQuantity: 500, quantityUnit: 'g' }).success,
+            ProductResponseSchema.safeParse({
+                ...withoutContent,
+                contentQuantity: 500,
+                quantityUnit: 'g'
+            }).success
         ).toBe(false);
     });
 
@@ -147,9 +159,12 @@ describe('ProductWithProducerResponseSchema', () => {
         unit: 'KG',
         content: null,
         referencePrice: { amount: 2.5, unit: 'kg' },
-        isAvailable: true,
+        isAvailable: true
     };
-    const validProduct = { ...productFields, producer: { id: producerId, name: 'Ferme des Lilas' } };
+    const validProduct = {
+        ...productFields,
+        producer: { id: producerId, name: 'Ferme des Lilas' }
+    };
 
     it('accepts a product with its producer', () => {
         expect(ProductWithProducerResponseSchema.safeParse(validProduct).success).toBe(true);
@@ -162,7 +177,10 @@ describe('ProductWithProducerResponseSchema', () => {
     });
 
     it('rejects a missing producer', () => {
-        const result = ProductWithProducerResponseSchema.safeParse({ ...validProduct, producer: undefined });
+        const result = ProductWithProducerResponseSchema.safeParse({
+            ...validProduct,
+            producer: undefined
+        });
 
         expect(result.success).toBe(false);
     });
@@ -170,7 +188,7 @@ describe('ProductWithProducerResponseSchema', () => {
     it('rejects a producer id that is not a UUID', () => {
         const result = ProductWithProducerResponseSchema.safeParse({
             ...validProduct,
-            producer: { id: 'not-a-uuid', name: 'Ferme des Lilas' },
+            producer: { id: 'not-a-uuid', name: 'Ferme des Lilas' }
         });
 
         expect(result.success).toBe(false);
@@ -179,7 +197,7 @@ describe('ProductWithProducerResponseSchema', () => {
     it('rejects a producer without a name', () => {
         const result = ProductWithProducerResponseSchema.safeParse({
             ...validProduct,
-            producer: { id: producerId },
+            producer: { id: producerId }
         });
 
         expect(result.success).toBe(false);

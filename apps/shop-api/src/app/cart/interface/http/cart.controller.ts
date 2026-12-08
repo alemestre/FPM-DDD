@@ -19,7 +19,7 @@ import {
     ParseUUIDPipe,
     Patch,
     Post,
-    UseGuards,
+    UseGuards
 } from '@nestjs/common';
 import { ClearCartUseCase } from '../../application/use-cases/clear-cart.use-case';
 
@@ -36,7 +36,7 @@ export class CartController {
         private readonly addCartItem: AddCartItemUseCase,
         private readonly changeCartItemQuantity: ChangeCartItemQuantityUseCase,
         private readonly removeCartItem: RemoveCartItemUseCase,
-        private readonly clearCart: ClearCartUseCase,
+        private readonly clearCart: ClearCartUseCase
     ) {}
 
     @Get()
@@ -48,7 +48,7 @@ export class CartController {
     @Post('items')
     async add(
         @AuthenticatedUserId() customerId: string,
-        @Body() { productId, quantity }: AddCartItemDto,
+        @Body() { productId, quantity }: AddCartItemDto
     ): Promise<CartResponseDto> {
         return toCartResponse(await this.addCartItem.execute(customerId, productId, quantity));
     }
@@ -58,10 +58,10 @@ export class CartController {
     async changeQuantity(
         @AuthenticatedUserId() customerId: string,
         @Param('productId', ParseUUIDPipe) productId: string,
-        @Body() { quantity }: ChangeCartItemQuantityDto,
+        @Body() { quantity }: ChangeCartItemQuantityDto
     ): Promise<CartResponseDto> {
         return toCartResponse(
-            await this.changeCartItemQuantity.execute(customerId, productId, quantity),
+            await this.changeCartItemQuantity.execute(customerId, productId, quantity)
         );
     }
 
@@ -69,7 +69,7 @@ export class CartController {
     @Delete('items/:productId')
     async remove(
         @AuthenticatedUserId() customerId: string,
-        @Param('productId', ParseUUIDPipe) productId: string,
+        @Param('productId', ParseUUIDPipe) productId: string
     ): Promise<CartResponseDto> {
         return toCartResponse(await this.removeCartItem.execute(customerId, productId));
     }

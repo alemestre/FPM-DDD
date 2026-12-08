@@ -3,14 +3,14 @@ import {
     cartWith,
     createCartRepositoryMock,
     createProductRepositoryMock,
-    CUSTOMER_ID,
+    CUSTOMER_ID
 } from './cart-use-case.test-helpers';
 import { RemoveCartItemUseCase } from './remove-cart-item.use-case';
 import { NotFoundException } from '@nestjs/common';
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 const APPLES_ID = 'f3bb189e-8bf9-4888-9912-ace4e6543002';
@@ -37,7 +37,7 @@ describe('RemoveCartItemUseCase', () => {
         expect(products.findById).not.toHaveBeenCalled();
     });
 
-    it("ne lit pas tout le catalogue quand le panier devient vide", async () => {
+    it('ne lit pas tout le catalogue quand le panier devient vide', async () => {
         carts.findByCustomerId.mockResolvedValue(cartWith([CARROTS_ID, 1]));
 
         const { products: found } = await useCase.execute(CUSTOMER_ID, CARROTS_ID);

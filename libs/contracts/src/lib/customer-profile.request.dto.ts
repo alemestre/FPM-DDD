@@ -5,7 +5,7 @@ export const CustomerAddressRequestSchema = z.object({
     line1: z.string(),
     line2: z.string().optional(),
     postalCode: z.string(),
-    city: z.string(),
+    city: z.string()
 });
 
 /**
@@ -14,7 +14,7 @@ export const CustomerAddressRequestSchema = z.object({
  */
 export const CustomerProfileRequestSchema = UserRequestSchema.omit({ email: true }).extend({
     phone: z.string(),
-    address: CustomerAddressRequestSchema,
+    address: CustomerAddressRequestSchema
 });
 
 export type CustomerAddressRequestDto = z.infer<typeof CustomerAddressRequestSchema>;

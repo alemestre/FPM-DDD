@@ -12,7 +12,7 @@ export const ORDER_STATUSES = [
     /** Picked up by the customer. */
     'COMPLETED',
     /** Cancelled by the admin, including when the customer never picked it up. */
-    'CANCELLED',
+    'CANCELLED'
 ] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];

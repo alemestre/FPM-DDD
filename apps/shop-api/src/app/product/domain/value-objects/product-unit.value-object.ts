@@ -29,7 +29,7 @@ export class ProductUnit {
     static create(value: string): ProductUnit {
         if (!ProductUnit.isValid(value)) {
             throw new DomainValidationError(
-                `L'unité doit être l'une des valeurs suivantes : ${PRODUCT_UNITS.join(', ')}`,
+                `L'unité doit être l'une des valeurs suivantes : ${PRODUCT_UNITS.join(', ')}`
             );
         }
 
@@ -65,7 +65,7 @@ export class ProductUnit {
         if (this.isSoldByWeight()) {
             if (content !== null) {
                 throw new DomainValidationError(
-                    "Un produit vendu au kilo n'a pas de contenu : son prix est au kilo",
+                    "Un produit vendu au kilo n'a pas de contenu : son prix est au kilo"
                 );
             }
             return null;
@@ -77,7 +77,7 @@ export class ProductUnit {
                 return ProductContent.create({ itemCount: fixedItemCount, itemSize: null });
             if (content.itemCount !== fixedItemCount) {
                 throw new DomainValidationError(
-                    `Un produit vendu en ${this.value} contient ${fixedItemCount} articles`,
+                    `Un produit vendu en ${this.value} contient ${fixedItemCount} articles`
                 );
             }
             return content;
@@ -86,7 +86,7 @@ export class ProductUnit {
         if (content === null) {
             if (this.requiresContent()) {
                 throw new DomainValidationError(
-                    `Un produit vendu en ${this.value} doit préciser son contenu`,
+                    `Un produit vendu en ${this.value} doit préciser son contenu`
                 );
             }
             return null;
@@ -97,7 +97,7 @@ export class ProductUnit {
             (content.itemCount !== 1 || !content.itemSize?.isVolume())
         ) {
             throw new DomainValidationError(
-                'Une bouteille contient un seul article mesuré en ml ou en l',
+                'Une bouteille contient un seul article mesuré en ml ou en l'
             );
         }
 

@@ -3,8 +3,8 @@
  * The interface layer maps it to an HTTP 400 response.
  */
 export class DomainValidationError extends Error {
-  constructor(message: string, options?: ErrorOptions) {
-    super(message, options);
-    this.name = 'DomainValidationError';
-  }
+    constructor(message: string, options?: ErrorOptions) {
+        super(message, options);
+        this.name = 'DomainValidationError';
+    }
 }

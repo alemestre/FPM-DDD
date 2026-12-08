@@ -1,8 +1,8 @@
-import { GenericEntityRepository } from "../../shared/domain/generic-entity.repository";
-import type { Producer } from "./producer.entity";
+import { GenericEntityRepository } from '../../shared/domain/generic-entity.repository';
+import type { Producer } from './producer.entity';
 
 export interface ProducerListFilter {
-  isActive?: boolean
+    isActive?: boolean;
 }
 
 /**
@@ -12,10 +12,10 @@ export interface ProducerListFilter {
  * depend on it so the domain stays independent of Prisma or HTTP.
  */
 export abstract class ProducerRepository extends GenericEntityRepository<Producer> {
-  /**
-   * @param filter - `isActive`: only active (`true`) or deactivated (`false`) accounts; an absent filter does not
-   * restrict the list.
-   * @returns The producers sorted by name.
-   */
-  abstract override findAll(filter?: ProducerListFilter): Promise<Producer[]>;
+    /**
+     * @param filter - `isActive`: only active (`true`) or deactivated (`false`) accounts; an absent filter does not
+     * restrict the list.
+     * @returns The producers sorted by name.
+     */
+    abstract override findAll(filter?: ProducerListFilter): Promise<Producer[]>;
 }

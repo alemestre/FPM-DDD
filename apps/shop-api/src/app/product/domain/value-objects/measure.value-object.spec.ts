@@ -22,7 +22,7 @@ describe('Measure', () => {
         ['ml', true],
         ['l', true],
         ['g', false],
-        ['kg', false],
+        ['kg', false]
     ])('%s est un volume : %p', (unit, expected) => {
         expect(Measure.create(1, unit).isVolume()).toBe(expected);
     });
@@ -31,11 +31,11 @@ describe('Measure', () => {
         [125, 'g', 0.125, 'kg'],
         [2, 'kg', 2, 'kg'],
         [750, 'ml', 0.75, 'l'],
-        [1, 'l', 1, 'l'],
+        [1, 'l', 1, 'l']
     ])('convertit %p %s en %p %s', (amount, unit, expectedAmount, expectedUnit) => {
         expect(Measure.create(amount, unit).toReferenceUnit()).toEqual({
             amount: expectedAmount,
-            unit: expectedUnit,
+            unit: expectedUnit
         });
     });
 

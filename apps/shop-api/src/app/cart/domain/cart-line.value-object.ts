@@ -8,7 +8,7 @@ export const MAX_QUANTITY_PER_PRODUCT = 10;
 export class CartLine {
     private constructor(
         readonly productId: string,
-        private readonly _quantity: Quantity,
+        private readonly _quantity: Quantity
     ) {}
 
     /**
@@ -18,7 +18,7 @@ export class CartLine {
     static create(productId: string, quantity: number): CartLine {
         if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY_PER_PRODUCT) {
             throw new DomainValidationError(
-                `La quantité d'un produit du panier doit être comprise entre 1 et ${MAX_QUANTITY_PER_PRODUCT}`,
+                `La quantité d'un produit du panier doit être comprise entre 1 et ${MAX_QUANTITY_PER_PRODUCT}`
             );
         }
 

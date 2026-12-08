@@ -16,13 +16,13 @@ export function toOrderResponse(order: Order): OrderResponseDto {
             firstName: contact.firstName,
             lastName: contact.lastName,
             email: contact.email,
-            phone: contact.phone,
+            phone: contact.phone
         },
         billingAddress: {
             line1: billingAddress.line1,
             line2: billingAddress.line2,
             postalCode: billingAddress.postalCode,
-            city: billingAddress.city,
+            city: billingAddress.city
         },
         items: order.lines.map((line) => ({
             productId: line.productId,
@@ -31,10 +31,10 @@ export function toOrderResponse(order: Order): OrderResponseDto {
             vatRate: line.vatRate,
             quantity: line.quantity,
             confirmedQuantity: line.confirmedQuantity,
-            total: line.total,
+            total: line.total
         })),
         subtotal: order.subtotal,
         tax: order.tax,
-        total: order.total,
+        total: order.total
     };
 }

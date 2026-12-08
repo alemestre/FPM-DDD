@@ -28,7 +28,7 @@ export class Cart {
     private constructor(
         readonly id: string,
         readonly customerId: string,
-        private _lines: readonly CartLine[],
+        private _lines: readonly CartLine[]
     ) {}
 
     /** Empty cart of a customer who did not have one yet. */
@@ -63,7 +63,7 @@ export class Cart {
         const existing = this.lineOf(product.id);
         if (!existing && this._lines.length >= MAX_CART_LINES) {
             throw new DomainValidationError(
-                `Le panier ne peut pas contenir plus de ${MAX_CART_LINES} produits`,
+                `Le panier ne peut pas contenir plus de ${MAX_CART_LINES} produits`
             );
         }
 
@@ -116,7 +116,7 @@ export class Cart {
     private static assertInStock(product: CartProduct, quantity: number): void {
         if (quantity > product.stock) {
             throw new DomainValidationError(
-                `Stock insuffisant pour "${product.name}" : ${Math.max(product.stock, 0)} disponible(s)`,
+                `Stock insuffisant pour "${product.name}" : ${Math.max(product.stock, 0)} disponible(s)`
             );
         }
     }

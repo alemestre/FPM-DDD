@@ -32,7 +32,7 @@ export class OrderRegisteredMail implements Mailable<OrderRegisteredMailData> {
         return {
             subject: `Votre commande n° ${data.orderNumber} est enregistrée`,
             template: 'order-registered',
-            context: { ...data },
+            context: { ...data }
         };
     }
 }

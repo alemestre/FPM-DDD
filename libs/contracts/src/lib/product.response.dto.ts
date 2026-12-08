@@ -11,7 +11,7 @@ export type MeasureUnitDto = z.infer<typeof MeasureUnitSchema>;
 
 export const MeasureSchema = z.object({
     amount: z.number().positive(),
-    unit: MeasureUnitSchema,
+    unit: MeasureUnitSchema
 });
 
 /**
@@ -20,7 +20,7 @@ export const MeasureSchema = z.object({
  */
 export const ProductContentSchema = z.object({
     itemCount: z.number().int().min(1),
-    itemSize: MeasureSchema.nullable(),
+    itemSize: MeasureSchema.nullable()
 });
 
 export type ProductContentDto = z.infer<typeof ProductContentSchema>;
@@ -30,7 +30,7 @@ export type ProductContentDto = z.infer<typeof ProductContentSchema>;
  */
 export const ReferencePriceSchema = z.object({
     amount: z.number().nonnegative(),
-    unit: z.enum(['kg', 'l']),
+    unit: z.enum(['kg', 'l'])
 });
 
 export type ReferencePriceDto = z.infer<typeof ReferencePriceSchema>;
@@ -47,13 +47,13 @@ export const ProductResponseSchema = GenericEntitySchema.extend({
     unit: ProductUnitSchema,
     content: ProductContentSchema.nullable(),
     referencePrice: ReferencePriceSchema.nullable(),
-    isAvailable: z.boolean(),
+    isAvailable: z.boolean()
 });
 
 export type ProductResponseDto = z.infer<typeof ProductResponseSchema>;
 
 export const ProducerSummarySchema = GenericEntitySchema.extend({
-    name: z.string(),
+    name: z.string()
 });
 
 export type ProducerSummaryDto = z.infer<typeof ProducerSummarySchema>;
@@ -61,8 +61,10 @@ export type ProducerSummaryDto = z.infer<typeof ProducerSummarySchema>;
 /**
  * Product as returned by the read endpoints: the producer is embedded instead of its id.
  */
-export const ProductWithProducerResponseSchema = ProductResponseSchema.omit({ producerId: true }).extend({
-    producer: ProducerSummarySchema,
+export const ProductWithProducerResponseSchema = ProductResponseSchema.omit({
+    producerId: true
+}).extend({
+    producer: ProducerSummarySchema
 });
 
 export type ProductWithProducerResponseDto = z.infer<typeof ProductWithProducerResponseSchema>;

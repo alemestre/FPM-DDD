@@ -6,7 +6,7 @@ import { Cart } from '../domain/cart.entity';
 jest.mock('../../../prisma/prisma.service', () => ({ PrismaService: class {} }));
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 const CUSTOMER_ID = '3f0c9a52-8a6e-4c1b-9d57-2b1e7f4a6c10';
@@ -19,14 +19,14 @@ const createPrismaMock = () => {
         cart: { upsert: jest.fn().mockResolvedValue({}) },
         cartItem: {
             deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
-            upsert: jest.fn().mockResolvedValue({}),
-        },
+            upsert: jest.fn().mockResolvedValue({})
+        }
     };
     return {
         tx,
         $transaction: jest.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)),
         cart: { findUnique: jest.fn() },
-        customer: { count: jest.fn() },
+        customer: { count: jest.fn() }
     };
 };
 
@@ -46,8 +46,8 @@ describe('PrismaCartRepository', () => {
                 customerId: CUSTOMER_ID,
                 cartItems: [
                     { productId: CARROTS_ID, quantity: 2 },
-                    { productId: APPLES_ID, quantity: 5 },
-                ],
+                    { productId: APPLES_ID, quantity: 5 }
+                ]
             });
 
             const cart = await repository.findByCustomerId(CUSTOMER_ID);
@@ -59,15 +59,15 @@ describe('PrismaCartRepository', () => {
                     customerId: true,
                     cartItems: {
                         select: { productId: true, quantity: true },
-                        orderBy: { createdAt: 'asc' },
-                    },
-                },
+                        orderBy: { createdAt: 'asc' }
+                    }
+                }
             });
             expect(cart?.id).toBe(CART_ID);
             expect(cart?.customerId).toBe(CUSTOMER_ID);
             expect(cart?.lines.map((line) => [line.productId, line.quantity])).toEqual([
                 [CARROTS_ID, 2],
-                [APPLES_ID, 5],
+                [APPLES_ID, 5]
             ]);
         });
 
@@ -83,7 +83,7 @@ describe('PrismaCartRepository', () => {
             const cart = Cart.restore({
                 id: CART_ID,
                 customerId: CUSTOMER_ID,
-                lines: [CartLine.create(CARROTS_ID, 2), CartLine.create(APPLES_ID, 3)],
+                lines: [CartLine.create(CARROTS_ID, 2), CartLine.create(APPLES_ID, 3)]
             });
 
             await repository.save(cart);
@@ -93,24 +93,26 @@ describe('PrismaCartRepository', () => {
             expect(tx.cart.upsert).toHaveBeenCalledWith({
                 where: { customerId: CUSTOMER_ID },
                 create: { id: CART_ID, customerId: CUSTOMER_ID },
-                update: {},
+                update: {}
             });
             expect(tx.cartItem.deleteMany).toHaveBeenCalledWith({
-                where: { cartId: CART_ID, productId: { notIn: [CARROTS_ID, APPLES_ID] } },
+                where: { cartId: CART_ID, productId: { notIn: [CARROTS_ID, APPLES_ID] } }
             });
             expect(tx.cartItem.upsert).toHaveBeenCalledTimes(2);
             expect(tx.cartItem.upsert).toHaveBeenCalledWith({
                 where: { cartId_productId: { cartId: CART_ID, productId: APPLES_ID } },
                 create: { cartId: CART_ID, productId: APPLES_ID, quantity: 3 },
-                update: { quantity: 3 },
+                update: { quantity: 3 }
             });
         });
 
         it('supprime toutes les lignes quand le panier est vide', async () => {
-            await repository.save(Cart.restore({ id: CART_ID, customerId: CUSTOMER_ID, lines: [] }));
+            await repository.save(
+                Cart.restore({ id: CART_ID, customerId: CUSTOMER_ID, lines: [] })
+            );
 
             expect(prisma.tx.cartItem.deleteMany).toHaveBeenCalledWith({
-                where: { cartId: CART_ID, productId: { notIn: [] } },
+                where: { cartId: CART_ID, productId: { notIn: [] } }
             });
             expect(prisma.tx.cartItem.upsert).not.toHaveBeenCalled();
         });
@@ -119,7 +121,7 @@ describe('PrismaCartRepository', () => {
     describe('customerExists', () => {
         it.each([
             [1, true],
-            [0, false],
+            [0, false]
         ])('compte %p profil client → %p', async (count, expected) => {
             prisma.customer.count.mockResolvedValue(count);
 

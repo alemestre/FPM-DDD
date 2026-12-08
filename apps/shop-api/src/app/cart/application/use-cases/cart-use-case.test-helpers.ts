@@ -1,4 +1,7 @@
-import type { ProductRepository, ProductWithProducer } from '../../../product/domain/product.repository';
+import type {
+    ProductRepository,
+    ProductWithProducer
+} from '../../../product/domain/product.repository';
 import type { CartRepository } from '../../domain/cart.repository';
 import { Product } from '../../../product/domain/product.entity';
 import { CartLine } from '../../domain/cart-line.value-object';
@@ -24,25 +27,25 @@ export const carrots = ({ stock = 4, isAvailable = true } = {}): Product =>
         'https://example.com/carottes.jpg',
         'KG',
         null,
-        isAvailable,
+        isAvailable
     );
 
 export const withProducer = (product: Product): ProductWithProducer => ({
     product,
-    producer: { id: PRODUCER_ID, name: 'Ferme des Lilas' },
+    producer: { id: PRODUCER_ID, name: 'Ferme des Lilas' }
 });
 
 export const cartWith = (...lines: [string, number][]): Cart =>
     Cart.restore({
         id: CART_ID,
         customerId: CUSTOMER_ID,
-        lines: lines.map(([productId, quantity]) => CartLine.create(productId, quantity)),
+        lines: lines.map(([productId, quantity]) => CartLine.create(productId, quantity))
     });
 
 export const createCartRepositoryMock = (): jest.Mocked<CartRepository> => ({
     findByCustomerId: jest.fn().mockResolvedValue(null),
     save: jest.fn().mockResolvedValue(undefined),
-    customerExists: jest.fn().mockResolvedValue(true),
+    customerExists: jest.fn().mockResolvedValue(true)
 });
 
 export const createProductRepositoryMock = (): jest.Mocked<ProductRepository> =>
@@ -54,7 +57,7 @@ export const createProductRepositoryMock = (): jest.Mocked<ProductRepository> =>
         update: jest.fn(),
         delete: jest.fn(),
         findManyWithProducer: jest.fn().mockResolvedValue([]),
-        findByIdWithProducerOrFail: jest.fn(),
+        findByIdWithProducerOrFail: jest.fn()
     }) as jest.Mocked<ProductRepository>;
 
 export const quantities = (cart: Cart) => cart.lines.map((line) => [line.productId, line.quantity]);

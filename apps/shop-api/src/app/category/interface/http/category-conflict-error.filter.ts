@@ -1,7 +1,7 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from "@nestjs/common";
-import { CategorySlugAlreadyUsedError } from "../../domain/errors/category-slug-already-used.error";
-import { CategoryInUseError } from "../../domain/errors/category-in-use.error";
-import type { Response } from "express";
+import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/common';
+import { CategorySlugAlreadyUsedError } from '../../domain/errors/category-slug-already-used.error';
+import { CategoryInUseError } from '../../domain/errors/category-in-use.error';
+import type { Response } from 'express';
 
 type CategoryConflictError = CategoryInUseError | CategorySlugAlreadyUsedError;
 
@@ -11,13 +11,13 @@ type CategoryConflictError = CategoryInUseError | CategorySlugAlreadyUsedError;
  */
 @Catch(CategoryInUseError, CategorySlugAlreadyUsedError)
 export class CategoryConflictErrorFilter implements ExceptionFilter<CategoryConflictError> {
-  catch(error: CategoryConflictError, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse<Response>();
+    catch(error: CategoryConflictError, host: ArgumentsHost): void {
+        const response = host.switchToHttp().getResponse<Response>();
 
-    response.status(HttpStatus.CONFLICT).json({
-      statusCode: HttpStatus.CONFLICT,
-      error: "Conflict",
-      message: error.message
-    });
-  }
+        response.status(HttpStatus.CONFLICT).json({
+            statusCode: HttpStatus.CONFLICT,
+            error: 'Conflict',
+            message: error.message
+        });
+    }
 }

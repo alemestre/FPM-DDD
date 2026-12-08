@@ -26,7 +26,7 @@ jest.mock('@nestjs/config', () => ({ ConfigService: class ConfigService {} }));
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 const CUSTOMER_ID = '3f0c9a52-8a6e-4c1b-9d57-2b1e7f4a6c10';
@@ -37,7 +37,7 @@ const flour: OrderableProduct = {
     name: 'Farine de blé',
     price: 2.5,
     vatRate: 5.5,
-    isAvailable: true,
+    isAvailable: true
 };
 
 class InMemoryOrderRepository extends OrderRepository {
@@ -50,14 +50,14 @@ class InMemoryOrderRepository extends OrderRepository {
                 firstName: 'Marie',
                 lastName: 'Durand',
                 email: 'marie@example.fr',
-                phone: '+33612345678',
-            },
-        ],
+                phone: '+33612345678'
+            }
+        ]
     ]);
 
     async save(order: Order): Promise<Order> {
         order.assignNumber(
-            OrderNumber.of(OrderNumber.periodOf(order.orderedAt), this.orders.length + 1),
+            OrderNumber.of(OrderNumber.periodOf(order.orderedAt), this.orders.length + 1)
         );
         this.orders.push(order);
         return order;
@@ -65,7 +65,7 @@ class InMemoryOrderRepository extends OrderRepository {
 
     async findByCustomerId(
         customerId: string,
-        statuses?: readonly OrderStatus[],
+        statuses?: readonly OrderStatus[]
     ): Promise<Order[]> {
         return this.orders
             .filter((order) => order.customerId === customerId)
@@ -99,7 +99,7 @@ class InMemoryOrderRepository extends OrderRepository {
             billingAddress: order.billingAddress,
             lines: order.lines,
             orderedAt: order.orderedAt,
-            estimatedPickupDate: order.estimatedPickupDate,
+            estimatedPickupDate: order.estimatedPickupDate
         });
     }
 
@@ -124,7 +124,7 @@ describe('OrderController (HTTP)', () => {
         const response = await fetch(`${baseUrl}${path}`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', ...(cookie && { cookie }) },
-            body: JSON.stringify(body),
+            body: JSON.stringify(body)
         });
         const text = await response.text();
         return { status: response.status, body: text ? JSON.parse(text) : undefined };
@@ -132,7 +132,7 @@ describe('OrderController (HTTP)', () => {
 
     const get = async (path: string, cookie: string | null) => {
         const response = await fetch(`${baseUrl}${path}`, {
-            headers: { ...(cookie && { cookie }) },
+            headers: { ...(cookie && { cookie }) }
         });
         const text = await response.text();
         return { status: response.status, body: text ? JSON.parse(text) : undefined };
@@ -144,7 +144,7 @@ describe('OrderController (HTTP)', () => {
         firstName: 'Paul',
         lastName: 'Martin',
         email: 'paul@example.fr',
-        phone: '06 98 76 54 32',
+        phone: '06 98 76 54 32'
     };
 
     beforeAll(async () => {
@@ -163,8 +163,8 @@ describe('OrderController (HTTP)', () => {
                 { provide: OrderConfirmationSender, useValue: sender },
                 { provide: APP_PIPE, useClass: ZodValidationPipe },
                 { provide: APP_INTERCEPTOR, useClass: ApiResponseInterceptor },
-                { provide: APP_FILTER, useClass: DomainValidationErrorFilter },
-            ],
+                { provide: APP_FILTER, useClass: DomainValidationErrorFilter }
+            ]
         }).compile();
 
         app = moduleRef.createNestApplication();
@@ -191,7 +191,7 @@ describe('OrderController (HTTP)', () => {
         it('enregistre la commande du client connecté avec le contact de son compte', async () => {
             const { status, body } = await post('/orders', customerCookie, {
                 items,
-                billingAddress,
+                billingAddress
             });
 
             expect(status).toBe(201);
@@ -205,13 +205,13 @@ describe('OrderController (HTTP)', () => {
                     firstName: 'Marie',
                     lastName: 'Durand',
                     email: 'marie@example.fr',
-                    phone: '+33612345678',
+                    phone: '+33612345678'
                 },
                 billingAddress: {
                     line1: '2 quai Est',
                     line2: '',
                     postalCode: '29200',
-                    city: 'Brest',
+                    city: 'Brest'
                 },
                 items: [
                     {
@@ -220,12 +220,12 @@ describe('OrderController (HTTP)', () => {
                         unitPrice: 2.5,
                         vatRate: 5.5,
                         quantity: 2,
-                        total: 5.28,
-                    },
+                        total: 5.28
+                    }
                 ],
                 subtotal: 5,
                 tax: 0.28,
-                total: 5.28,
+                total: 5.28
             });
             expect(repository.orders[0].customerId).toBe(CUSTOMER_ID);
             expect(sender.send).toHaveBeenCalledTimes(1);
@@ -237,7 +237,7 @@ describe('OrderController (HTTP)', () => {
 
         it('renvoie 404 pour un compte sans profil client', async () => {
             expect((await post('/orders', adminCookie, { items, billingAddress })).status).toBe(
-                404,
+                404
             );
         });
 
@@ -245,18 +245,18 @@ describe('OrderController (HTTP)', () => {
             ['un panier vide', { items: [], billingAddress }],
             [
                 'un prix envoyé par le client',
-                { items: [{ productId: FLOUR_ID, quantity: 1, price: 0.01 }], billingAddress },
+                { items: [{ productId: FLOUR_ID, quantity: 1, price: 0.01 }], billingAddress }
             ],
             [
                 'une quantité nulle',
-                { items: [{ productId: FLOUR_ID, quantity: 0 }], billingAddress },
+                { items: [{ productId: FLOUR_ID, quantity: 0 }], billingAddress }
             ],
             [
                 'un identifiant de produit invalide',
-                { items: [{ productId: 'farine', quantity: 1 }], billingAddress },
+                { items: [{ productId: 'farine', quantity: 1 }], billingAddress }
             ],
             ['sans adresse de facturation', { items }],
-            ['un contact (pris dans le compte)', { items, billingAddress, contact }],
+            ['un contact (pris dans le compte)', { items, billingAddress, contact }]
         ])('renvoie 400 pour %s', async (_case, body) => {
             expect((await post('/orders', customerCookie, body)).status).toBe(400);
             expect(repository.orders).toHaveLength(0);
@@ -265,14 +265,14 @@ describe('OrderController (HTTP)', () => {
         it('renvoie 400 pour un produit indisponible', async () => {
             repository.products.set(FLOUR_ID, {
                 ...flour,
-                isAvailable: false,
+                isAvailable: false
             });
 
             const { status } = await post('/orders', customerCookie, { items, billingAddress });
 
             repository.products.set(FLOUR_ID, {
                 ...flour,
-                isAvailable: true,
+                isAvailable: true
             });
             expect(status).toBe(400);
         });
@@ -283,7 +283,7 @@ describe('OrderController (HTTP)', () => {
             const { status, body } = await post('/orders/guest', null, {
                 items,
                 contact,
-                billingAddress,
+                billingAddress
             });
 
             expect(status).toBe(201);
@@ -291,7 +291,7 @@ describe('OrderController (HTTP)', () => {
                 firstName: 'Paul',
                 lastName: 'Martin',
                 email: 'paul@example.fr',
-                phone: '+33698765432',
+                phone: '+33698765432'
             });
             expect(repository.orders[0].customerId).toBeNull();
         });
@@ -300,12 +300,12 @@ describe('OrderController (HTTP)', () => {
             ['sans contact', { items, billingAddress }],
             [
                 'avec un e-mail invalide',
-                { items, billingAddress, contact: { ...contact, email: 'paul' } },
+                { items, billingAddress, contact: { ...contact, email: 'paul' } }
             ],
             [
                 'avec un code postal invalide',
-                { items, contact, billingAddress: { ...billingAddress, postalCode: '29' } },
-            ],
+                { items, contact, billingAddress: { ...billingAddress, postalCode: '29' } }
+            ]
         ])('renvoie 400 %s', async (_case, body) => {
             expect((await post('/orders/guest', null, body)).status).toBe(400);
         });
@@ -324,14 +324,14 @@ describe('OrderController (HTTP)', () => {
             expect(body.data).toHaveLength(2);
             expect(body.data.map((order: { number: string }) => order.number)).toEqual([
                 expect.stringMatching(/-3$/),
-                expect.stringMatching(/-1$/),
+                expect.stringMatching(/-1$/)
             ]);
             expect(body.data[0]).toMatchObject({
                 status: 'PENDING',
                 isModified: false,
                 contact: { email: 'marie@example.fr' },
                 items: [{ productId: FLOUR_ID, quantity: 2, confirmedQuantity: 2, total: 5.28 }],
-                total: 5.28,
+                total: 5.28
             });
         });
 
@@ -410,7 +410,7 @@ describe('OrderController (HTTP)', () => {
                 contact: { email: 'marie@example.fr' },
                 billingAddress: { city: 'Brest' },
                 items: [{ productId: FLOUR_ID, productName: 'Farine de blé', quantity: 2 }],
-                total: 5.28,
+                total: 5.28
             });
         });
 

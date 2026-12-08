@@ -6,7 +6,7 @@ import { z } from 'zod';
  * Only the id is common: the entities expose no other shared field (only orders have `createdAt`).
  */
 export const GenericEntitySchema = z.object({
-    id: z.uuid(),
+    id: z.uuid()
 });
 
 export type GenericEntity = z.infer<typeof GenericEntitySchema>;

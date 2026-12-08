@@ -21,7 +21,7 @@ describe('ProductUnit', () => {
         ['PIECE', false, false, null],
         ['DOUZAINE', false, false, 12],
         ['BOUTEILLE', false, true, null],
-        ['LOT', false, true, null],
+        ['LOT', false, true, null]
     ])(
         '%s : au poids %p, contenu obligatoire %p, articles imposés %p',
         (value, byWeight, requiresContent, fixed) => {
@@ -30,7 +30,7 @@ describe('ProductUnit', () => {
             expect(unit.isSoldByWeight()).toBe(byWeight);
             expect(unit.requiresContent()).toBe(requiresContent);
             expect(unit.fixedItemCount()).toBe(fixed);
-        },
+        }
     );
 
     describe('resolveContent', () => {
@@ -41,11 +41,11 @@ describe('ProductUnit', () => {
 
             it('refuse un contenu : le prix est au kilo', () => {
                 expect(() =>
-                    resolve('KG', { itemCount: 1, itemSize: { amount: 500, unit: 'g' } }),
+                    resolve('KG', { itemCount: 1, itemSize: { amount: 500, unit: 'g' } })
                 ).toThrow(
                     new DomainValidationError(
-                        "Un produit vendu au kilo n'a pas de contenu : son prix est au kilo",
-                    ),
+                        "Un produit vendu au kilo n'a pas de contenu : son prix est au kilo"
+                    )
                 );
             });
         });
@@ -58,7 +58,7 @@ describe('ProductUnit', () => {
             it('accepte un contenu indicatif', () => {
                 expect(
                     resolve(unit, { itemCount: 1, itemSize: { amount: 800, unit: 'g' } })?.itemSize
-                        ?.amount,
+                        ?.amount
                 ).toBe(800);
             });
         });
@@ -74,13 +74,13 @@ describe('ProductUnit', () => {
             it('accepte 12 articles mesurés', () => {
                 expect(
                     resolve('DOUZAINE', { itemCount: 12, itemSize: { amount: 60, unit: 'g' } })
-                        ?.itemCount,
+                        ?.itemCount
                 ).toBe(12);
             });
 
             it('refuse un autre nombre d’articles', () => {
                 expect(() => resolve('DOUZAINE', { itemCount: 6, itemSize: null })).toThrow(
-                    new DomainValidationError('Un produit vendu en DOUZAINE contient 12 articles'),
+                    new DomainValidationError('Un produit vendu en DOUZAINE contient 12 articles')
                 );
             });
         });
@@ -88,31 +88,31 @@ describe('ProductUnit', () => {
         describe('BOUTEILLE', () => {
             it.each([
                 [750, 'ml'],
-                [1, 'l'],
+                [1, 'l']
             ])('accepte une bouteille de %p %s', (amount, unit) => {
                 expect(
                     resolve('BOUTEILLE', { itemCount: 1, itemSize: { amount, unit } })?.itemSize
-                        ?.unit,
+                        ?.unit
                 ).toBe(unit);
             });
 
             it('exige un contenu', () => {
                 expect(() => resolve('BOUTEILLE', null)).toThrow(
                     new DomainValidationError(
-                        'Un produit vendu en BOUTEILLE doit préciser son contenu',
-                    ),
+                        'Un produit vendu en BOUTEILLE doit préciser son contenu'
+                    )
                 );
             });
 
             it.each([
                 ['plusieurs articles', { itemCount: 6, itemSize: { amount: 1, unit: 'l' } }],
                 ['un poids', { itemCount: 1, itemSize: { amount: 500, unit: 'g' } }],
-                ['des articles sans mesure', { itemCount: 2, itemSize: null }],
+                ['des articles sans mesure', { itemCount: 2, itemSize: null }]
             ])('refuse %s', (_label, props) => {
                 expect(() => resolve('BOUTEILLE', props)).toThrow(
                     new DomainValidationError(
-                        'Une bouteille contient un seul article mesuré en ml ou en l',
-                    ),
+                        'Une bouteille contient un seul article mesuré en ml ou en l'
+                    )
                 );
             });
         });
@@ -121,14 +121,14 @@ describe('ProductUnit', () => {
             it.each([
                 ['4 × 125 g', { itemCount: 4, itemSize: { amount: 125, unit: 'g' } }],
                 ['1 × 500 g', { itemCount: 1, itemSize: { amount: 500, unit: 'g' } }],
-                ['6 articles sans mesure', { itemCount: 6, itemSize: null }],
+                ['6 articles sans mesure', { itemCount: 6, itemSize: null }]
             ])('accepte %s', (_label, props) => {
                 expect(resolve('LOT', props)?.itemCount).toBe(props.itemCount);
             });
 
             it('exige un contenu', () => {
                 expect(() => resolve('LOT', null)).toThrow(
-                    new DomainValidationError('Un produit vendu en LOT doit préciser son contenu'),
+                    new DomainValidationError('Un produit vendu en LOT doit préciser son contenu')
                 );
             });
         });

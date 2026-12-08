@@ -48,7 +48,7 @@ export abstract class OrderRepository {
      */
     abstract findByCustomerId(
         customerId: string,
-        statuses?: readonly OrderStatus[],
+        statuses?: readonly OrderStatus[]
     ): Promise<Order[]>;
 
     /**

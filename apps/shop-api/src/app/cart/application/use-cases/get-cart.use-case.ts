@@ -7,7 +7,7 @@ import { Inject } from '@nestjs/common';
 export class GetCartUseCase {
     constructor(
         @Inject(CartRepository) private readonly carts: CartRepository,
-        @Inject(ProductRepository) private readonly products: ProductRepository,
+        @Inject(ProductRepository) private readonly products: ProductRepository
     ) {}
 
     /** Cart of the signed-in customer; an empty one, not saved, if they have none yet. */

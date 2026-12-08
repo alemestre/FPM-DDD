@@ -15,7 +15,9 @@ export class VatRate {
      */
     static create(value: number): VatRate {
         if (!isVatRate(value)) {
-            throw new DomainValidationError(`Le taux de TVA doit être l'un des suivants : ${RATE_LABELS}`);
+            throw new DomainValidationError(
+                `Le taux de TVA doit être l'un des suivants : ${RATE_LABELS}`
+            );
         }
 
         return new VatRate(value);

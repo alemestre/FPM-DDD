@@ -1,5 +1,5 @@
-import { GenericEntityRepository } from "../../shared/domain/generic-entity.repository";
-import type { Category } from "./category.entity";
+import { GenericEntityRepository } from '../../shared/domain/generic-entity.repository';
+import type { Category } from './category.entity';
 
 /**
  * Persistence port for the Category aggregate.
@@ -11,10 +11,10 @@ import type { Category } from "./category.entity";
  * another category already uses the same slug.
  */
 export abstract class CategoryRepository extends GenericEntityRepository<Category> {
-  /**
-   * Loads a category by its URL slug.
-   *
-   * @returns The category when it exists, otherwise `null`.
-   */
-  abstract findBySlug(slug: string): Promise<Category | null>;
+    /**
+     * Loads a category by its URL slug.
+     *
+     * @returns The category when it exists, otherwise `null`.
+     */
+    abstract findBySlug(slug: string): Promise<Category | null>;
 }

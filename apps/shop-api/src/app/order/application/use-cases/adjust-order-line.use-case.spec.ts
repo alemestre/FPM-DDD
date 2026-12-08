@@ -4,7 +4,7 @@ import {
     InMemoryOrderRepository,
     ORDER_ID,
     UNKNOWN_ORDER_ID,
-    orderWithStatus,
+    orderWithStatus
 } from './testing';
 import { DomainValidationError } from '../../../shared/domain/errors/domain-validation.error';
 import { OrderStatusTransitionError } from '../../domain/order-status-transition.error';
@@ -30,11 +30,11 @@ describe('AdjustOrderLineUseCase', () => {
             const order = await useCase.execute(ORDER_ID, FLOUR_ID, 1);
 
             expect(order.lines.find((line) => line.productId === FLOUR_ID)?.confirmedQuantity).toBe(
-                1,
+                1
             );
             expect(order.isModified).toBe(true);
             expect(repository.updated).toEqual([order]);
-        },
+        }
     );
 
     it('retire un produit avec une quantité de 0, la ligne reste', async () => {
@@ -49,7 +49,7 @@ describe('AdjustOrderLineUseCase', () => {
         repository.orders.set(ORDER_ID, orderWithStatus('READY'));
 
         await expect(useCase.execute(ORDER_ID, FLOUR_ID, 1)).rejects.toBeInstanceOf(
-            OrderStatusTransitionError,
+            OrderStatusTransitionError
         );
         expect(repository.updated).toEqual([]);
     });
@@ -58,14 +58,14 @@ describe('AdjustOrderLineUseCase', () => {
         repository.orders.set(ORDER_ID, orderWithStatus('PENDING'));
 
         await expect(useCase.execute(ORDER_ID, FLOUR_ID, 4)).rejects.toBeInstanceOf(
-            DomainValidationError,
+            DomainValidationError
         );
         expect(repository.updated).toEqual([]);
     });
 
     it("lève NotFoundException si la commande n'existe pas", async () => {
         await expect(useCase.execute(UNKNOWN_ORDER_ID, FLOUR_ID, 1)).rejects.toBeInstanceOf(
-            NotFoundException,
+            NotFoundException
         );
     });
 });

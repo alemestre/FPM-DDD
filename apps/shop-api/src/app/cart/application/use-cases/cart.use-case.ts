@@ -11,7 +11,7 @@ import { Inject } from '@nestjs/common';
 export abstract class CartUseCase {
     constructor(
         @Inject(CartRepository) protected readonly carts: CartRepository,
-        @Inject(ProductRepository) protected readonly products: ProductRepository,
+        @Inject(ProductRepository) protected readonly products: ProductRepository
     ) {}
 
     /**

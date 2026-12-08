@@ -1,6 +1,6 @@
-import type { User } from "../domain/user.entity";
+import type { User } from '../domain/user.entity';
 
 export interface LoginOutput {
-  readonly user: User;
-  readonly accessToken: string;
+    readonly user: User;
+    readonly accessToken: string;
 }

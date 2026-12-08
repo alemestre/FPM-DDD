@@ -10,7 +10,7 @@ import { Logger } from '@nestjs/common';
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 /** Intl inserts narrow no-break spaces in French amounts. */
@@ -31,12 +31,12 @@ describe('NestMailOrderConfirmationSender', () => {
                 firstName: 'Paul',
                 lastName: 'Martin',
                 email: 'paul@example.fr',
-                phone: '0698765432',
+                phone: '0698765432'
             }),
             billingAddress: PostalAddress.create({
                 line1: '2 quai Est',
                 postalCode: '29200',
-                city: 'Brest',
+                city: 'Brest'
             }),
             lines: [
                 OrderLine.create({
@@ -44,10 +44,10 @@ describe('NestMailOrderConfirmationSender', () => {
                     productName: 'Farine',
                     unitPrice: 2.5,
                     vatRate: 20,
-                    quantity: 2,
-                }),
+                    quantity: 2
+                })
             ],
-            orderedAt: new Date('2026-11-16T11:00:00Z'),
+            orderedAt: new Date('2026-11-16T11:00:00Z')
         });
         order.assignNumber(OrderNumber.of('2026-11', 4));
     });
@@ -69,8 +69,8 @@ describe('NestMailOrderConfirmationSender', () => {
                 tax: '1,00 €',
                 total: '6,00 €',
                 billingAddress: ['Paul Martin', '2 quai Est', '29200 Brest'],
-                estimatedPickupDate: 'jeudi 19 novembre 2026',
-            },
+                estimatedPickupDate: 'jeudi 19 novembre 2026'
+            }
         });
     });
 
@@ -81,7 +81,7 @@ describe('NestMailOrderConfirmationSender', () => {
         await expect(sender.send(order)).resolves.toBeUndefined();
         expect(logError).toHaveBeenCalledWith(
             expect.stringContaining('2026-11-4'),
-            expect.any(String),
+            expect.any(String)
         );
     });
 

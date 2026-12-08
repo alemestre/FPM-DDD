@@ -1,4 +1,4 @@
 export interface ResetPasswordInput {
-  readonly token: string;
-  readonly password: string;
+    readonly token: string;
+    readonly password: string;
 }

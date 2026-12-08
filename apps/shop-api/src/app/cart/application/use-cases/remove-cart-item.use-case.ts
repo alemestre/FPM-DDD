@@ -6,7 +6,7 @@ import { Inject, NotFoundException } from '@nestjs/common';
 export class RemoveCartItemUseCase {
     constructor(
         @Inject(CartRepository) private readonly carts: CartRepository,
-        @Inject(ProductRepository) private readonly products: ProductRepository,
+        @Inject(ProductRepository) private readonly products: ProductRepository
     ) {}
 
     /**

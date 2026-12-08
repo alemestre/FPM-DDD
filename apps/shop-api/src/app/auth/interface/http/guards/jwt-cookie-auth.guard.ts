@@ -1,6 +1,6 @@
-import { JWT_COOKIE_STRATEGY } from "../strategies/jwt-cookie.strategy";
-import { Injectable } from "@nestjs/common";
-import { AuthGuard } from "@nestjs/passport";
+import { JWT_COOKIE_STRATEGY } from '../strategies/jwt-cookie.strategy';
+import { Injectable } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 
 /**
  * Lets the request through only with a valid access token in the HTTP-only

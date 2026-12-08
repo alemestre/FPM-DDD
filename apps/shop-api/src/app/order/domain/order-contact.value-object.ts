@@ -18,7 +18,7 @@ export class OrderContact {
         readonly firstName: string,
         readonly lastName: string,
         private readonly _email: Email,
-        private readonly _phone: PhoneNumber,
+        private readonly _phone: PhoneNumber
     ) {}
 
     static create({ firstName, lastName, email, phone }: OrderContactProps): OrderContact {
@@ -26,7 +26,7 @@ export class OrderContact {
             OrderContact.personName(firstName, 'prénom'),
             OrderContact.personName(lastName, 'nom'),
             Email.create(email),
-            PhoneNumber.create(phone),
+            PhoneNumber.create(phone)
         );
     }
 

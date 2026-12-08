@@ -7,8 +7,8 @@ const IMAGE = 'https://example.com/images/produit.jpg';
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
     validate: jest.fn((value: string) =>
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value),
-    ),
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+    )
 }));
 
 const PRODUCER_ID = 'a3bb189e-8bf9-4888-9912-ace4e6543002';
@@ -38,7 +38,19 @@ describe('Product', () => {
         });
 
         it('crée un produit indisponible quand demandé', () => {
-            const product = Product.create('Pommes Golden', 3.5, 5.5, 20, 5, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG', null, false);
+            const product = Product.create(
+                'Pommes Golden',
+                3.5,
+                5.5,
+                20,
+                5,
+                PRODUCER_ID,
+                CATEGORY_A,
+                IMAGE,
+                'KG',
+                null,
+                false
+            );
 
             expect(product.isAvailable).toBe(false);
         });
@@ -54,7 +66,7 @@ describe('Product', () => {
                 CATEGORY_A,
                 IMAGE,
                 'PIECE',
-                { itemCount: 1, itemSize: { amount: 1.5, unit: measureUnit } },
+                { itemCount: 1, itemSize: { amount: 1.5, unit: measureUnit } }
             );
 
             expect(product.content?.itemSize?.amount).toBe(1.5);
@@ -63,7 +75,7 @@ describe('Product', () => {
 
         it("utilise KG quand l'unité n'est pas précisée", () => {
             expect(
-                Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE).unit,
+                Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE).unit
             ).toBe('KG');
         });
 
@@ -73,65 +85,61 @@ describe('Product', () => {
             ['PIECE', null],
             ['DOUZAINE', null],
             ['BOUTEILLE', { itemCount: 1, itemSize: { amount: 1, unit: 'l' } }],
-            ['LOT', { itemCount: 4, itemSize: { amount: 125, unit: 'g' } }],
-        ])(
-            "accepte l'unité %s",
-            (unit, content) => {
-                expect(
-                    Product.create(
-                        'Poires',
-                        2,
-                        5.5,
-                        1,
-                        0,
-                        PRODUCER_ID,
-                        CATEGORY_A,
-                        IMAGE,
-                        unit,
-                        content,
-                    ).unit,
-                ).toBe(unit);
-            },
-        );
+            ['LOT', { itemCount: 4, itemSize: { amount: 125, unit: 'g' } }]
+        ])("accepte l'unité %s", (unit, content) => {
+            expect(
+                Product.create(
+                    'Poires',
+                    2,
+                    5.5,
+                    1,
+                    0,
+                    PRODUCER_ID,
+                    CATEGORY_A,
+                    IMAGE,
+                    unit,
+                    content
+                ).unit
+            ).toBe(unit);
+        });
 
         it.each([
             [
                 'nom trop court',
-                () => Product.create('Po', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG'),
+                () => Product.create('Po', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG')
             ],
             [
                 'prix nul',
-                () => Product.create('Poires', 0, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG'),
+                () => Product.create('Poires', 0, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG')
             ],
             [
                 'prix négatif',
-                () => Product.create('Poires', -1, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG'),
+                () => Product.create('Poires', -1, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG')
             ],
             [
                 'taux de TVA > 100',
-                () => Product.create('Poires', 2, 101, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG'),
+                () => Product.create('Poires', 2, 101, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG')
             ],
             [
                 'taux de TVA négatif',
-                () => Product.create('Poires', 2, -1, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG'),
+                () => Product.create('Poires', 2, -1, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG')
             ],
             [
                 'stock < stock minimum',
-                () => Product.create('Poires', 2, 5.5, 4, 5, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG'),
+                () => Product.create('Poires', 2, 5.5, 4, 5, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG')
             ],
             [
                 'stock négatif',
-                () => Product.create('Poires', 2, 5.5, -1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG'),
+                () => Product.create('Poires', 2, 5.5, -1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'KG')
             ],
             [
                 'producerId invalide',
-                () =>
-                    Product.create('Poires', 2, 5.5, 1, 0, 'pas-un-uuid', CATEGORY_A, IMAGE, 'KG'),
+                () => Product.create('Poires', 2, 5.5, 1, 0, 'pas-un-uuid', CATEGORY_A, IMAGE, 'KG')
             ],
             [
                 'categoryId invalide',
                 () =>
-                    Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, 'pas-un-uuid', IMAGE, 'KG'),
+                    Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, 'pas-un-uuid', IMAGE, 'KG')
             ],
             [
                 'image sans protocole',
@@ -145,15 +153,28 @@ describe('Product', () => {
                         PRODUCER_ID,
                         CATEGORY_A,
                         'poires.jpg',
-                        'KG',
-                    ),
+                        'KG'
+                    )
             ],
             [
                 'image vide',
-                () => Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, '', 'KG'),
+                () => Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, '', 'KG')
             ],
             [
                 'unité inconnue',
+                () =>
+                    Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'GRAMME')
+            ],
+            [
+                'unité en minuscules',
+                () => Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'kg')
+            ],
+            [
+                'unité vide',
+                () => Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, '')
+            ],
+            [
+                'unité de mesure inconnue',
                 () =>
                     Product.create(
                         'Poires',
@@ -164,33 +185,32 @@ describe('Product', () => {
                         PRODUCER_ID,
                         CATEGORY_A,
                         IMAGE,
-                        'GRAMME',
-                    ),
-            ],
-            [
-                'unité en minuscules',
-                () => Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'kg'),
-            ],
-            [
-                'unité vide',
-                () => Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, ''),
-            ],
-            [
-                'unité de mesure inconnue',
-                () =>
-                    Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'PIECE', {
-                        itemCount: 1,
-                        itemSize: { amount: 1, unit: 'cl' },
-                    }),
+                        'PIECE',
+                        {
+                            itemCount: 1,
+                            itemSize: { amount: 1, unit: 'cl' }
+                        }
+                    )
             ],
             [
                 'unité de mesure en majuscules',
                 () =>
-                    Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, 'PIECE', {
-                        itemCount: 1,
-                        itemSize: { amount: 1, unit: 'KG' },
-                    }),
-            ],
+                    Product.create(
+                        'Poires',
+                        2,
+                        5.5,
+                        1,
+                        0,
+                        PRODUCER_ID,
+                        CATEGORY_A,
+                        IMAGE,
+                        'PIECE',
+                        {
+                            itemCount: 1,
+                            itemSize: { amount: 1, unit: 'KG' }
+                        }
+                    )
+            ]
         ])('rejette un %s', (_label, create) => {
             expect(create).toThrow(DomainValidationError);
         });
@@ -274,18 +294,23 @@ describe('Product', () => {
             ['nom', (p: Product) => p.changeName('ab'), (p: Product) => p.name, 'Pommes Golden'],
             ['prix', (p: Product) => p.changePrice(0), (p: Product) => p.price, 3.5],
             ['taux de TVA', (p: Product) => p.changeVatRate(150), (p: Product) => p.vatRate, 5.5],
-            ['taux de TVA hors liste', (p: Product) => p.changeVatRate(7), (p: Product) => p.vatRate, 5.5],
+            [
+                'taux de TVA hors liste',
+                (p: Product) => p.changeVatRate(7),
+                (p: Product) => p.vatRate,
+                5.5
+            ],
             [
                 'producteur',
                 (p: Product) => p.changeProducer('x'),
                 (p: Product) => p.producerId,
-                PRODUCER_ID,
+                PRODUCER_ID
             ],
             [
                 'catégorie',
                 (p: Product) => p.changeCategory('x'),
                 (p: Product) => p.categoryId,
-                CATEGORY_A,
+                CATEGORY_A
             ],
             ['image', (p: Product) => p.changeImage('gala.jpg'), (p: Product) => p.image, IMAGE],
             ['unité', (p: Product) => p.changeUnit('GRAMME'), (p: Product) => p.unit, 'KG'],
@@ -293,8 +318,8 @@ describe('Product', () => {
                 'contenu',
                 (p: Product) => p.changeContent({ itemCount: 0, itemSize: null }),
                 (p: Product) => p.content,
-                null,
-            ],
+                null
+            ]
         ])(
             'rejette un %s invalide et conserve la valeur précédente',
             (_label, change, read, previous) => {
@@ -302,7 +327,7 @@ describe('Product', () => {
 
                 expect(() => change(product)).toThrow(DomainValidationError);
                 expect(read(product)).toBe(previous);
-            },
+            }
         );
     });
 
@@ -311,12 +336,15 @@ describe('Product', () => {
             Product.create('Poires', 2, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, unit, content);
         const pieceOf = (amount: number, unit: string): ProductContentProps => ({
             itemCount: 1,
-            itemSize: { amount, unit },
+            itemSize: { amount, unit }
         });
 
-        it.each(['KG', 'BOTTE', 'PIECE'])("n'est pas obligatoire pour un produit vendu en %s", (unit) => {
-            expect(create(unit, null).content).toBeNull();
-        });
+        it.each(['KG', 'BOTTE', 'PIECE'])(
+            "n'est pas obligatoire pour un produit vendu en %s",
+            (unit) => {
+                expect(create(unit, null).content).toBeNull();
+            }
+        );
 
         it('accepte un lot de plusieurs articles mesurés', () => {
             const product = create('LOT', { itemCount: 4, itemSize: { amount: 125, unit: 'g' } });
@@ -335,7 +363,7 @@ describe('Product', () => {
 
         it.each(['BOUTEILLE', 'LOT'])('est obligatoire pour un produit vendu en %s', (unit) => {
             expect(() => create(unit, null)).toThrow(
-                new DomainValidationError(`Un produit vendu en ${unit} doit préciser son contenu`),
+                new DomainValidationError(`Un produit vendu en ${unit} doit préciser son contenu`)
             );
         });
 
@@ -400,9 +428,12 @@ describe('Product', () => {
         it('ne change rien si le changement atomique est invalide', () => {
             const product = createProduct();
 
-            expect(() => product.changeSaleUnit('BOUTEILLE', { itemCount: 1, itemSize: { amount: 500, unit: 'g' } })).toThrow(
-                DomainValidationError,
-            );
+            expect(() =>
+                product.changeSaleUnit('BOUTEILLE', {
+                    itemCount: 1,
+                    itemSize: { amount: 500, unit: 'g' }
+                })
+            ).toThrow(DomainValidationError);
             expect(product.unit).toBe('KG');
             expect(product.content).toBeNull();
         });
@@ -410,26 +441,46 @@ describe('Product', () => {
 
     describe('prix de référence', () => {
         const create = (price: number, unit: string, content: ProductContentProps | null) =>
-            Product.create('Poires', price, 5.5, 1, 0, PRODUCER_ID, CATEGORY_A, IMAGE, unit, content);
+            Product.create(
+                'Poires',
+                price,
+                5.5,
+                1,
+                0,
+                PRODUCER_ID,
+                CATEGORY_A,
+                IMAGE,
+                unit,
+                content
+            );
 
         it('est le prix lui-même pour un produit vendu au kilo', () => {
             expect(create(3.2, 'KG', null).referencePrice).toEqual({ amount: 3.2, unit: 'kg' });
         });
 
         it('se calcule au kilo pour un lot (3 € les 4 × 125 g → 6 €/kg)', () => {
-            const product = create(3, 'LOT', { itemCount: 4, itemSize: { amount: 125, unit: 'g' } });
+            const product = create(3, 'LOT', {
+                itemCount: 4,
+                itemSize: { amount: 125, unit: 'g' }
+            });
 
             expect(product.referencePrice).toEqual({ amount: 6, unit: 'kg' });
         });
 
         it('se calcule au litre pour une bouteille (9 € les 75 cl → 12 €/l)', () => {
-            const product = create(9, 'BOUTEILLE', { itemCount: 1, itemSize: { amount: 750, unit: 'ml' } });
+            const product = create(9, 'BOUTEILLE', {
+                itemCount: 1,
+                itemSize: { amount: 750, unit: 'ml' }
+            });
 
             expect(product.referencePrice).toEqual({ amount: 12, unit: 'l' });
         });
 
         it('est arrondi au centime', () => {
-            const product = create(2, 'LOT', { itemCount: 1, itemSize: { amount: 300, unit: 'g' } });
+            const product = create(2, 'LOT', {
+                itemCount: 1,
+                itemSize: { amount: 300, unit: 'g' }
+            });
 
             expect(product.referencePrice).toEqual({ amount: 6.67, unit: 'kg' });
         });
@@ -438,7 +489,7 @@ describe('Product', () => {
             ['BOTTE', null],
             ['PIECE', null],
             ['DOUZAINE', null],
-            ['LOT', { itemCount: 6, itemSize: null }],
+            ['LOT', { itemCount: 6, itemSize: null }]
         ])("n'existe pas en %s sans mesure", (unit, content) => {
             expect(create(2, unit, content).referencePrice).toBeNull();
         });
@@ -448,8 +499,36 @@ describe('Product', () => {
         it('reconstitue la disponibilité persistée, disponible par défaut', () => {
             const id = 'e3bb189e-8bf9-4888-9912-ace4e6543002';
 
-            expect(Product.reconstitute(id, 'Poires', 2.2, 5.5, 8, 3, PRODUCER_ID, CATEGORY_B, IMAGE, 'PIECE', null, false).isAvailable).toBe(false);
-            expect(Product.reconstitute(id, 'Poires', 2.2, 5.5, 8, 3, PRODUCER_ID, CATEGORY_B, IMAGE, 'PIECE').isAvailable).toBe(true);
+            expect(
+                Product.reconstitute(
+                    id,
+                    'Poires',
+                    2.2,
+                    5.5,
+                    8,
+                    3,
+                    PRODUCER_ID,
+                    CATEGORY_B,
+                    IMAGE,
+                    'PIECE',
+                    null,
+                    false
+                ).isAvailable
+            ).toBe(false);
+            expect(
+                Product.reconstitute(
+                    id,
+                    'Poires',
+                    2.2,
+                    5.5,
+                    8,
+                    3,
+                    PRODUCER_ID,
+                    CATEGORY_B,
+                    IMAGE,
+                    'PIECE'
+                ).isAvailable
+            ).toBe(true);
         });
 
         it("reconstitue un produit à partir de l'état persisté", () => {
@@ -464,7 +543,7 @@ describe('Product', () => {
                 PRODUCER_ID,
                 CATEGORY_B,
                 IMAGE,
-                'PIECE',
+                'PIECE'
             );
 
             expect(product.id).toBe(id);
@@ -486,7 +565,7 @@ describe('Product', () => {
                 CATEGORY_B,
                 IMAGE,
                 'BOUTEILLE',
-                { itemCount: 1, itemSize: { amount: 1, unit: 'l' } },
+                { itemCount: 1, itemSize: { amount: 1, unit: 'l' } }
             );
 
             expect(product.content?.itemCount).toBe(1);
@@ -507,8 +586,8 @@ describe('Product', () => {
                     CATEGORY_B,
                     IMAGE,
                     'BOUTEILLE',
-                    { itemCount: 1, itemSize: { amount: 1, unit: 'cl' } },
-                ),
+                    { itemCount: 1, itemSize: { amount: 1, unit: 'cl' } }
+                )
             ).toThrow(DomainValidationError);
         });
 
@@ -524,8 +603,8 @@ describe('Product', () => {
                     PRODUCER_ID,
                     CATEGORY_B,
                     IMAGE,
-                    'BOUTEILLE',
-                ),
+                    'BOUTEILLE'
+                )
             ).toThrow(DomainValidationError);
         });
 
@@ -541,8 +620,8 @@ describe('Product', () => {
                     PRODUCER_ID,
                     CATEGORY_B,
                     IMAGE,
-                    'GRAMME',
-                ),
+                    'GRAMME'
+                )
             ).toThrow(DomainValidationError);
         });
 
@@ -558,8 +637,8 @@ describe('Product', () => {
                     PRODUCER_ID,
                     'x',
                     IMAGE,
-                    'KG',
-                ),
+                    'KG'
+                )
             ).toThrow(DomainValidationError);
         });
     });

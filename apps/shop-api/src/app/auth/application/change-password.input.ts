@@ -1,4 +1,4 @@
 export interface ChangePasswordInput {
-  readonly currentPassword: string;
-  readonly newPassword: string;
+    readonly currentPassword: string;
+    readonly newPassword: string;
 }

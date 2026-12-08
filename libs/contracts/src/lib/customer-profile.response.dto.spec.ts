@@ -7,7 +7,7 @@ describe('CustomerProfileResponseSchema', () => {
         firstName: 'Marie',
         lastName: 'Durand',
         phone: '+33612345678',
-        address: { line1: '1 rue des Lilas', line2: '', postalCode: '29000', city: 'Quimper' },
+        address: { line1: '1 rue des Lilas', line2: '', postalCode: '29000', city: 'Quimper' }
     };
 
     it('accepts a valid payload', () => {
@@ -15,15 +15,21 @@ describe('CustomerProfileResponseSchema', () => {
     });
 
     it('rejects a profile without address', () => {
-        expect(CustomerProfileResponseSchema.safeParse({ ...validProfile, address: null }).success).toBe(false);
+        expect(
+            CustomerProfileResponseSchema.safeParse({ ...validProfile, address: null }).success
+        ).toBe(false);
     });
 
     it('rejects an incomplete address', () => {
         const address = { line1: '1 rue des Lilas', line2: '', city: 'Quimper' };
-        expect(CustomerProfileResponseSchema.safeParse({ ...validProfile, address }).success).toBe(false);
+        expect(CustomerProfileResponseSchema.safeParse({ ...validProfile, address }).success).toBe(
+            false
+        );
     });
 
     it('rejects an id that is not a UUID', () => {
-        expect(CustomerProfileResponseSchema.safeParse({ ...validProfile, id: 'not-a-uuid' }).success).toBe(false);
+        expect(
+            CustomerProfileResponseSchema.safeParse({ ...validProfile, id: 'not-a-uuid' }).success
+        ).toBe(false);
     });
 });

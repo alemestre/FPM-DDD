@@ -49,7 +49,7 @@ export class Order {
         readonly billingAddress: PostalAddress,
         private _lines: readonly OrderLine[],
         readonly orderedAt: Date,
-        private readonly _estimatedPickupDate: PickupDate,
+        private readonly _estimatedPickupDate: PickupDate
     ) {}
 
     /**
@@ -62,7 +62,7 @@ export class Order {
         contact,
         billingAddress,
         lines,
-        orderedAt,
+        orderedAt
     }: PlaceOrderProps): Order {
         Order.assertLines(lines);
 
@@ -75,7 +75,7 @@ export class Order {
             billingAddress,
             [...lines],
             orderedAt,
-            PickupDate.estimateFrom(orderedAt),
+            PickupDate.estimateFrom(orderedAt)
         );
     }
 
@@ -89,7 +89,7 @@ export class Order {
             props.billingAddress,
             [...props.lines],
             props.orderedAt,
-            PickupDate.restore(props.estimatedPickupDate),
+            PickupDate.restore(props.estimatedPickupDate)
         );
     }
 
@@ -101,7 +101,7 @@ export class Order {
         const productIds = new Set(lines.map((line) => line.productId));
         if (productIds.size !== lines.length) {
             throw new DomainValidationError(
-                "Un même produit ne peut apparaître qu'une fois dans la commande",
+                "Un même produit ne peut apparaître qu'une fois dans la commande"
             );
         }
     }
@@ -114,7 +114,7 @@ export class Order {
     assignNumber(number: OrderNumber): void {
         if (this._number) {
             throw new DomainValidationError(
-                `La commande ${this._number.toString()} a déjà un numéro`,
+                `La commande ${this._number.toString()} a déjà un numéro`
             );
         }
         this._number = number;
@@ -133,16 +133,16 @@ export class Order {
         const line = this._lines.find((candidate) => candidate.productId === productId);
         if (!line) {
             throw new DomainValidationError(
-                `Le produit ${productId} ne fait pas partie de la commande`,
+                `Le produit ${productId} ne fait pas partie de la commande`
             );
         }
 
         const lines = this._lines.map((candidate) =>
-            candidate === line ? line.withConfirmedQuantity(confirmedQuantity) : candidate,
+            candidate === line ? line.withConfirmedQuantity(confirmedQuantity) : candidate
         );
         if (lines.every((candidate) => candidate.isRemoved)) {
             throw new DomainValidationError(
-                'Impossible de retirer tous les produits : annulez plutôt la commande',
+                'Impossible de retirer tous les produits : annulez plutôt la commande'
             );
         }
         this._lines = lines;

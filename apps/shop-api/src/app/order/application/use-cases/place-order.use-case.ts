@@ -12,7 +12,7 @@ export class PlaceOrderUseCase {
     constructor(
         @Inject(OrderRepository) private readonly repository: OrderRepository,
         @Inject(OrderConfirmationSender)
-        private readonly confirmationSender: OrderConfirmationSender,
+        private readonly confirmationSender: OrderConfirmationSender
     ) {}
 
     /**
@@ -26,7 +26,7 @@ export class PlaceOrderUseCase {
         const billingAddress = PostalAddress.create(input.billingAddress);
         const [lines, contact] = await Promise.all([
             this.toLines(input.items),
-            this.contactOf(input),
+            this.contactOf(input)
         ]);
 
         const order = Order.place({
@@ -34,7 +34,7 @@ export class PlaceOrderUseCase {
             contact,
             billingAddress,
             lines,
-            orderedAt,
+            orderedAt
         });
 
         const saved = await this.repository.save(order);
@@ -56,7 +56,7 @@ export class PlaceOrderUseCase {
 
     private async toLines(items: readonly PlaceOrderItemInput[]): Promise<OrderLine[]> {
         const products = await this.repository.findOrderableProducts(
-            items.map((item) => item.productId),
+            items.map((item) => item.productId)
         );
         const productById = new Map(products.map((product) => [product.id, product]));
 
@@ -67,7 +67,7 @@ export class PlaceOrderUseCase {
             }
             if (!product.isAvailable) {
                 throw new DomainValidationError(
-                    `Le produit "${product.name}" n'est plus disponible`,
+                    `Le produit "${product.name}" n'est plus disponible`
                 );
             }
 
@@ -76,7 +76,7 @@ export class PlaceOrderUseCase {
                 productName: product.name,
                 unitPrice: product.price,
                 vatRate: product.vatRate,
-                quantity,
+                quantity
             });
         });
     }

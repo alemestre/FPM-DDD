@@ -3,9 +3,9 @@ import type { Mailable, MailTemplateContent } from '@nestjs/mail';
 import { Injectable } from '@nestjs/common';
 
 export interface PasswordSetupMailData {
-  readonly firstName: string;
-  /** Link to the page where the user chooses a password, with its token. */
-  readonly url: string;
+    readonly firstName: string;
+    /** Link to the page where the user chooses a password, with its token. */
+    readonly url: string;
 }
 
 /**
@@ -14,11 +14,11 @@ export interface PasswordSetupMailData {
  */
 @Injectable()
 export class PasswordSetupEmail implements Mailable<PasswordSetupMailData> {
-  render({ firstName, url }: PasswordSetupMailData): MailTemplateContent {
-    return {
-      subject: 'Votre compte administrateur',
-      template: 'password-setup',
-      context: { firstName, url, validityMinutes: RESET_PASSWORD_TTL_SECONDS / 60 },
-    };
-  }
+    render({ firstName, url }: PasswordSetupMailData): MailTemplateContent {
+        return {
+            subject: 'Votre compte administrateur',
+            template: 'password-setup',
+            context: { firstName, url, validityMinutes: RESET_PASSWORD_TTL_SECONDS / 60 }
+        };
+    }
 }

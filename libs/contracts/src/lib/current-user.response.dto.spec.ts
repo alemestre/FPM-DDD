@@ -7,7 +7,7 @@ describe('CurrentUserResponseSchema', () => {
         firstName: 'Marie',
         lastName: 'Durand',
         role: 'CUSTOMER',
-        phone: '+33612345678',
+        phone: '+33612345678'
     };
 
     it('accepts a valid payload', () => {
@@ -15,14 +15,21 @@ describe('CurrentUserResponseSchema', () => {
     });
 
     it('accepts a user without phone', () => {
-        expect(CurrentUserResponseSchema.safeParse({ ...validUser, role: 'ADMIN', phone: null }).success).toBe(true);
+        expect(
+            CurrentUserResponseSchema.safeParse({ ...validUser, role: 'ADMIN', phone: null })
+                .success
+        ).toBe(true);
     });
 
     it('rejects an unknown role', () => {
-        expect(CurrentUserResponseSchema.safeParse({ ...validUser, role: 'PRODUCER' }).success).toBe(false);
+        expect(
+            CurrentUserResponseSchema.safeParse({ ...validUser, role: 'PRODUCER' }).success
+        ).toBe(false);
     });
 
     it('rejects an id that is not a UUID', () => {
-        expect(CurrentUserResponseSchema.safeParse({ ...validUser, id: 'not-a-uuid' }).success).toBe(false);
+        expect(
+            CurrentUserResponseSchema.safeParse({ ...validUser, id: 'not-a-uuid' }).success
+        ).toBe(false);
     });
 });

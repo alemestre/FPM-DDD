@@ -1,5 +1,5 @@
-import type { User } from "../../domain/user.entity";
+import type { User } from '../../domain/user.entity';
 
 export abstract class AccessTokenIssuer {
-  abstract issue(user: User): Promise<string>;
+    abstract issue(user: User): Promise<string>;
 }

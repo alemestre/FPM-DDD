@@ -1,4 +1,4 @@
-import type { Primitive, PartialDeep } from "type-fest"
+import type { Primitive, PartialDeep } from 'type-fest';
 
 /**
  * Represents a type that can either hold a value of the specified type `T` or be `null`.
@@ -9,7 +9,7 @@ import type { Primitive, PartialDeep } from "type-fest"
  *
  * @template T The type of the value that can be combined with `null`.
  */
-export type MaybeNull<T> = T | null
+export type MaybeNull<T> = T | null;
 
 /**
  * Represents a value that can either be synchronously available (of type T) or a Promise that resolves to a value of type T.
@@ -18,7 +18,7 @@ export type MaybeNull<T> = T | null
  *
  * @template T The type of the value or the resolved value of the Promise.
  */
-export type MaybePromise<T> = T | Promise<T>
+export type MaybePromise<T> = T | Promise<T>;
 
 /**
  * A utility type that represents a value which can either be of type `T`
@@ -27,7 +27,7 @@ export type MaybePromise<T> = T | Promise<T>
  *
  * @template T - The type of the value that might be undefined.
  */
-export type MaybeUndefined<T> = T | undefined
+export type MaybeUndefined<T> = T | undefined;
 
 /**
  * A utility type that represents a value which can be of type `T` or `null` or `undefined`.
@@ -35,7 +35,7 @@ export type MaybeUndefined<T> = T | undefined
  *
  * @template T - The type of the primary value this utility type wraps.
  */
-export type MaybeNullish<T> = T | null | undefined
+export type MaybeNullish<T> = T | null | undefined;
 
 /**
  * Represents a generic type that can be either a single value of type `T` or an array of values of type `T`.
@@ -45,7 +45,7 @@ export type MaybeNullish<T> = T | null | undefined
  *
  * @template T The type of the elements or the single item.
  */
-export type MaybeArray<T> = T | Array<T>
+export type MaybeArray<T> = T | Array<T>;
 
 /**
  * Represents a type that can either be a value of the specified generic type `T`
@@ -53,7 +53,7 @@ export type MaybeArray<T> = T | Array<T>
  *
  * @template T The type of the value or the return type of the function.
  */
-export type MaybeFunction<T> = T | (() => T)
+export type MaybeFunction<T> = T | (() => T);
 
 /**
  * Represents a type definition for a class constructor.
@@ -65,7 +65,7 @@ export type MaybeFunction<T> = T | (() => T)
  * @template T The type of the object that the constructor creates. Defaults to `object`.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type Constructor<T extends object = object> = new (...args: any[]) => T
+export type Constructor<T extends object = object> = new (...args: any[]) => T;
 
 /**
  * Represents an abstract constructor type.
@@ -77,7 +77,7 @@ export type Constructor<T extends object = object> = new (...args: any[]) => T
  * @template T Specifies the object type that the constructor creates.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AbstractConstructor<T extends object = object> = abstract new (...args: any[]) => T
+export type AbstractConstructor<T extends object = object> = abstract new (...args: any[]) => T;
 
 /**
  * A utility type that extracts the keys from a given object type `T`
@@ -88,7 +88,10 @@ export type AbstractConstructor<T extends object = object> = abstract new (...ar
  * @template T - The object type to evaluate.
  * @template V - The type to match against the values of `T`.
  */
-export type KeysWithValueMatching<T, V> = { [K in keyof T]-?: T[K] extends V ? K : never }[keyof T] & string
+export type KeysWithValueMatching<T, V> = {
+    [K in keyof T]-?: T[K] extends V ? K : never;
+}[keyof T] &
+    string;
 
 /**
  * A utility type that recursively makes all properties of a given type `T` required.
@@ -100,7 +103,9 @@ export type KeysWithValueMatching<T, V> = { [K in keyof T]-?: T[K] extends V ? K
  *
  * @template T The type to be transformed into a deeply required version.
  */
-export type DeepRequired<T> = { [K in keyof T]-?: T[K] extends object ? DeepRequired<Required<T[K]>> : Required<T[K]> }
+export type DeepRequired<T> = {
+    [K in keyof T]-?: T[K] extends object ? DeepRequired<Required<T[K]>> : Required<T[K]>;
+};
 
 /**
  * A TypeScript utility type that creates a new type by marking specified fields
@@ -110,7 +115,7 @@ export type DeepRequired<T> = { [K in keyof T]-?: T[K] extends object ? DeepRequ
  * @template T The original type from which the new type will be derived.
  * @template K The keys of type `T` that should be non-nullable in the resulting type.
  */
-export type NonNullableFields<T, K extends keyof T> = { [P in K]: NonNullable<T[P]> }
+export type NonNullableFields<T, K extends keyof T> = { [P in K]: NonNullable<T[P]> };
 
 /**
  * A utility generic type that creates a mutable version of a given type.
@@ -122,11 +127,13 @@ export type NonNullableFields<T, K extends keyof T> = { [P in K]: NonNullable<T[
  *
  * @template T - The type to be transformed into its mutable equivalent.
  */
-export type Mutable<T> = { -readonly [K in keyof T]: T[K] }
+export type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
-export type Choosed<T> = undefined | {
-    readonly value: T
-}
+export type Choosed<T> =
+    | undefined
+    | {
+          readonly value: T;
+      };
 
 /**
  * A TypeScript type alias representing a non-nullable object type.
@@ -139,7 +146,7 @@ export type Choosed<T> = undefined | {
  * initialized properly and not subject to null or undefined states.
  *
  */
-export type TypeDTO = NonNullable<object>
+export type TypeDTO = NonNullable<object>;
 
 /**
  * Represents a type for decorators in TypeScript, which can be applied to classes, methods, or properties.
@@ -151,7 +158,7 @@ export type TypeDTO = NonNullable<object>
  *
  * Use this type when defining a decorator that may act on any of these targets.
  */
-export type Decorator = ClassDecorator | MethodDecorator | PropertyDecorator
+export type Decorator = ClassDecorator | MethodDecorator | PropertyDecorator;
 
 /**
  * Represents an array of decorators.
@@ -161,7 +168,7 @@ export type Decorator = ClassDecorator | MethodDecorator | PropertyDecorator
  *
  * This type encapsulates a collection of such decorators.
  */
-export type Decorators = Decorator[]
+export type Decorators = Decorator[];
 
 /**
  * A utility type that recursively transforms all properties of a given type `T` into string type.
@@ -177,11 +184,13 @@ export type Decorators = Decorator[]
  *
  * @template T - The type to transform into its "deeply stringified" equivalent.
  */
-export type DeepStringify<T> =
-    T extends Date ? string :
-        T extends Primitive ? string :
-            T extends object ? { [K in keyof T]: DeepStringify<T[K]> } :
-                string
+export type DeepStringify<T> = T extends Date
+    ? string
+    : T extends Primitive
+      ? string
+      : T extends object
+        ? { [K in keyof T]: DeepStringify<T[K]> }
+        : string;
 
 /**
  * A type utility that creates a recursive partial version of a deeply stringified type.
@@ -192,7 +201,7 @@ export type DeepStringify<T> =
  *
  * @template T - The base type to be recursively stringified and made partially optional.
  */
-export type PartialDeepStringify<T> = PartialDeep<DeepStringify<T>, { recurseIntoArrays: true }>
+export type PartialDeepStringify<T> = PartialDeep<DeepStringify<T>, { recurseIntoArrays: true }>;
 
 /**
  * A generic type for representing a dictionary or map-like structure where keys are strings
@@ -200,4 +209,4 @@ export type PartialDeepStringify<T> = PartialDeep<DeepStringify<T>, { recurseInt
  *
  * @template T - The type of the values held in the dictionary.
  */
-export type Dictionary<T> = Record<string, T>
+export type Dictionary<T> = Record<string, T>;

@@ -18,7 +18,7 @@ export class ImageUrl {
             !isURL(value, {
                 protocols: ['http', 'https'],
                 require_protocol: true,
-                require_tld: false,
+                require_tld: false
             })
         ) {
             throw new DomainValidationError(`L'URL d'image "${raw}" n'est pas valide`);

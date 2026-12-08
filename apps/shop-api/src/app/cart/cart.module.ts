@@ -11,18 +11,17 @@ import { Module } from '@nestjs/common';
 import { ClearCartUseCase } from './application/use-cases/clear-cart.use-case';
 
 @Module({
-  // AuthModule provides JwtCookieAuthGuard; ProductModule exports ProductRepository,
-  // read for the stock and the products shown in the cart.
-  imports: [AuthModule, ProductModule],
-  controllers: [CartController],
-  providers: [
-    GetCartUseCase,
-    ClearCartUseCase,
-    AddCartItemUseCase,
-    ChangeCartItemQuantityUseCase,
-    RemoveCartItemUseCase,
-    { provide: CartRepository, useClass: PrismaCartRepository }
-  ]
+    // AuthModule provides JwtCookieAuthGuard; ProductModule exports ProductRepository,
+    // read for the stock and the products shown in the cart.
+    imports: [AuthModule, ProductModule],
+    controllers: [CartController],
+    providers: [
+        GetCartUseCase,
+        ClearCartUseCase,
+        AddCartItemUseCase,
+        ChangeCartItemQuantityUseCase,
+        RemoveCartItemUseCase,
+        { provide: CartRepository, useClass: PrismaCartRepository }
+    ]
 })
-export class CartModule {
-}
+export class CartModule {}

@@ -14,11 +14,13 @@ describe('CartResponseSchema', () => {
         unit: 'KG',
         content: null,
         referencePrice: null,
-        isAvailable: true,
+        isAvailable: true
     };
 
     it('accepts a cart with its products', () => {
-        expect(CartResponseSchema.safeParse({ items: [{ product, quantity: 2 }] }).success).toBe(true);
+        expect(CartResponseSchema.safeParse({ items: [{ product, quantity: 2 }] }).success).toBe(
+            true
+        );
     });
 
     it('accepts an empty cart', () => {
@@ -26,7 +28,9 @@ describe('CartResponseSchema', () => {
     });
 
     it.each([0, 1.5])('rejects the quantity %p', (quantity) => {
-        expect(CartResponseSchema.safeParse({ items: [{ product, quantity }] }).success).toBe(false);
+        expect(CartResponseSchema.safeParse({ items: [{ product, quantity }] }).success).toBe(
+            false
+        );
     });
 
     it('rejects a line without its product', () => {

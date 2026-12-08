@@ -10,6 +10,6 @@ export type ApiResponseDto<T> = {
 export function ApiResponseSchema<T>(dataSchema: z.ZodType<T>) {
     return z.object({
         success: z.literal(true),
-        data: dataSchema,
+        data: dataSchema
     });
 }

@@ -33,9 +33,9 @@ const ORDER_SELECT = {
             price: true,
             vatRate: true,
             quantity: true,
-            confirmedQuantity: true,
-        },
-    },
+            confirmedQuantity: true
+        }
+    }
 } satisfies Prisma.OrderSelect;
 
 type OrderRow = Prisma.OrderGetPayload<{ select: typeof ORDER_SELECT }>;
@@ -90,10 +90,10 @@ export class PrismaOrderRepository extends OrderRepository {
                             price: line.unitPrice,
                             vatRate: line.vatRate,
                             quantity: line.quantity,
-                            confirmedQuantity: line.confirmedQuantity,
-                        })),
-                    },
-                },
+                            confirmedQuantity: line.confirmedQuantity
+                        }))
+                    }
+                }
             });
 
             order.assignNumber(number);
@@ -111,19 +111,19 @@ export class PrismaOrderRepository extends OrderRepository {
                 orderItems: {
                     update: order.lines.map((line) => ({
                         where: {
-                            productId_orderId: { productId: line.productId, orderId: order.id },
+                            productId_orderId: { productId: line.productId, orderId: order.id }
                         },
-                        data: { confirmedQuantity: line.confirmedQuantity },
-                    })),
-                },
-            },
+                        data: { confirmedQuantity: line.confirmedQuantity }
+                    }))
+                }
+            }
         });
     }
 
     async findOrderableProducts(ids: readonly string[]): Promise<OrderableProduct[]> {
         const rows = await this.prisma.product.findMany({
             where: { id: { in: [...ids] } },
-            select: { id: true, name: true, price: true, vatRate: true, isAvailable: true },
+            select: { id: true, name: true, price: true, vatRate: true, isAvailable: true }
         });
 
         return rows.map((row) => ({
@@ -131,7 +131,7 @@ export class PrismaOrderRepository extends OrderRepository {
             name: row.name,
             price: row.price.toNumber(),
             vatRate: row.vatRate.toNumber(),
-            isAvailable: row.isAvailable,
+            isAvailable: row.isAvailable
         }));
     }
 
@@ -140,8 +140,8 @@ export class PrismaOrderRepository extends OrderRepository {
             where: { id: customerId },
             select: {
                 phone: true,
-                user: { select: { firstName: true, lastName: true, email: true } },
-            },
+                user: { select: { firstName: true, lastName: true, email: true } }
+            }
         });
 
         return row ? { ...row.user, phone: row.phone } : null;
@@ -149,12 +149,12 @@ export class PrismaOrderRepository extends OrderRepository {
 
     async findByCustomerId(
         customerId: string,
-        statuses?: readonly OrderStatus[],
+        statuses?: readonly OrderStatus[]
     ): Promise<Order[]> {
         const rows = await this.prisma.order.findMany({
             where: { customerId, ...(statuses && { status: { in: [...statuses] } }) },
             orderBy: { createdAt: 'desc' },
-            select: ORDER_SELECT,
+            select: ORDER_SELECT
         });
 
         return rows.map((row) => this.toDomain(row));
@@ -164,7 +164,7 @@ export class PrismaOrderRepository extends OrderRepository {
         const rows = await this.prisma.order.findMany({
             where: statuses ? { status: { in: [...statuses] } } : {},
             orderBy: { createdAt: 'desc' },
-            select: ORDER_SELECT,
+            select: ORDER_SELECT
         });
 
         return rows.map((row) => this.toDomain(row));
@@ -187,13 +187,13 @@ export class PrismaOrderRepository extends OrderRepository {
                 firstName: row.firstName,
                 lastName: row.lastName,
                 email: row.email,
-                phone: row.phone,
+                phone: row.phone
             }),
             billingAddress: PostalAddress.create({
                 line1: row.billingAddressLine1,
                 line2: row.billingAddressLine2,
                 postalCode: row.billingPostalCode,
-                city: row.billingCity,
+                city: row.billingCity
             }),
             lines: row.orderItems.map((item) =>
                 OrderLine.create({
@@ -202,11 +202,11 @@ export class PrismaOrderRepository extends OrderRepository {
                     unitPrice: item.price.toNumber(),
                     vatRate: item.vatRate.toNumber(),
                     quantity: item.quantity,
-                    confirmedQuantity: item.confirmedQuantity,
-                }),
+                    confirmedQuantity: item.confirmedQuantity
+                })
             ),
             orderedAt: row.createdAt,
-            estimatedPickupDate: row.estimatedPickupDate,
+            estimatedPickupDate: row.estimatedPickupDate
         });
     }
 }

@@ -33,7 +33,7 @@ export class OrderLine {
         private readonly _unitPrice: PositiveAmount,
         private readonly _vatRate: Percentage,
         private readonly _quantity: Quantity,
-        private readonly _confirmedQuantity: Quantity,
+        private readonly _confirmedQuantity: Quantity
     ) {}
 
     static create({
@@ -42,7 +42,7 @@ export class OrderLine {
         unitPrice,
         vatRate,
         quantity,
-        confirmedQuantity = quantity,
+        confirmedQuantity = quantity
     }: OrderLineProps): OrderLine {
         const name = productName?.trim() ?? '';
         if (!name) {
@@ -50,7 +50,7 @@ export class OrderLine {
         }
         if (!Number.isInteger(quantity) || quantity < 1) {
             throw new DomainValidationError(
-                `La quantité commandée de "${name}" doit être d'au moins 1`,
+                `La quantité commandée de "${name}" doit être d'au moins 1`
             );
         }
 
@@ -62,23 +62,23 @@ export class OrderLine {
             PositiveAmount.create(unitPrice),
             Percentage.create(vatRate),
             Quantity.create(quantity),
-            Quantity.create(confirmedQuantity),
+            Quantity.create(confirmedQuantity)
         );
     }
 
     private static assertConfirmedQuantity(
         name: string,
         quantity: number,
-        confirmedQuantity: number,
+        confirmedQuantity: number
     ): void {
         if (!Number.isInteger(confirmedQuantity) || confirmedQuantity < 0) {
             throw new DomainValidationError(
-                `La quantité confirmée de "${name}" doit être un entier positif ou nul`,
+                `La quantité confirmée de "${name}" doit être un entier positif ou nul`
             );
         }
         if (confirmedQuantity > quantity) {
             throw new DomainValidationError(
-                `La quantité confirmée de "${name}" ne peut pas dépasser la quantité commandée (${quantity})`,
+                `La quantité confirmée de "${name}" ne peut pas dépasser la quantité commandée (${quantity})`
             );
         }
     }
@@ -96,7 +96,7 @@ export class OrderLine {
             this._unitPrice,
             this._vatRate,
             this._quantity,
-            Quantity.create(confirmedQuantity),
+            Quantity.create(confirmedQuantity)
         );
     }
 

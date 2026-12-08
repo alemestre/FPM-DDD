@@ -23,7 +23,7 @@ export class User {
         private readonly _lastName: string,
         private readonly _role: UserRole,
         private readonly _isActive: boolean,
-        private _emailVerified: boolean,
+        private _emailVerified: boolean
     ) {}
 
     /**
@@ -38,7 +38,7 @@ export class User {
             User.personName(lastName, 'nom'),
             UserRole.CUSTOMER,
             true,
-            false,
+            false
         );
     }
 
@@ -49,7 +49,7 @@ export class User {
         lastName: string,
         role: UserRole,
         isActive: boolean,
-        emailVerified: boolean,
+        emailVerified: boolean
     ): User {
         return new User(
             id,
@@ -58,7 +58,7 @@ export class User {
             lastName,
             role,
             isActive,
-            emailVerified,
+            emailVerified
         );
     }
 

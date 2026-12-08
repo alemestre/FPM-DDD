@@ -10,15 +10,15 @@ import { map } from 'rxjs';
  */
 @Injectable()
 export class ApiResponseInterceptor<T> implements NestInterceptor<
-  T,
-  ApiResponseDto<T> | undefined
+    T,
+    ApiResponseDto<T> | undefined
 > {
-  intercept(
-    _context: ExecutionContext,
-    next: CallHandler<T>,
-  ): Observable<ApiResponseDto<T> | undefined> {
-    return next
-      .handle()
-      .pipe(map((data) => (data === undefined ? undefined : { success: true, data })));
-  }
+    intercept(
+        _context: ExecutionContext,
+        next: CallHandler<T>
+    ): Observable<ApiResponseDto<T> | undefined> {
+        return next
+            .handle()
+            .pipe(map((data) => (data === undefined ? undefined : { success: true, data })));
+    }
 }

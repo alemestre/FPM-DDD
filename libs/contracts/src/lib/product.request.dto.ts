@@ -22,7 +22,7 @@ export const ProductRequestSchema = z.object({
         .object({ itemCount: z.number().int(), itemSize: MeasureSchema.nullable().optional() })
         .nullable()
         .optional(),
-    isAvailable: z.boolean().optional(),
+    isAvailable: z.boolean().optional()
 });
 
 export type ProductRequestDto = z.infer<typeof ProductRequestSchema>;

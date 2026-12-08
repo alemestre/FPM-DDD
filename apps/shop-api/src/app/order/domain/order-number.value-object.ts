@@ -11,7 +11,7 @@ const NUMBER_FORMAT = /^(\d{4}-(?:0[1-9]|1[0-2]))-([1-9]\d*)$/;
 export class OrderNumber {
     private constructor(
         readonly period: string,
-        readonly sequence: number,
+        readonly sequence: number
     ) {}
 
     /**
@@ -24,7 +24,7 @@ export class OrderNumber {
         }
         if (!Number.isInteger(sequence) || sequence < 1) {
             throw new DomainValidationError(
-                'Le rang de la commande dans le mois doit être un entier supérieur ou égal à 1',
+                'Le rang de la commande dans le mois doit être un entier supérieur ou égal à 1'
             );
         }
         return new OrderNumber(period, sequence);

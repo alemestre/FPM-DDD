@@ -16,7 +16,7 @@ describe('ListOrdersUseCase', () => {
             update: jest.fn(),
             findById: jest.fn(),
             findOrderableProducts: jest.fn(),
-            findCustomerContact: jest.fn(),
+            findCustomerContact: jest.fn()
         };
         useCase = new ListOrdersUseCase(repository);
     });
@@ -36,7 +36,7 @@ describe('ListOrdersUseCase', () => {
 
         expect(repository.findByCustomerId).toHaveBeenCalledWith(CUSTOMER_ID, [
             'PREPARING',
-            'READY',
+            'READY'
         ]);
     });
 

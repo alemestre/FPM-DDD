@@ -12,7 +12,7 @@ describe('OrderNumber', () => {
         ['un rang négatif', '2026-11', -1],
         ['un rang décimal', '2026-11', 1.5],
         ['un mois invalide', '2026-13', 1],
-        ['une période mal formée', '26-11', 1],
+        ['une période mal formée', '26-11', 1]
     ])('refuse %s', (_case, period, sequence) => {
         expect(() => OrderNumber.of(period, sequence)).toThrow(DomainValidationError);
     });

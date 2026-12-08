@@ -7,7 +7,7 @@ describe('OrderContact', () => {
         firstName: ' Marie ',
         lastName: ' Durand ',
         email: ' Marie@Example.fr ',
-        phone: '06 12 34 56 78',
+        phone: '06 12 34 56 78'
     };
 
     it('normalise le contact', () => {
@@ -23,7 +23,7 @@ describe('OrderContact', () => {
         ['sans prénom', { ...valid, firstName: ' ' }],
         ['sans nom', { ...valid, lastName: '' }],
         ['avec un e-mail invalide', { ...valid, email: 'marie' }],
-        ['avec un téléphone invalide', { ...valid, phone: '123' }],
+        ['avec un téléphone invalide', { ...valid, phone: '123' }]
     ])('refuse un contact %s', (_case, props) => {
         expect(() => OrderContact.create(props)).toThrow(DomainValidationError);
     });
@@ -35,7 +35,7 @@ describe('OrderLine', () => {
         productName: 'Farine de blé',
         unitPrice: 2.5,
         vatRate: 5.5,
-        quantity: 3,
+        quantity: 3
     };
 
     it('calcule le HT, la TVA arrondie au centime et le TTC de la ligne', () => {
@@ -51,7 +51,7 @@ describe('OrderLine', () => {
         ['une quantité décimale', { ...valid, quantity: 1.5 }],
         ['un prix nul', { ...valid, unitPrice: 0 }],
         ['un taux de TVA hors bornes', { ...valid, vatRate: 120 }],
-        ['un nom vide', { ...valid, productName: ' ' }],
+        ['un nom vide', { ...valid, productName: ' ' }]
     ])('refuse %s', (_case, props) => {
         expect(() => OrderLine.create(props)).toThrow(DomainValidationError);
     });
@@ -95,7 +95,7 @@ describe('OrderLine', () => {
                 productName: valid.productName,
                 unitPrice: 2.5,
                 vatRate: 5.5,
-                quantity: 3,
+                quantity: 3
             });
             expect(line.confirmedQuantity).toBe(3);
         });
@@ -109,13 +109,13 @@ describe('OrderLine', () => {
         it.each([
             ['supérieure à la quantité commandée', 4],
             ['négative', -1],
-            ['décimale', 1.5],
+            ['décimale', 1.5]
         ])('refuse une quantité confirmée %s', (_case, confirmedQuantity) => {
             expect(() => OrderLine.create({ ...valid, confirmedQuantity })).toThrow(
-                DomainValidationError,
+                DomainValidationError
             );
             expect(() => OrderLine.create(valid).withConfirmedQuantity(confirmedQuantity)).toThrow(
-                DomainValidationError,
+                DomainValidationError
             );
         });
     });

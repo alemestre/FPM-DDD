@@ -9,8 +9,8 @@ export const OrderItemsSchema = z
     .array(
         z.strictObject({
             productId: z.uuid(),
-            quantity: z.number().int().min(1).max(MAX_QUANTITY),
-        }),
+            quantity: z.number().int().min(1).max(MAX_QUANTITY)
+        })
     )
     .min(1)
     .max(MAX_ITEMS);
@@ -20,7 +20,7 @@ export const BillingAddressSchema = z.strictObject({
     line1: z.string().trim().min(1),
     line2: z.string().trim().optional(),
     postalCode: z.string().trim().min(1),
-    city: z.string().trim().min(1),
+    city: z.string().trim().min(1)
 });
 
 /**
@@ -29,7 +29,7 @@ export const BillingAddressSchema = z.strictObject({
  */
 export const PlaceOrderSchema = z.strictObject({
     items: OrderItemsSchema,
-    billingAddress: BillingAddressSchema,
+    billingAddress: BillingAddressSchema
 });
 
 export class PlaceOrderDto extends createZodDto(PlaceOrderSchema) {}

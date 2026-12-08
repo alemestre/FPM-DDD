@@ -8,7 +8,7 @@ import { NotFoundException } from '@nestjs/common';
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 const CUSTOMER_ID = '3f0c9a52-8a6e-4c1b-9d57-2b1e7f4a6c10';
@@ -20,14 +20,14 @@ const flour: OrderableProduct = {
     name: 'Farine de blé',
     price: 2.5,
     vatRate: 5.5,
-    isAvailable: true,
+    isAvailable: true
 };
 const pasta: OrderableProduct = {
     id: PASTA_ID,
     name: 'Pâtes',
     price: 3.99,
     vatRate: 5.5,
-    isAvailable: true,
+    isAvailable: true
 };
 
 const billingAddress = { line1: '2 quai Est', postalCode: '29200', city: 'Brest' };
@@ -35,7 +35,7 @@ const guestContact = {
     firstName: 'Paul',
     lastName: 'Martin',
     email: 'paul@example.fr',
-    phone: '0698765432',
+    phone: '0698765432'
 };
 const orderedAt = new Date('2026-11-19T10:00:00Z');
 
@@ -59,8 +59,8 @@ describe('PlaceOrderUseCase', () => {
                 firstName: 'Marie',
                 lastName: 'Durand',
                 email: 'marie@example.fr',
-                phone: '+33612345678',
-            }),
+                phone: '+33612345678'
+            })
         };
         sender = { send: jest.fn().mockResolvedValue(undefined) };
         useCase = new PlaceOrderUseCase(repository, sender);
@@ -71,9 +71,9 @@ describe('PlaceOrderUseCase', () => {
             customerId: CUSTOMER_ID,
             items: [
                 { productId: FLOUR_ID, quantity: 2 },
-                { productId: PASTA_ID, quantity: 1 },
+                { productId: PASTA_ID, quantity: 1 }
             ],
-            billingAddress,
+            billingAddress
         };
 
         it("enregistre la commande avec le contact du compte et l'adresse saisie", async () => {
@@ -97,11 +97,11 @@ describe('PlaceOrderUseCase', () => {
                     line.productName,
                     line.unitPrice,
                     line.vatRate,
-                    line.quantity,
-                ]),
+                    line.quantity
+                ])
             ).toEqual([
                 ['Farine de blé', 2.5, 5.5, 2],
-                ['Pâtes', 3.99, 5.5, 1],
+                ['Pâtes', 3.99, 5.5, 1]
             ]);
             expect(order.subtotal).toBe(8.99);
         });
@@ -110,7 +110,7 @@ describe('PlaceOrderUseCase', () => {
             repository.findCustomerContact.mockResolvedValue(null);
 
             await expect(useCase.execute(input, orderedAt)).rejects.toBeInstanceOf(
-                NotFoundException,
+                NotFoundException
             );
             expect(repository.save).not.toHaveBeenCalled();
         });
@@ -120,7 +120,7 @@ describe('PlaceOrderUseCase', () => {
         const input = {
             contact: guestContact,
             items: [{ productId: FLOUR_ID, quantity: 1 }],
-            billingAddress,
+            billingAddress
         };
 
         it('enregistre une commande sans client avec le contact saisi', async () => {
@@ -136,8 +136,8 @@ describe('PlaceOrderUseCase', () => {
             await expect(
                 useCase.execute(
                     { ...input, contact: { ...guestContact, email: 'paul' } },
-                    orderedAt,
-                ),
+                    orderedAt
+                )
             ).rejects.toBeInstanceOf(DomainValidationError);
             expect(repository.save).not.toHaveBeenCalled();
         });
@@ -149,9 +149,9 @@ describe('PlaceOrderUseCase', () => {
             {
                 contact: guestContact,
                 items: [{ productId: FLOUR_ID, quantity: 1 }],
-                billingAddress,
+                billingAddress
             },
-            orderedAt,
+            orderedAt
         );
 
         expect(order.estimatedPickupDate.toISOString().slice(0, 10)).toBe('2026-11-21');
@@ -162,20 +162,20 @@ describe('PlaceOrderUseCase', () => {
             {
                 contact: guestContact,
                 items: [{ productId: FLOUR_ID, quantity: 1 }],
-                billingAddress,
+                billingAddress
             },
-            orderedAt,
+            orderedAt
         );
 
         expect(sender.send).toHaveBeenCalledWith(order);
         expect(sender.send.mock.invocationCallOrder[0]).toBeGreaterThan(
-            repository.save.mock.invocationCallOrder[0],
+            repository.save.mock.invocationCallOrder[0]
         );
     });
 
     it.each([
         ['inconnu', []],
-        ['indisponible', [{ ...flour, isAvailable: false }]],
+        ['indisponible', [{ ...flour, isAvailable: false }]]
     ])('refuse un produit %s', async (_case, products) => {
         repository.findOrderableProducts.mockResolvedValue(products);
 
@@ -184,10 +184,10 @@ describe('PlaceOrderUseCase', () => {
                 {
                     contact: guestContact,
                     items: [{ productId: FLOUR_ID, quantity: 1 }],
-                    billingAddress,
+                    billingAddress
                 },
-                orderedAt,
-            ),
+                orderedAt
+            )
         ).rejects.toBeInstanceOf(DomainValidationError);
         expect(repository.save).not.toHaveBeenCalled();
         expect(sender.send).not.toHaveBeenCalled();
@@ -199,10 +199,10 @@ describe('PlaceOrderUseCase', () => {
                 {
                     contact: guestContact,
                     items: [{ productId: FLOUR_ID, quantity: 1 }],
-                    billingAddress: { ...billingAddress, postalCode: '12' },
+                    billingAddress: { ...billingAddress, postalCode: '12' }
                 },
-                orderedAt,
-            ),
+                orderedAt
+            )
         ).rejects.toBeInstanceOf(DomainValidationError);
     });
 });

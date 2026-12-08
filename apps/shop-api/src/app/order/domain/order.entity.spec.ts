@@ -9,7 +9,7 @@ import { OrderStatusTransitionError } from './order-status-transition.error';
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 const FLOUR_ID = 'a3bb189e-8bf9-4888-9912-ace4e6543002';
@@ -19,26 +19,26 @@ const contact = OrderContact.create({
     firstName: 'Marie',
     lastName: 'Durand',
     email: 'marie@example.fr',
-    phone: '0612345678',
+    phone: '0612345678'
 });
 const billingAddress = PostalAddress.create({
     line1: '1 rue des Lilas',
     postalCode: '29000',
-    city: 'Quimper',
+    city: 'Quimper'
 });
 const flour = OrderLine.create({
     productId: FLOUR_ID,
     productName: 'Farine',
     unitPrice: 2.5,
     vatRate: 5.5,
-    quantity: 3,
+    quantity: 3
 });
 const pasta = OrderLine.create({
     productId: PASTA_ID,
     productName: 'Pâtes',
     unitPrice: 3.99,
     vatRate: 20,
-    quantity: 1,
+    quantity: 1
 });
 
 /** Monday 16/11/2026, noon in Paris. */
@@ -51,7 +51,7 @@ const place = (overrides: Partial<Parameters<typeof Order.place>[0]> = {}) =>
         billingAddress,
         lines: [flour, pasta],
         orderedAt,
-        ...overrides,
+        ...overrides
     });
 
 describe('Order', () => {
@@ -69,7 +69,7 @@ describe('Order', () => {
         it("distingue la commande d'un invité de celle d'un client", () => {
             expect(place().isGuestOrder).toBe(true);
             expect(place({ customerId: '3f0c9a52-8a6e-4c1b-9d57-2b1e7f4a6c10' }).isGuestOrder).toBe(
-                false,
+                false
             );
         });
 
@@ -105,7 +105,7 @@ describe('Order', () => {
             order.assignNumber(OrderNumber.of('2026-11', 3));
 
             expect(() => order.assignNumber(OrderNumber.of('2026-11', 4))).toThrow(
-                DomainValidationError,
+                DomainValidationError
             );
         });
     });
@@ -143,7 +143,7 @@ describe('Order', () => {
                     o.markReady();
                     o.markPickedUp();
                 },
-                CANCELLED: (o) => o.cancel(),
+                CANCELLED: (o) => o.cancel()
             };
             steps[status](order);
             return order;
@@ -167,18 +167,18 @@ describe('Order', () => {
             [
                 'valider',
                 (order) => order.confirm(),
-                ['PREPARING', 'READY', 'COMPLETED', 'CANCELLED'],
+                ['PREPARING', 'READY', 'COMPLETED', 'CANCELLED']
             ],
             [
                 'marquer prête',
                 (order) => order.markReady(),
-                ['PENDING', 'READY', 'COMPLETED', 'CANCELLED'],
+                ['PENDING', 'READY', 'COMPLETED', 'CANCELLED']
             ],
             [
                 'marquer retirée',
                 (order) => order.markPickedUp(),
-                ['PENDING', 'PREPARING', 'COMPLETED', 'CANCELLED'],
-            ],
+                ['PENDING', 'PREPARING', 'COMPLETED', 'CANCELLED']
+            ]
         ])('refuse de %s une commande hors de son statut de départ', (_action, act, statuses) => {
             for (const status of statuses) {
                 const order = inStatus(status);
@@ -196,7 +196,7 @@ describe('Order', () => {
                 order.cancel();
 
                 expect(order.status).toBe('CANCELLED');
-            },
+            }
         );
 
         it.each<OrderStatus>(['COMPLETED', 'CANCELLED'])(
@@ -206,14 +206,14 @@ describe('Order', () => {
 
                 expect(() => order.cancel()).toThrow(OrderStatusTransitionError);
                 expect(order.status).toBe(status);
-            },
+            }
         );
 
         it('donne le statut de la commande dans l’erreur', () => {
             const order = inStatus('READY');
 
             expect(() => order.confirm()).toThrow(
-                expect.objectContaining({ orderId: order.id, status: 'READY' }),
+                expect.objectContaining({ orderId: order.id, status: 'READY' })
             );
         });
     });
@@ -274,17 +274,17 @@ describe('Order', () => {
                 }
 
                 expect(() => order.adjustLineQuantity(FLOUR_ID, 1)).toThrow(
-                    OrderStatusTransitionError,
+                    OrderStatusTransitionError
                 );
                 expect(order.lines[0].confirmedQuantity).toBe(3);
-            },
+            }
         );
 
         it('refuse un produit qui n’est pas dans la commande', () => {
             const order = place();
 
             expect(() =>
-                order.adjustLineQuantity('c3bb189e-8bf9-4888-9912-ace4e6543002', 1),
+                order.adjustLineQuantity('c3bb189e-8bf9-4888-9912-ace4e6543002', 1)
             ).toThrow(DomainValidationError);
         });
 

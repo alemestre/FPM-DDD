@@ -1,8 +1,8 @@
-import { createZodDto } from "nestjs-zod";
-import { z } from "zod";
+import { createZodDto } from 'nestjs-zod';
+import { z } from 'zod';
 
 export const StockMovementSchema = z.object({
-  quantity: z.number().int().positive()
+    quantity: z.number().int().positive()
 });
 
 export class StockMovementDto extends createZodDto(StockMovementSchema) {}

@@ -7,7 +7,7 @@ describe('AdminCustomerResponseSchema', () => {
         firstName: 'Marie',
         lastName: 'Durand',
         phone: '+33612345678',
-        address: { line1: '1 rue des Lilas', line2: '', postalCode: '29000', city: 'Quimper' },
+        address: { line1: '1 rue des Lilas', line2: '', postalCode: '29000', city: 'Quimper' }
     };
     const validCustomer = { ...profile, emailVerified: true };
 
@@ -20,6 +20,9 @@ describe('AdminCustomerResponseSchema', () => {
     });
 
     it('rejects an emailVerified that is not a boolean', () => {
-        expect(AdminCustomerResponseSchema.safeParse({ ...validCustomer, emailVerified: 'true' }).success).toBe(false);
+        expect(
+            AdminCustomerResponseSchema.safeParse({ ...validCustomer, emailVerified: 'true' })
+                .success
+        ).toBe(false);
     });
 });

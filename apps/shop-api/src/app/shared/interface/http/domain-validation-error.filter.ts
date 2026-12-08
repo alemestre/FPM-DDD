@@ -7,13 +7,13 @@ import type { Response } from 'express';
  */
 @Catch(DomainValidationError)
 export class DomainValidationErrorFilter implements ExceptionFilter<DomainValidationError> {
-  catch(error: DomainValidationError, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse<Response>();
+    catch(error: DomainValidationError, host: ArgumentsHost): void {
+        const response = host.switchToHttp().getResponse<Response>();
 
-    response.status(HttpStatus.BAD_REQUEST).json({
-      statusCode: HttpStatus.BAD_REQUEST,
-      error: 'Bad Request',
-      message: error.message,
-    });
-  }
+        response.status(HttpStatus.BAD_REQUEST).json({
+            statusCode: HttpStatus.BAD_REQUEST,
+            error: 'Bad Request',
+            message: error.message
+        });
+    }
 }

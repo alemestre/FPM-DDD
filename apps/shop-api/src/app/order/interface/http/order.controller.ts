@@ -11,7 +11,7 @@ import {
     ParseUUIDPipe,
     Post,
     Query,
-    UseGuards,
+    UseGuards
 } from '@nestjs/common';
 import { PlaceGuestOrderDto } from './dto/place-guest-order.dto';
 import { ListOrdersQueryDto } from './dto/list-orders-query.dto';
@@ -29,7 +29,7 @@ export class OrderController {
     constructor(
         private readonly placeOrder: PlaceOrderUseCase,
         private readonly listOrders: ListOrdersUseCase,
-        private readonly getOrder: GetOrderUseCase,
+        private readonly getOrder: GetOrderUseCase
     ) {}
 
     /** Order of the signed-in customer: 401 without a session, 404 without a customer profile. */
@@ -37,7 +37,7 @@ export class OrderController {
     @UseGuards(JwtCookieAuthGuard)
     async place(
         @AuthenticatedUserId() customerId: string,
-        @Body() dto: PlaceOrderDto,
+        @Body() dto: PlaceOrderDto
     ): Promise<OrderResponseDto> {
         return toOrderResponse(await this.placeOrder.execute({ customerId, ...dto }));
     }
@@ -55,7 +55,7 @@ export class OrderController {
     @UseGuards(JwtCookieAuthGuard)
     async listMine(
         @AuthenticatedUserId() customerId: string,
-        @Query() { status }: ListOrdersQueryDto,
+        @Query() { status }: ListOrdersQueryDto
     ): Promise<OrderResponseDto[]> {
         const orders = await this.listOrders.execute(customerId, status);
         return orders.map(toOrderResponse);
@@ -69,7 +69,7 @@ export class OrderController {
     @UseGuards(JwtCookieAuthGuard)
     async findMine(
         @AuthenticatedUserId() customerId: string,
-        @Param('id', ParseUUIDPipe) id: string,
+        @Param('id', ParseUUIDPipe) id: string
     ): Promise<OrderResponseDto> {
         return toOrderResponse(await this.getOrder.execute(id, customerId));
     }

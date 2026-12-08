@@ -8,7 +8,7 @@ import { NotFoundException } from '@nestjs/common';
 
 jest.mock('uuid', () => ({
     v4: jest.fn(() => '12345678-1234-4123-8123-123456789abc'),
-    validate: jest.fn(() => true),
+    validate: jest.fn(() => true)
 }));
 
 const ORDER_ID = '12345678-1234-4123-8123-123456789abc';
@@ -22,12 +22,12 @@ const placeOrder = (customerId: string | null) =>
             firstName: 'Marie',
             lastName: 'Durand',
             email: 'marie@example.fr',
-            phone: '0612345678',
+            phone: '0612345678'
         }),
         billingAddress: PostalAddress.create({
             line1: '1 rue des Lilas',
             postalCode: '29000',
-            city: 'Quimper',
+            city: 'Quimper'
         }),
         lines: [
             OrderLine.create({
@@ -35,10 +35,10 @@ const placeOrder = (customerId: string | null) =>
                 productName: 'Farine',
                 unitPrice: 2.5,
                 vatRate: 5.5,
-                quantity: 1,
-            }),
+                quantity: 1
+            })
         ],
-        orderedAt: new Date('2026-11-19T10:00:00Z'),
+        orderedAt: new Date('2026-11-19T10:00:00Z')
     });
 
 describe('GetOrderUseCase', () => {
@@ -53,7 +53,7 @@ describe('GetOrderUseCase', () => {
             update: jest.fn(),
             findById: jest.fn(),
             findOrderableProducts: jest.fn(),
-            findCustomerContact: jest.fn(),
+            findCustomerContact: jest.fn()
         };
         useCase = new GetOrderUseCase(repository);
     });
@@ -69,12 +69,12 @@ describe('GetOrderUseCase', () => {
     it.each([
         ["n'existe pas", null],
         ['appartient à un autre client', placeOrder(OTHER_ID)],
-        ['a été passée par un invité', placeOrder(null)],
+        ['a été passée par un invité', placeOrder(null)]
     ])('lève NotFoundException si la commande %s', async (_case, found) => {
         repository.findById.mockResolvedValue(found);
 
         await expect(useCase.execute(ORDER_ID, CUSTOMER_ID)).rejects.toBeInstanceOf(
-            NotFoundException,
+            NotFoundException
         );
     });
 });

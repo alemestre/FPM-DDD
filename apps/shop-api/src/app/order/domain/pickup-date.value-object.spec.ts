@@ -13,7 +13,7 @@ describe('PickupDate', () => {
             ['jeudi', '2026-11-19', '2026-11-21'], // + 2 = samedi
             ['vendredi', '2026-11-20', '2026-11-26'], // + 2 = dimanche → jeudi suivant
             ['samedi', '2026-11-21', '2026-11-26'], // + 2 = lundi → jeudi
-            ['dimanche', '2026-11-22', '2026-11-26'], // + 2 = mardi → jeudi
+            ['dimanche', '2026-11-22', '2026-11-26'] // + 2 = mardi → jeudi
         ])('commande passée un %s (%s) : disponible le %s', (_weekday, orderedOn, expected) => {
             expect(day(PickupDate.estimateFrom(parisNoon(orderedOn)).value)).toBe(expected);
         });
@@ -24,12 +24,14 @@ describe('PickupDate', () => {
 
         it("compte le jour de commande à l'heure de Paris", () => {
             // Mercredi 18/11 23h30 UTC = jeudi 19/11 00h30 à Paris : + 2 = samedi.
-            expect(day(PickupDate.estimateFrom(new Date('2026-11-18T23:30:00Z')).value)).toBe('2026-11-21');
+            expect(day(PickupDate.estimateFrom(new Date('2026-11-18T23:30:00Z')).value)).toBe(
+                '2026-11-21'
+            );
         });
 
         it('renvoie un jour calendaire à minuit UTC', () => {
             expect(PickupDate.estimateFrom(parisNoon('2026-11-16')).value.toISOString()).toBe(
-                '2026-11-19T00:00:00.000Z',
+                '2026-11-19T00:00:00.000Z'
             );
         });
     });
@@ -50,8 +52,14 @@ describe('PickupDate', () => {
     it('compare par valeur', () => {
         const stored = new Date('2026-11-19T00:00:00Z');
 
-        expect(PickupDate.estimateFrom(parisNoon('2026-11-16')).equals(PickupDate.restore(stored))).toBe(true);
-        expect(PickupDate.estimateFrom(parisNoon('2026-11-17')).equals(PickupDate.restore(stored))).toBe(true);
-        expect(PickupDate.estimateFrom(parisNoon('2026-11-18')).equals(PickupDate.restore(stored))).toBe(false);
+        expect(
+            PickupDate.estimateFrom(parisNoon('2026-11-16')).equals(PickupDate.restore(stored))
+        ).toBe(true);
+        expect(
+            PickupDate.estimateFrom(parisNoon('2026-11-17')).equals(PickupDate.restore(stored))
+        ).toBe(true);
+        expect(
+            PickupDate.estimateFrom(parisNoon('2026-11-18')).equals(PickupDate.restore(stored))
+        ).toBe(false);
     });
 });

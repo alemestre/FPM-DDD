@@ -5,12 +5,12 @@ export const CustomerAddressResponseSchema = z.object({
     line1: z.string(),
     line2: z.string(),
     postalCode: z.string(),
-    city: z.string(),
+    city: z.string()
 });
 
 export const CustomerProfileResponseSchema = UserResponseSchema.extend({
     phone: z.string(),
-    address: CustomerAddressResponseSchema,
+    address: CustomerAddressResponseSchema
 });
 
 export type CustomerAddressResponseDto = z.infer<typeof CustomerAddressResponseSchema>;

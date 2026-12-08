@@ -14,7 +14,7 @@ const REFERENCE_CONVERSION: Record<MeasureUnitValue, { unit: ReferenceUnitValue;
         g: { unit: 'kg', factor: 0.001 },
         kg: { unit: 'kg', factor: 1 },
         ml: { unit: 'l', factor: 0.001 },
-        l: { unit: 'l', factor: 1 },
+        l: { unit: 'l', factor: 1 }
     };
 
 /**
@@ -23,7 +23,7 @@ const REFERENCE_CONVERSION: Record<MeasureUnitValue, { unit: ReferenceUnitValue;
 export class Measure {
     private constructor(
         public readonly amount: number,
-        public readonly unit: MeasureUnitValue,
+        public readonly unit: MeasureUnitValue
     ) {}
 
     /**
@@ -35,7 +35,7 @@ export class Measure {
         }
         if (!Measure.isValidUnit(unit)) {
             throw new DomainValidationError(
-                `L'unité de mesure doit être l'une des valeurs suivantes : ${MEASURE_UNITS.join(', ')}`,
+                `L'unité de mesure doit être l'une des valeurs suivantes : ${MEASURE_UNITS.join(', ')}`
             );
         }
 

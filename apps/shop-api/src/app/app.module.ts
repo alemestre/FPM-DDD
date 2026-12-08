@@ -15,31 +15,31 @@ import { ConfigModule } from '@nestjs/config';
 import { Module } from '@nestjs/common';
 
 @Module({
-  imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
-    PrismaModule,
-    AuthModule,
-    CustomerModule,
-    AdministratorModule,
-    OrderModule,
-    CartModule,
-    ProductModule,
-    ProducerModule,
-    CategoryModule
-  ],
-  providers: [
-    {
-      provide: APP_PIPE,
-      useClass: ZodValidationPipe
-    },
-    {
-      provide: APP_FILTER,
-      useClass: DomainValidationErrorFilter
-    },
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: ApiResponseInterceptor
-    }
-  ]
+    imports: [
+        ConfigModule.forRoot({ isGlobal: true }),
+        PrismaModule,
+        AuthModule,
+        CustomerModule,
+        AdministratorModule,
+        OrderModule,
+        CartModule,
+        ProductModule,
+        ProducerModule,
+        CategoryModule
+    ],
+    providers: [
+        {
+            provide: APP_PIPE,
+            useClass: ZodValidationPipe
+        },
+        {
+            provide: APP_FILTER,
+            useClass: DomainValidationErrorFilter
+        },
+        {
+            provide: APP_INTERCEPTOR,
+            useClass: ApiResponseInterceptor
+        }
+    ]
 })
 export class AppModule {}

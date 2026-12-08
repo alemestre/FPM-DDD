@@ -12,6 +12,6 @@ export function toCartResponse({ cart, products }: CartWithProducts): CartRespon
             return product
                 ? [{ product: toProductWithProducerResponse(product), quantity: line.quantity }]
                 : [];
-        }),
+        })
     };
 }

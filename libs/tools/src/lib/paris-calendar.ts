@@ -5,7 +5,7 @@ export const PARIS_DATE_FORMAT = new Intl.DateTimeFormat('en-CA', {
     timeZone: SHOP_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
-    day: '2-digit',
+    day: '2-digit'
 });
 
 /**
