@@ -1,12 +1,12 @@
 import { HttpErrorResponse, type HttpResourceRef } from '@angular/common/http';
-import { ConfirmDialogService } from '../confirm-dialog/confirm-dialog';
-import type { GenericEntity } from '@fpm/contracts';
+import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { computed, Directive, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
+import type { GenericEntity } from '@fpm/contracts';
+import { apiErrorMessage } from '../utils/tools';
 import { firstValueFrom, map } from 'rxjs';
 import { Crud } from './crud';
-import { apiErrorMessage } from '../utils/tools';
 
 /** Page fiche d'une rubrique admin (`:id`) : entité chargée, suppression puis retour à la liste. */
 @Directive()

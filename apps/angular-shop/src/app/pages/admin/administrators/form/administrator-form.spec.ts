@@ -8,7 +8,7 @@ import {
     administratorPageProviders,
     settle
 } from '../testing';
-import type { ConfirmDialogService } from '../../../../shared/confirm-dialog/confirm-dialog';
+import type { ConfirmDialogService } from '../../../../services/confirm-dialog.service';
 import { AdministratorForm } from './administrator-form';
 
 const createConfirmDialog = () => ({

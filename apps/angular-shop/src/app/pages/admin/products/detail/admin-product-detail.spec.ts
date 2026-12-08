@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import type { ProductWithProducerResponseDto } from '@fpm/contracts';
-import type { ConfirmDialogService } from '../../../../shared/confirm-dialog/confirm-dialog';
+import type { ConfirmDialogService } from '../../../../services/confirm-dialog.service';
 import {
     ADMIN_PRODUCTS_URL,
     CATEGORIES_URL,

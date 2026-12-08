@@ -1,7 +1,7 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NgbConfig } from '@ng-bootstrap/ng-bootstrap';
-import { ConfirmDialogService } from './confirm-dialog';
+import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 
 describe('ConfirmDialogService', () => {
     let service: ConfirmDialogService;

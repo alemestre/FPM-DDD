@@ -1,4 +1,13 @@
 import {
+    computed,
+    Directive,
+    inject,
+    Injector,
+    OnInit,
+    runInInjectionContext,
+    signal
+} from '@angular/core';
+import {
     InitialPerPage,
     PerPage,
     TableBody,
@@ -9,20 +18,11 @@ import {
     TableSort
 } from '../../components/table/types';
 import { TableFiltersDesc, TableFiltersOptions } from '../../components/table/types.filter';
-import { ConfirmDialogService } from '../confirm-dialog/confirm-dialog';
-import { Filters } from '../../components/table/above/filters/types';
 import { filtersToQuery } from '../../components/table/above/filters/filters-to-query';
-import {
-    computed,
-    Directive,
-    inject,
-    Injector,
-    OnInit,
-    runInInjectionContext,
-    signal
-} from '@angular/core';
-import type { GenericEntity } from '@fpm/contracts';
+import { ConfirmDialogService } from '../../services/confirm-dialog.service';
+import { Filters } from '../../components/table/above/filters/types';
 import type { HttpResourceRef } from '@angular/common/http';
+import type { GenericEntity } from '@fpm/contracts';
 import { apiErrorMessage } from '../utils/tools';
 import type { JsonObject } from 'type-fest';
 import { MaybeUndefined } from '@fpm/types';

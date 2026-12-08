@@ -6,7 +6,7 @@ import {
     TableRows,
     TableSort
 } from '../types';
-import { ConfirmDialogService } from '../../../shared/confirm-dialog/confirm-dialog';
+import { ConfirmDialogService } from '../../../services/confirm-dialog.service';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';

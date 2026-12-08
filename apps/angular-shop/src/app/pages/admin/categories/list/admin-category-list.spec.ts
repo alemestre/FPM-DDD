@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ADMIN_CATEGORIES_URL, FRUITS, categoryPageProviders, settle } from '../testing';
-import type { ConfirmDialogService } from '../../../../shared/confirm-dialog/confirm-dialog';
+import type { ConfirmDialogService } from '../../../../services/confirm-dialog.service';
 import { AdminCategoryList } from './admin-category-list';
 
 const LEGUMES = { id: '5d1c3a2b-7e4f-4a6b-9c8d-0e1f2a3b4c5d', name: 'Légumes', slug: 'legumes' };

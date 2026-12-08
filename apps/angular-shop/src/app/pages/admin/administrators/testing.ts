@@ -1,4 +1,4 @@
-import { ConfirmDialogService } from '../../../shared/confirm-dialog/confirm-dialog';
+import { ConfirmDialogService } from '../../../services/confirm-dialog.service';
 import { NotificationService } from '../../../services/notification.service';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { environment } from '../../../../environments/environment';

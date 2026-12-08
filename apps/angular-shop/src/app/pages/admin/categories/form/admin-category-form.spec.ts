@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ADMIN_CATEGORIES_URL, FRUITS, categoryPageProviders, settle } from '../testing';
-import type { ConfirmDialogService } from '../../../../shared/confirm-dialog/confirm-dialog';
+import type { ConfirmDialogService } from '../../../../services/confirm-dialog.service';
 import { AdminCategoryForm } from './admin-category-form';
 
 const createConfirmDialog = () => ({

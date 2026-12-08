@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ADMIN_PRODUCERS_URL, FERME_DU_BOIS, producerPageProviders, settle } from '../testing';
-import type { ConfirmDialogService } from '../../../../shared/confirm-dialog/confirm-dialog';
+import type { ConfirmDialogService } from '../../../../services/confirm-dialog.service';
 import type { ProducerResponseDto } from '@fpm/contracts';
 import { AdminProducerDetail } from './admin-producer-detail';
 

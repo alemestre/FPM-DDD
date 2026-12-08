@@ -3,15 +3,20 @@ import type { ProductWithProducerResponseDto } from '@fpm/contracts';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
+    ADMIN_PRODUCERS_URL,
     ADMIN_PRODUCTS_URL,
     BOISSONS,
-    CATEGORIES_URL,
+    FERME_DU_BOIS,
     FRUITS,
     POMMES,
     productPageProviders,
-    settle
+    settle,
+    VERGER_FERME
 } from '../testing';
-import type { ConfirmDialogService } from '../../../../shared/confirm-dialog/confirm-dialog';
+import { environment } from '../../../../../environments/environment';
+
+const ADMIN_CATEGORIES_URL = `${environment.apiUrl}/admin/categories`;
+import type { ConfirmDialogService } from '../../../../services/confirm-dialog.service';
 import { AdminProductList } from './admin-product-list';
 
 /** Indisponible, et en stock bas (stock ≤ stock minimum). */
@@ -49,7 +54,11 @@ describe('AdminProductList', () => {
         http = TestBed.inject(HttpTestingController);
         fixture = TestBed.createComponent(AdminProductList);
         TestBed.tick();
-        http.expectOne(CATEGORIES_URL).flush({ success: true, data: [FRUITS, BOISSONS] });
+        http.expectOne(ADMIN_CATEGORIES_URL).flush({ success: true, data: [FRUITS, BOISSONS] });
+        http.expectOne(ADMIN_PRODUCERS_URL).flush({
+            success: true,
+            data: [FERME_DU_BOIS, VERGER_FERME]
+        });
         http.expectOne((req) => req.url === ADMIN_PRODUCTS_URL).flush({
             success: true,
             data: [POMMES, CIDRE]
@@ -136,12 +145,25 @@ describe('AdminProductList', () => {
             TestBed.tick();
         };
 
-        it('propose la disponibilité et les catégories chargées', () => {
+        it('propose la disponibilité, les catégories et les producteurs chargés', () => {
             const options = (label: string) =>
                 [...filterSelect(label).options].map((option) => text(option));
 
             expect(options('Disponibilité')).toEqual(['', 'Disponible', 'Indisponible']);
             expect(options('Catégorie')).toEqual(['', 'Fruits', 'Boissons']);
+            expect(options('Producteur')).toEqual(['', 'Ferme du Bois', 'Verger fermé']);
+        });
+
+        it('recharge les produits d’un producteur avec producerId', async () => {
+            choose('Producteur', FERME_DU_BOIS.id);
+            apply();
+
+            const request = http.expectOne((req) => req.url === ADMIN_PRODUCTS_URL);
+            expect(request.request.params.get('producerId')).toBe(FERME_DU_BOIS.id);
+            request.flush({ success: true, data: [POMMES] });
+            await settle();
+
+            expect(cells().map(([name]) => name)).toEqual([POMMES.name]);
         });
 
         it('recharge les produits filtrés avec isAvailable et categoryId', async () => {

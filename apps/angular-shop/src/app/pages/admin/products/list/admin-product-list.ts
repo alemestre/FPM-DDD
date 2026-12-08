@@ -1,11 +1,12 @@
+import { EntitiesListComponent } from '../../../../components/entities-list/entities-list.component';
 import type { ProductRequestDto, ProductWithProducerResponseDto as Product } from '@fpm/contracts';
+import { AdminProducerService } from '../../../../services/entities/admin/admin-producer.service';
+import { AdminCategoryService } from '../../../../services/entities/admin/admin-category.service';
 import { AdminProductService } from '../../../../services/entities/admin/admin-product.service';
 import { EntitiesList, EntitySortKey } from '../../../../shared/CRUD/entities-list';
-import { CategoryService } from '../../../../services/entities/category.service';
 import { TableColumns, TableHeaders } from '../../../../components/table/types';
-import { EntitiesListComponent } from '../../../../components/entities-list/entities-list.component';
 import { TableFiltersDesc } from '../../../../components/table/types.filter';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { formatPrice, PRODUCT_SPECS } from '../constants';
 import { upperFirst } from 'lodash';
 
@@ -20,10 +21,10 @@ import { upperFirst } from 'lodash';
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
+    private readonly categoriesResource = inject(AdminCategoryService).entitiesResource();
+    private readonly producersResource = inject(AdminProducerService).entitiesResource();
     protected readonly entityService = inject(AdminProductService);
     protected override entitySpecs = PRODUCT_SPECS;
-    /** Options du filtre par catégorie. */
-    private readonly categoriesResource = inject(CategoryService).entitiesResource();
 
     //================================================================================================ table //
     protected _tableHeaders(): TableHeaders<EntitySortKey<Product>> {
@@ -62,15 +63,25 @@ export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
 
     //=============================================================================================== filter //
     /** Envoyés à l'API tels quels : `name` de l'option est la valeur (`?isAvailable=true`, `?categoryId=…`). */
-    protected override _xFilters(): TableFiltersDesc {
+    protected categoryOptions = computed(() => {
         const categories = this.categoriesResource.hasValue()
             ? this.categoriesResource.value()
             : [];
-        const categoriesOptions = categories.map((category) => ({
+        return categories.map((category) => ({
             name: category.id,
             value: upperFirst(category.name)
         }));
+    });
 
+    protected producerOptions = computed(() => {
+        const producers = this.producersResource.hasValue() ? this.producersResource.value() : [];
+        return producers.map((producer) => ({
+            name: producer.id,
+            value: upperFirst(producer.name)
+        }));
+    });
+
+    protected override _xFilters(): TableFiltersDesc {
         return [
             {
                 name: 'isAvailable',
@@ -85,7 +96,13 @@ export class AdminProductList extends EntitiesList<Product, ProductRequestDto> {
                 name: 'categoryId',
                 label: 'Catégorie',
                 type: 'select',
-                options: categoriesOptions
+                options: this.categoryOptions()
+            },
+            {
+                name: 'producerId',
+                label: 'Producteur',
+                type: 'select',
+                options: this.producerOptions()
             }
         ];
     }

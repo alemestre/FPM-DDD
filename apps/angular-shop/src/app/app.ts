@@ -1,8 +1,8 @@
-import { NotificationComponent } from './shared/notification/notification';
-import { RouterModule } from '@angular/router';
+import { NotificationComponent } from './components/notification/notification';
 import { Component, computed, inject } from '@angular/core';
 import { AuthService } from './services/auth.service';
 import { CartService } from './services/cart.service';
+import { RouterModule } from '@angular/router';
 
 @Component({
     imports: [RouterModule, NotificationComponent],

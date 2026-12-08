@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ADMIN_ORDERS_URL, ORDER_2026_11_7, orderPageProviders, settle } from '../testing';
-import type { ConfirmDialogService } from '../../../../shared/confirm-dialog/confirm-dialog';
+import type { ConfirmDialogService } from '../../../../services/confirm-dialog.service';
 import type { OrderResponseDto } from '@fpm/contracts';
 import { AdminOrderDetail } from './admin-order-detail';
 

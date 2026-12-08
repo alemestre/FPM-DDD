@@ -1,10 +1,9 @@
-import { Component, computed, input, output } from '@angular/core';
-
-import { TableComponent } from '../table/table.component';
-import { RouterLink } from '@angular/router';
-import { PerPage, TableOptions, TableSort } from '../table/types';
-import { Filters } from '../table/above/filters/types';
 import { SpinnerCenterComponent } from '../spinner-center/spinner-center.component';
+import { Component, computed, input, output } from '@angular/core';
+import { PerPage, TableOptions, TableSort } from '../table/types';
+import { TableComponent } from '../table/table.component';
+import { Filters } from '../table/above/filters/types';
+import { RouterLink } from '@angular/router';
 import { upperFirst } from 'lodash';
 
 @Component({
